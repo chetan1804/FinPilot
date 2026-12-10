@@ -1,0 +1,444 @@
+{
+  "suite": "categorization",
+  "created_at": "20261210T140032Z",
+  "git": "uncommitted",
+  "dataset": "categorization.v1.jsonl",
+  "n": 60,
+  "profile": "local",
+  "modes": {
+    "rules": {
+      "accuracy": 0.6667,
+      "coverage": 0.6833,
+      "llm_share": 0.0,
+      "seconds": 0.0,
+      "by_stage": {
+        "rule": {
+          "n": 41,
+          "precision": 0.9756
+        },
+        "none": {
+          "n": 19,
+          "precision": 0.0
+        }
+      },
+      "by_case_type": {
+        "rule": {
+          "n": 27,
+          "accuracy": 1.0
+        },
+        "knn": {
+          "n": 14,
+          "accuracy": 0.9286
+        },
+        "llm": {
+          "n": 19,
+          "accuracy": 0.0
+        }
+      },
+      "errors": [
+        {
+          "id": "cat-029",
+          "expected": "Food & Dining",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-041",
+          "expected": "Health",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-042",
+          "expected": "Transport",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-043",
+          "expected": "Shopping",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-044",
+          "expected": "Food & Dining",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-045",
+          "expected": "Subscriptions",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-046",
+          "expected": "Groceries",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-047",
+          "expected": "Transport",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-048",
+          "expected": "Health",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-049",
+          "expected": "Subscriptions",
+          "got": "Shopping",
+          "stage": "rule",
+          "reason": "system rule /\\b(amazon|flipkart|myntra|ajio|nykaa|mee/"
+        },
+        {
+          "id": "cat-050",
+          "expected": "Travel",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-051",
+          "expected": "Shopping",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-053",
+          "expected": "Groceries",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-054",
+          "expected": "Education",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-055",
+          "expected": "Gifts & Donations",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-056",
+          "expected": "Transfers",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-057",
+          "expected": "Transfers",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-058",
+          "expected": "Transfers",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-059",
+          "expected": "Transfers",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-060",
+          "expected": "Transfers",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        }
+      ]
+    },
+    "knn": {
+      "accuracy": 0.6833,
+      "coverage": 0.7,
+      "llm_share": 0.0,
+      "seconds": 3.19,
+      "by_stage": {
+        "rule": {
+          "n": 41,
+          "precision": 0.9756
+        },
+        "knn": {
+          "n": 1,
+          "precision": 1.0
+        },
+        "none": {
+          "n": 18,
+          "precision": 0.0
+        }
+      },
+      "by_case_type": {
+        "rule": {
+          "n": 27,
+          "accuracy": 1.0
+        },
+        "knn": {
+          "n": 14,
+          "accuracy": 1.0
+        },
+        "llm": {
+          "n": 19,
+          "accuracy": 0.0
+        }
+      },
+      "errors": [
+        {
+          "id": "cat-041",
+          "expected": "Health",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-042",
+          "expected": "Transport",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-043",
+          "expected": "Shopping",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-044",
+          "expected": "Food & Dining",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-045",
+          "expected": "Subscriptions",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-046",
+          "expected": "Groceries",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-047",
+          "expected": "Transport",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-048",
+          "expected": "Health",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-049",
+          "expected": "Subscriptions",
+          "got": "Shopping",
+          "stage": "rule",
+          "reason": "system rule /\\b(amazon|flipkart|myntra|ajio|nykaa|mee/"
+        },
+        {
+          "id": "cat-050",
+          "expected": "Travel",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-051",
+          "expected": "Shopping",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-053",
+          "expected": "Groceries",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-054",
+          "expected": "Education",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-055",
+          "expected": "Gifts & Donations",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-056",
+          "expected": "Transfers",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-057",
+          "expected": "Transfers",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-058",
+          "expected": "Transfers",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-059",
+          "expected": "Transfers",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        },
+        {
+          "id": "cat-060",
+          "expected": "Transfers",
+          "got": null,
+          "stage": "none",
+          "reason": "no rule or similar history"
+        }
+      ]
+    },
+    "full": {
+      "accuracy": 0.8667,
+      "coverage": 1.0,
+      "llm_share": 0.3,
+      "seconds": 66.45,
+      "by_stage": {
+        "rule": {
+          "n": 41,
+          "precision": 0.9756
+        },
+        "knn": {
+          "n": 1,
+          "precision": 1.0
+        },
+        "llm": {
+          "n": 18,
+          "precision": 0.6111
+        }
+      },
+      "by_case_type": {
+        "rule": {
+          "n": 27,
+          "accuracy": 1.0
+        },
+        "knn": {
+          "n": 14,
+          "accuracy": 1.0
+        },
+        "llm": {
+          "n": 19,
+          "accuracy": 0.5789
+        }
+      },
+      "errors": [
+        {
+          "id": "cat-041",
+          "expected": "Health",
+          "got": "Shopping",
+          "stage": "llm",
+          "reason": "Cult Fit is an apparel brand, so this transaction should be categorized under Shopping."
+        },
+        {
+          "id": "cat-042",
+          "expected": "Transport",
+          "got": "Shopping",
+          "stage": "llm",
+          "reason": "Porter Logistics is an entity involved in logistics services, which falls under shopping as it relates to transportation and delivery services."
+        },
+        {
+          "id": "cat-045",
+          "expected": "Subscriptions",
+          "got": "Shopping",
+          "stage": "llm",
+          "reason": "Transaction with Notion Labs for an e-commerce purchase"
+        },
+        {
+          "id": "cat-046",
+          "expected": "Groceries",
+          "got": "Food & Dining",
+          "stage": "llm",
+          "reason": "Transaction with merchant 'licious meat' indicates a food purchase."
+        },
+        {
+          "id": "cat-049",
+          "expected": "Subscriptions",
+          "got": "Shopping",
+          "stage": "rule",
+          "reason": "system rule /\\b(amazon|flipkart|myntra|ajio|nykaa|mee/"
+        },
+        {
+          "id": "cat-053",
+          "expected": "Groceries",
+          "got": "Subscriptions",
+          "stage": "llm",
+          "reason": "Subscription for daily milk from BBDAILY MILK SUBSCRIPTION"
+        },
+        {
+          "id": "cat-057",
+          "expected": "Transfers",
+          "got": "Food & Dining",
+          "stage": "llm",
+          "reason": "Dinner split with Rahul Sharma"
+        },
+        {
+          "id": "cat-059",
+          "expected": "Transfers",
+          "got": "Rent",
+          "stage": "llm",
+          "reason": "The narration mentions 'rent' directly."
+        }
+      ]
+    }
+  },
+  "embedded_history": 0
+}

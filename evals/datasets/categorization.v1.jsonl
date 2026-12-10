@@ -1,0 +1,60 @@
+{"id": "cat-001", "description": "UPI/ZOMATO LTD/556677889900/zomato.order@hdfcbank", "amount": -412.0, "label": "Food & Dining", "stage_hint": "rule"}
+{"id": "cat-002", "description": "POS KFC FORUM MALL 9988", "amount": -689.0, "label": "Food & Dining", "stage_hint": "rule"}
+{"id": "cat-003", "description": "UPI/JIOMART/123123123123/jiomart@sbi", "amount": -1840.5, "label": "Groceries", "stage_hint": "rule"}
+{"id": "cat-004", "description": "UPI/NAMMA YATRI/321321321321/nammayatri@axl", "amount": -186.0, "label": "Transport", "stage_hint": "rule"}
+{"id": "cat-005", "description": "ECOM IRCTC TICKET BOOKING 4455667788", "amount": -1265.0, "label": "Transport", "stage_hint": "rule"}
+{"id": "cat-006", "description": "POS SHELL PETROL PUMP HSR 2211", "amount": -2500.0, "label": "Fuel", "stage_hint": "rule"}
+{"id": "cat-007", "description": "POS YOUTUBE PREMIUM GOOGLE 7788", "amount": -149.0, "label": "Subscriptions", "stage_hint": "rule"}
+{"id": "cat-008", "description": "ECOM HOTSTAR DISNEY+ 3344556677", "amount": -299.0, "label": "Subscriptions", "stage_hint": "rule"}
+{"id": "cat-009", "description": "ECOM FLIPKART INTERNET 99887766", "amount": -3299.0, "label": "Shopping", "stage_hint": "rule"}
+{"id": "cat-010", "description": "BIL/BPAY/TATA POWER DDL/887766554433", "amount": -2140.0, "label": "Utilities", "stage_hint": "rule"}
+{"id": "cat-011", "description": "UPI/BHARAT GAS/112233445566/bharatgas@icici", "amount": -903.0, "label": "Utilities", "stage_hint": "rule"}
+{"id": "cat-012", "description": "UPI/PVR INOX/667788990011/pvr@paytm", "amount": -780.0, "label": "Entertainment", "stage_hint": "rule"}
+{"id": "cat-013", "description": "UPI/PHARMEASY/223344556677/pharmeasy@ybl", "amount": -642.0, "label": "Health", "stage_hint": "rule"}
+{"id": "cat-014", "description": "ECOM COURSERA INC 5566778899", "amount": -3999.0, "label": "Education", "stage_hint": "rule"}
+{"id": "cat-015", "description": "ECOM INDIGO AIRLINES 6E 8877665544", "amount": -6420.0, "label": "Travel", "stage_hint": "rule"}
+{"id": "cat-016", "description": "ACH D- LIC OF INDIA PREMIUM 99001122", "amount": -12500.0, "label": "Insurance", "stage_hint": "rule"}
+{"id": "cat-017", "description": "UPI/URBAN COMPANY/445566778899/urbanclap@icici", "amount": -899.0, "label": "Personal Care", "stage_hint": "rule"}
+{"id": "cat-018", "description": "NEFT CR-GLOBEX SOFTWARE PVT LTD-SALARY DEC", "amount": 132000.0, "label": "Salary", "stage_hint": "rule"}
+{"id": "cat-019", "description": "CREDIT INTEREST CAPITALISED SB INT PD", "amount": 812.4, "label": "Interest", "stage_hint": "rule"}
+{"id": "cat-020", "description": "REFUND FROM MYNTRA ORDER 556677", "amount": 1499.0, "label": "Refunds", "stage_hint": "rule"}
+{"id": "cat-021", "description": "ACH D- GROWW MUTUAL FUND SIP 778899", "amount": -5000.0, "label": "Investments", "stage_hint": "rule"}
+{"id": "cat-022", "description": "NWD-445566778899-ATM CASH WDL KORAMANGALA", "amount": -4000.0, "label": "Cash Withdrawal", "stage_hint": "rule"}
+{"id": "cat-023", "description": "HOME LOAN EMI HDFC LTD 1122334455", "amount": -28450.0, "label": "EMI & Loans", "stage_hint": "rule"}
+{"id": "cat-024", "description": "ANNUAL FEE DEBIT CARD GST INCL", "amount": -590.0, "label": "Fees & Charges", "stage_hint": "rule"}
+{"id": "cat-025", "description": "ADVANCE TAX CHALLAN 280 ITNS", "amount": -15000.0, "label": "Taxes", "stage_hint": "rule"}
+{"id": "cat-026", "description": "UPI/GIVEINDIA DONATION/998877665544", "amount": -1000.0, "label": "Gifts & Donations", "stage_hint": "rule"}
+{"id": "cat-027", "description": "UPI/SWIGGY LIMITED/771122334455/swiggy.stores@axb", "amount": -523.0, "label": "Food & Dining", "stage_hint": "knn"}
+{"id": "cat-028", "description": "UPI/CHAAYOS INDIRANAGAR/880011223344/chaayos@hdfc", "amount": -310.0, "label": "Food & Dining", "stage_hint": "knn"}
+{"id": "cat-029", "description": "UPI/THIRD WAVE COFFEE ROASTERS/551122334455/twc@icici", "amount": -455.0, "label": "Food & Dining", "stage_hint": "knn"}
+{"id": "cat-030", "description": "UPI/DMART AVENUE SUPERMARTS/223311445566/dmart@ybl", "amount": -2210.0, "label": "Groceries", "stage_hint": "knn"}
+{"id": "cat-031", "description": "UPI/RAPIDO BIKE TAXI/887722331100/rapido@axl", "amount": -96.0, "label": "Transport", "stage_hint": "knn"}
+{"id": "cat-032", "description": "UPI/BMRCL METRO SMART CARD/441122336655", "amount": -300.0, "label": "Transport", "stage_hint": "knn"}
+{"id": "cat-033", "description": "UPI/APOLLO PHARMACY KORAMANGALA/123498765432", "amount": -411.0, "label": "Health", "stage_hint": "knn"}
+{"id": "cat-034", "description": "POS SPOTIFY AB STOCKHOLM 445566", "amount": -119.0, "label": "Subscriptions", "stage_hint": "knn"}
+{"id": "cat-035", "description": "UPI/AIRTEL PAYMENTS BANK/889977665544/airtelpay@airtel", "amount": -499.0, "label": "Utilities", "stage_hint": "knn"}
+{"id": "cat-036", "description": "BIL/ACT FIBERNET BANGALORE/554433221100", "amount": -1180.0, "label": "Utilities", "stage_hint": "knn"}
+{"id": "cat-037", "description": "UPI/NOBROKER TECHNOLOGIES RENT PAY/998812345678", "amount": -28000.0, "label": "Rent", "stage_hint": "knn"}
+{"id": "cat-038", "description": "CC PAYMENT ICICI CARD XX4421 BILLDESK", "amount": -24560.0, "label": "Credit Card Payment", "stage_hint": "knn"}
+{"id": "cat-039", "description": "UPI/BOOKMYSHOW CONCERT/773344556622", "amount": -2500.0, "label": "Entertainment", "stage_hint": "knn"}
+{"id": "cat-040", "description": "ECOM DECATHLON SPORTS INDIA 66778899", "amount": -2199.0, "label": "Shopping", "stage_hint": "knn"}
+{"id": "cat-041", "description": "UPI/CULT FIT/778866554433/cultfit@icici", "amount": -1999.0, "label": "Health", "stage_hint": "llm"}
+{"id": "cat-042", "description": "UPI/PORTER LOGISTICS/889900112233/porter@ybl", "amount": -640.0, "label": "Transport", "stage_hint": "llm"}
+{"id": "cat-043", "description": "UPI/LENSKART SOLUTIONS/667755443322/lenskart@axis", "amount": -2800.0, "label": "Shopping", "stage_hint": "llm"}
+{"id": "cat-044", "description": "UPI/BLUE TOKAI COFFEE/990011223344/bluetokai@hdfc", "amount": -380.0, "label": "Food & Dining", "stage_hint": "llm"}
+{"id": "cat-045", "description": "ECOM NOTION LABS INC 2233445566", "amount": -830.0, "label": "Subscriptions", "stage_hint": "llm"}
+{"id": "cat-046", "description": "UPI/LICIOUS MEAT/665544332211/licious@icici", "amount": -720.0, "label": "Groceries", "stage_hint": "llm"}
+{"id": "cat-047", "description": "UPI/BOUNCE SCOOTER RENTAL/443322110099", "amount": -350.0, "label": "Transport", "stage_hint": "llm"}
+{"id": "cat-048", "description": "UPI/HEALTHIANS LAB TEST/556644332211", "amount": -1499.0, "label": "Health", "stage_hint": "llm"}
+{"id": "cat-049", "description": "ECOM KINDLE UNLIMITED AMAZON DIGITAL 1122", "amount": -169.0, "label": "Subscriptions", "stage_hint": "llm"}
+{"id": "cat-050", "description": "UPI/IXIGO TRAINS/112299887766/ixigo@ybl", "amount": -1580.0, "label": "Travel", "stage_hint": "llm"}
+{"id": "cat-051", "description": "UPI/WAKEFIT MATTRESS/990088776655", "amount": -12999.0, "label": "Shopping", "stage_hint": "llm"}
+{"id": "cat-052", "description": "UPI/MAKEMYTRIP HOLIDAYS PACKAGE/554411223366", "amount": -32000.0, "label": "Travel", "stage_hint": "rule"}
+{"id": "cat-053", "description": "UPI/BBDAILY MILK SUBSCRIPTION/664455112233", "amount": -1260.0, "label": "Groceries", "stage_hint": "llm"}
+{"id": "cat-054", "description": "UPI/UPGRAD EDUCATION/887755443311", "amount": -9500.0, "label": "Education", "stage_hint": "llm"}
+{"id": "cat-055", "description": "UPI/AKSHAYA PATRA FOUNDATION/776655443322", "amount": -2000.0, "label": "Gifts & Donations", "stage_hint": "llm"}
+{"id": "cat-056", "description": "UPI/9845012345@ybl/Payment from Phone", "amount": -1500.0, "label": "Transfers", "stage_hint": "llm"}
+{"id": "cat-057", "description": "UPI/rahul.sharma@okhdfcbank/dinner split", "amount": -650.0, "label": "Transfers", "stage_hint": "llm"}
+{"id": "cat-058", "description": "IMPS/P2A/556677889900/PRIYA K/TRANSFER", "amount": -10000.0, "label": "Transfers", "stage_hint": "llm"}
+{"id": "cat-059", "description": "NEFT CR-ROHAN MEHTA-RENT SHARE", "amount": 9750.0, "label": "Transfers", "stage_hint": "llm"}
+{"id": "cat-060", "description": "UPI/7019988776@paytm/Sent using Paytm", "amount": -320.0, "label": "Transfers", "stage_hint": "llm"}

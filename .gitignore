@@ -1,0 +1,66 @@
+# ---------------------------------------------------------------- secrets / env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+service-account*.json
+*.tfvars
+!terraform.tfvars.example
+
+# ---------------------------------------------------------------- Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.import_linter_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+finance_assistant_claude_code_prompt.md
+# ---------------------------------------------------------------- Node / Next.js / Playwright
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+web/test-results/
+web/playwright-report/
+web/blob-report/
+web/playwright/.cache/
+
+# ---------------------------------------------------------------- Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+tfplan
+# keep infra/terraform/.terraform.lock.hcl (provider pins)
+
+# ---------------------------------------------------------------- evals
+# Timestamped runs are local history; the *-latest.json files are committed because CI gates
+# Q&A and categorization on them (evals/ci.py --check-results) and the docs quote them.
+evals/results/*
+!evals/results/.gitkeep
+!evals/results/*-latest.json
+evals/results/gate-latest.json
+.promptcheck/
+.llm-replay/
+# evals/cassettes/ and evals/baselines/ ARE committed (CI replays them)
+
+# ---------------------------------------------------------------- local tooling / OS
+.DS_Store
+Thumbs.db
+*.log
+*.swp
+.idea/
+.vscode/
+.claude/

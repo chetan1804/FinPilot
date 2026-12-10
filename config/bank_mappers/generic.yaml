@@ -1,0 +1,9 @@
+# Generic signed-amount CSV: date, description, amount (negative = spend).
+name: generic
+label: Generic CSV (date, description, amount)
+header_signature: [date, description, amount]
+columns:
+  date: date
+  description: description
+  amount: amount
+date_formats: ["%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%m/%d/%Y"]

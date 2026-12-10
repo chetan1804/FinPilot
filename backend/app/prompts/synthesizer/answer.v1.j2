@@ -1,0 +1,21 @@
+---
+owner: synthesizer
+version: 1
+description: Combine plan-step findings into one final answer (plan-and-execute).
+---
+Write the final answer to the user's request using only the findings below. Keep the numbers
+exactly as they appear in the findings.
+
+Request: {{ question }}
+
+Findings:
+{% for s in steps %}
+{{ loop.index }}. [{{ s.agent }}] {{ s.instruction }}
+{{ s.answer }}
+
+{% endfor %}
+{% if proposal %}
+A proposal is waiting for the user's confirmation: {{ proposal.summary }}. Mention it and say it
+needs their confirmation.
+{% endif %}
+{% include "_partials/answer_rules.j2" %}

@@ -1,0 +1,81 @@
+# Worked Text-to-SQL examples (question -> SQL over the analytics views). Retrieved by similarity
+# and shown to the model as few-shot examples. Every example must pass app.sql.validator.
+- question: How much did I spend on food delivery last month?
+  sql: |
+    SELECT sum(abs_amount) AS spent
+      FROM analytics.v_transactions
+     WHERE direction = 'debit' AND category = 'Food & Dining'
+       AND month = date_trunc('month', CURRENT_DATE - INTERVAL '1 month')::date
+- question: What are my top 5 merchants by spend this year?
+  sql: |
+    SELECT merchant, sum(abs_amount) AS spent, count(*) AS txns
+      FROM analytics.v_transactions
+     WHERE direction = 'debit' AND category_kind = 'expense'
+       AND posted_at >= date_trunc('year', CURRENT_DATE)
+     GROUP BY merchant ORDER BY spent DESC LIMIT 5
+- question: Show my monthly spending trend for the last 6 months
+  sql: |
+    SELECT month, sum(total_spent) AS spent
+      FROM analytics.v_monthly_category_spend
+     WHERE month >= date_trunc('month', CURRENT_DATE - INTERVAL '6 months')::date
+     GROUP BY month ORDER BY month
+- question: Which category grew the most compared to the previous month?
+  sql: |
+    WITH m AS (
+      SELECT category, month, total_spent,
+             lag(total_spent) OVER (PARTITION BY category ORDER BY month) AS prev
+        FROM analytics.v_monthly_category_spend)
+    SELECT category, month, total_spent, prev, total_spent - prev AS change
+      FROM m
+     WHERE month = date_trunc('month', CURRENT_DATE - INTERVAL '1 month')::date AND prev IS NOT NULL
+     ORDER BY change DESC LIMIT 5
+- question: How many times did I order from Swiggy in October 2026 and what was the average order?
+  sql: |
+    SELECT count(*) AS orders, round(avg(abs_amount), 2) AS avg_order
+      FROM analytics.v_transactions
+     WHERE direction = 'debit' AND merchant = 'swiggy'
+       AND posted_at >= DATE '2026-10-01' AND posted_at < DATE '2026-11-01'
+- question: What was my total income versus spending each month?
+  sql: |
+    SELECT month,
+           sum(CASE WHEN direction = 'credit' AND category_kind = 'income' THEN abs_amount ELSE 0 END) AS income,
+           sum(CASE WHEN direction = 'debit' AND category_kind = 'expense' THEN abs_amount ELSE 0 END) AS spent
+      FROM analytics.v_transactions
+     GROUP BY month ORDER BY month
+- question: List my biggest 10 purchases in the last 90 days
+  sql: |
+    SELECT transaction_id, posted_at, merchant, category, abs_amount
+      FROM analytics.v_transactions
+     WHERE direction = 'debit' AND category_kind = 'expense'
+       AND posted_at >= CURRENT_DATE - 90
+     ORDER BY abs_amount DESC LIMIT 10
+- question: On which day of the week do I spend the most?
+  sql: |
+    SELECT to_char(posted_at, 'Day') AS weekday, round(avg(abs_amount), 2) AS avg_spend,
+           sum(abs_amount) AS total
+      FROM analytics.v_transactions
+     WHERE direction = 'debit' AND category_kind = 'expense'
+     GROUP BY 1 ORDER BY total DESC
+- question: How far am I from each of my savings goals?
+  sql: |
+    SELECT name, target_amount, saved_amount, target_amount - saved_amount AS remaining, target_date
+      FROM analytics.v_goals ORDER BY remaining DESC
+- question: How much have I spent against each monthly budget this month?
+  sql: |
+    SELECT b.category, b.amount AS budget, coalesce(s.total_spent, 0) AS spent
+      FROM analytics.v_budgets b
+      LEFT JOIN analytics.v_monthly_category_spend s
+        ON s.category = b.category AND s.month = date_trunc('month', CURRENT_DATE)::date
+     WHERE b.period = 'monthly'
+- question: How many uncategorized transactions do I have?
+  sql: |
+    SELECT count(*) AS uncategorized, sum(abs_amount) AS amount
+      FROM analytics.v_transactions WHERE category = 'Uncategorized'
+- question: What did I spend on weekends versus weekdays in the last 3 months?
+  sql: |
+    SELECT CASE WHEN EXTRACT(ISODOW FROM posted_at) >= 6 THEN 'weekend' ELSE 'weekday' END AS part,
+           sum(abs_amount) AS spent
+      FROM analytics.v_transactions
+     WHERE direction = 'debit' AND category_kind = 'expense'
+       AND posted_at >= CURRENT_DATE - INTERVAL '3 months'
+     GROUP BY 1

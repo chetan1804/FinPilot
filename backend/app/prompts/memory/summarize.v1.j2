@@ -1,0 +1,17 @@
+---
+owner: memory
+version: 1
+description: Compress older chat turns into a running summary (short-term memory).
+---
+Update the running summary of this conversation between a user and their finance assistant.
+Keep facts that later questions may refer to: periods and categories discussed, numbers the
+assistant reported, preferences the user stated, actions proposed and whether they were
+confirmed. Drop greetings and filler. At most 150 words.
+
+Current summary:
+{{ summary or "(none)" }}
+
+Turns to fold in:
+{% for m in messages %}
+{{ m.role }}: {{ m.content }}
+{% endfor %}

@@ -1,0 +1,277 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+import { ApiError, api, inr, postJson } from "@/lib/api";
+
+type Doc = {
+  id: string;
+  title: string;
+  doc_type: string;
+  status: string;
+  created_at: string;
+  flagged_injection: boolean;
+};
+type Draft = {
+  merchant: string | null;
+  posted_at: string | null;
+  amount: string | null;
+  tax: string | null;
+  category: string | null;
+  items: { description: string; amount: string | null }[];
+  confidence: { merchant: number; date: number; total: number };
+  needs_review: string[];
+};
+type Account = { id: string; name: string };
+type Category = { id: string; name: string; kind: string };
+
+const RECEIPT_TYPES = ["image/png", "image/jpeg", "image/webp"];
+
+export function Documents() {
+  const [docs, setDocs] = useState<Doc[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
+
+  const load = useCallback(async () => setDocs(await api<Doc[]>("/documents")), []);
+  useEffect(() => {
+    api<Doc[]>("/documents")
+      .then(setDocs)
+      .catch((e) => setMessage({ tone: "error", text: String(e.message ?? e) }));
+  }, [load]);
+
+  async function upload(file: File) {
+    const receipt = RECEIPT_TYPES.includes(file.type);
+    const body = new FormData();
+    body.append("file", file);
+    setBusy(receipt ? "Reading the receipt (this takes a moment on a local model)…" : "Uploading…");
+    setMessage(null);
+    try {
+      if (receipt) {
+        const out = await api<{ draft: Draft }>("/documents/receipts", { method: "POST", body });
+        setDraft(out.draft);
+      } else {
+        const out = await api<{ created: boolean; chunks: number; flagged_injection: boolean }>(
+          "/documents",
+          { method: "POST", body },
+        );
+        setMessage({
+          tone: out.flagged_injection ? "error" : "ok",
+          text: out.flagged_injection
+            ? "Uploaded, but it contains instructions aimed at an AI, so it is excluded from answers."
+            : out.created
+              ? `Added ${file.name} (${out.chunks} passages).`
+              : `${file.name} was already uploaded.`,
+        });
+      }
+      await load();
+    } catch (e) {
+      setMessage({ tone: "error", text: e instanceof ApiError ? e.message : "Upload failed" });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="text-xl font-semibold tracking-tight">Documents</h1>
+      <label
+        className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-border p-8 text-center text-sm hover:bg-panel"
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          const f = e.dataTransfer.files[0];
+          if (f) upload(f);
+        }}
+      >
+        <span className="font-medium">Drop a file or click to upload</span>
+        <span className="text-muted">
+          Statements (PDF, CSV), notes (Markdown, text) — or a receipt photo (PNG, JPEG, WebP) to turn
+          into a transaction
+        </span>
+        <input
+          type="file"
+          className="sr-only"
+          accept=".pdf,.csv,.md,.txt,image/png,image/jpeg,image/webp"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) upload(f);
+            e.target.value = "";
+          }}
+        />
+      </label>
+      {busy && <p className="text-sm text-muted" role="status">{busy}</p>}
+      {message && (
+        <p role="alert" className={`text-sm ${message.tone === "ok" ? "text-good" : "text-critical"}`}>
+          {message.text}
+        </p>
+      )}
+      {draft && (
+        <ReceiptReview
+          draft={draft}
+          onDone={(text) => {
+            setDraft(null);
+            if (text) setMessage({ tone: "ok", text });
+          }}
+        />
+      )}
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b border-border text-left text-xs text-muted">
+            <th className="px-2 py-1.5 font-medium">Title</th>
+            <th className="px-2 py-1.5 font-medium">Type</th>
+            <th className="px-2 py-1.5 font-medium">Added</th>
+            <th className="px-2 py-1.5" />
+          </tr>
+        </thead>
+        <tbody>
+          {docs.map((d) => (
+            <tr key={d.id} className="border-b border-border/60">
+              <td className="px-2 py-1.5">
+                {d.title}
+                {d.flagged_injection && (
+                  <span className="ml-2 rounded bg-critical/10 px-1.5 text-[11px] text-critical">excluded: suspicious content</span>
+                )}
+              </td>
+              <td className="px-2 py-1.5 text-muted">{d.doc_type}</td>
+              <td className="px-2 py-1.5 text-muted">{d.created_at.slice(0, 10)}</td>
+              <td className="px-2 py-1.5 text-right">
+                <button
+                  className="text-xs text-muted hover:text-critical"
+                  onClick={async () => {
+                    await api(`/documents/${d.id}`, { method: "DELETE" });
+                    await load();
+                  }}
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {!docs.length && <p className="text-sm text-muted">No documents yet.</p>}
+    </div>
+  );
+}
+
+function ReceiptReview({ draft, onDone }: { draft: Draft; onDone: (msg?: string) => void }) {
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [form, setForm] = useState({
+    merchant: draft.merchant ?? "",
+    posted_at: draft.posted_at ?? "",
+    amount: draft.amount ?? "",
+    category: draft.category ?? "",
+    account_id: "",
+  });
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    Promise.all([api<Account[]>("/accounts"), api<Category[]>("/categories")]).then(([a, c]) => {
+      setAccounts(a);
+      setCategories(c.filter((x) => x.kind === "expense"));
+      setForm((f) => ({ ...f, account_id: f.account_id || a[0]?.id || "" }));
+    });
+  }, []);
+
+  const review = new Set(draft.needs_review);
+  const field = (name: "merchant" | "posted_at" | "amount", label: string, conf: number, type = "text") => {
+    const key = name === "posted_at" ? "date" : name === "amount" ? "total" : "merchant";
+    const flagged = review.has(key);
+    return (
+      <label className="flex flex-col gap-1 text-sm">
+        <span>
+          {label}{" "}
+          <span className={`text-xs ${flagged ? "text-critical" : "text-muted"}`}>
+            {flagged ? "⚠ please check" : `${Math.round(conf * 100)}% sure`}
+          </span>
+        </span>
+        <input
+          type={type}
+          value={form[name]}
+          onChange={(e) => setForm({ ...form, [name]: e.target.value })}
+          className={`rounded-md border bg-background px-3 py-2 ${flagged ? "border-critical" : "border-border"}`}
+        />
+      </label>
+    );
+  };
+
+  async function save() {
+    setError(null);
+    const category = categories.find((c) => c.name === form.category);
+    try {
+      await postJson("/transactions", {
+        account_id: form.account_id,
+        posted_at: form.posted_at,
+        amount: `-${Math.abs(Number(form.amount)).toFixed(2)}`,
+        description: form.merchant,
+        category_id: category?.id ?? null,
+        notes: "Added from receipt",
+      });
+      onDone(`Added ${inr(form.amount, 2)} at ${form.merchant}.`);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Could not save");
+    }
+  }
+
+  return (
+    <section className="rounded-xl border-2 border-accent/40 p-4" aria-label="Review receipt" data-testid="receipt-review">
+      <h2 className="text-sm font-medium">Review the receipt before adding it</h2>
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        {field("merchant", "Merchant", draft.confidence.merchant)}
+        {field("posted_at", "Date", draft.confidence.date, "date")}
+        {field("amount", "Total (₹)", draft.confidence.total, "number")}
+        <label className="flex flex-col gap-1 text-sm">
+          Category
+          <select
+            value={form.category}
+            onChange={(e) => setForm({ ...form, category: e.target.value })}
+            className="rounded-md border border-border bg-background px-3 py-2"
+          >
+            <option value="">Uncategorized</option>
+            {categories.map((c) => (
+              <option key={c.id}>{c.name}</option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          Account
+          <select
+            value={form.account_id}
+            onChange={(e) => setForm({ ...form, account_id: e.target.value })}
+            className="rounded-md border border-border bg-background px-3 py-2"
+          >
+            {accounts.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {!!draft.items.length && (
+        <ul className="mt-3 text-xs text-muted">
+          {draft.items.map((it, i) => (
+            <li key={i}>
+              {it.description} — {inr(it.amount, 2)}
+            </li>
+          ))}
+        </ul>
+      )}
+      {error && <p className="mt-2 text-sm text-critical">{error}</p>}
+      <div className="mt-3 flex gap-2">
+        <button
+          onClick={save}
+          disabled={!form.account_id || !form.amount || !form.posted_at || !form.merchant}
+          className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+        >
+          Add transaction
+        </button>
+        <button onClick={() => onDone()} className="rounded-md border border-border px-3 py-1.5 text-sm">
+          Discard
+        </button>
+      </div>
+    </section>
+  );
+}

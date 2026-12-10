@@ -1,0 +1,152 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+      - run: uv python install 3.12
+      - run: uv sync --frozen
+      - name: Lint
+        run: |
+          uv run ruff check app tests
+          uv run ruff format --check app tests
+          uv run lint-imports
+      - name: Type check
+        run: uv run mypy app tests
+      - name: Prompt suites are current and valid
+        run: |
+          PYTHONPATH=..:. uv run python -m evals.promptcheck.build
+          git diff --exit-code -- ../evals/promptcheck || (echo "run 'make prompts' and commit" && exit 1)
+          uv run promptcheck validate ../evals/promptcheck/*.promptcheck.yaml
+      - name: Tests (unit + integration via testcontainers)
+        env:
+          LLM_REPLAY_MODE: replay
+        run: uv run pytest --cov --cov-report=xml --cov-fail-under=85
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: backend/coverage.xml
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v4
+      - name: Dependency audit (Python)
+        working-directory: backend
+        run: uv export --frozen --no-dev --no-hashes > /tmp/req.txt && uvx pip-audit -r /tmp/req.txt --strict
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Playwright UI tests (mocked backend)
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test --grep-invert live
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: web/playwright-report
+
+  evals:
+    # Replays recorded model traffic (evals/cassettes): no Ollama, no API keys, deterministic.
+    # A prompt or request change without re-recording (make eval-record) fails here.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: finpilot
+          POSTGRES_PASSWORD: finpilot
+          POSTGRES_DB: finpilot
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U finpilot" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgresql+asyncpg://finpilot_app:app_pw@localhost:5432/finpilot
+      DATABASE_READONLY_URL: postgresql+asyncpg://finpilot_readonly:ro_pw@localhost:5432/finpilot
+      DATABASE_ADMIN_URL: postgresql+asyncpg://finpilot:finpilot@localhost:5432/finpilot
+      REDIS_URL: redis://localhost:6379/0
+      JWT_SECRET: ci-only-secret-ci-only-secret-0123456789
+      FINPILOT_TODAY: "2026-12-10"
+      PYTHONPATH: ..:.
+      LOG_LEVEL: ERROR
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+      - run: uv python install 3.12
+      - run: uv sync --frozen
+      - run: uv run ruff check ../evals
+      - name: Database
+        run: |
+          uv run python -m app.scripts.bootstrap_db
+          uv run python -m app.scripts.seed --reset
+      - name: Eval gate (replay)
+        run: uv run python -m evals.ci --mode replay --check-results qa,categorization
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: evals/results/gate-latest.json
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: [backend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          target: runtime
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

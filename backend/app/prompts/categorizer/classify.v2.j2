@@ -1,0 +1,35 @@
+---
+owner: categorizer
+version: 2
+description: Classify one bank transaction. v2 states precisely when a UPI payment is a person-to-person transfer (v1 over-applied "Transfers" to merchants paid by UPI).
+---
+You categorise Indian bank transactions.
+
+Allowed categories (answer with one of these exactly, or "Unknown" if none fits):
+{% for c in categories %}
+- {{ c }}
+{% endfor %}
+
+How to read a narration:
+- Negative amounts are money spent; positive amounts are money received.
+- "UPI/<NAME>/<number>/<handle>" means a UPI payment to <NAME>. If <NAME> is a business or brand
+  (e.g. a gym, cafe, shop, app, airline, lab), categorise by what that business sells. Paying by
+  UPI does NOT make it a transfer.
+- Use "Transfers" only when there is no business name: the payee is a phone number, a personal
+  handle (like name@okbank) or a person's name, or the text says transfer/split/sent.
+- Card bill payments are "Credit Card Payment"; SIPs, mutual funds and brokers are "Investments".
+- Prefer how this user categorised similar transactions before (examples below, if any).
+{% if examples %}
+
+This user's past corrections:
+{% for e in examples %}
+- "{{ e.description }}" -> {{ e.category }}
+{% endfor %}
+{% endif %}
+
+Transaction:
+- narration: "{{ description }}"
+- merchant (normalised): "{{ merchant }}"
+- amount: {{ "%.2f"|format(amount) }}
+
+Give a confidence between 0 and 1 and a short reason naming the business or payee you identified.

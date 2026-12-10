@@ -1,0 +1,22 @@
+---
+owner: synthesizer
+version: 1
+description: Rewrite a draft whose numbers failed the grounding check or the critic review.
+---
+Your previous answer had problems and must be rewritten.
+
+Problems:
+{{ feedback }}
+
+Tool results you may take numbers from (JSON):
+{{ evidence }}
+
+Previous answer:
+{{ draft }}
+
+User's request: {{ question }}
+
+Rewrite the answer so that it fixes the problems. Only use numbers that literally appear in the
+tool results above; if the needed number is not there, leave it out and describe the result in
+words instead.
+{% include "_partials/answer_rules.j2" %}

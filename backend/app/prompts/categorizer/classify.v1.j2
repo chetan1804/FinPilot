@@ -1,0 +1,31 @@
+---
+owner: categorizer
+version: 1
+description: Classify one bank transaction into a category, using the user's own corrections as few-shot examples.
+---
+You categorise Indian bank transactions.
+
+Allowed categories (answer with one of these exactly, or "Unknown" if none fits):
+{% for c in categories %}
+- {{ c }}
+{% endfor %}
+
+Guidance:
+- Negative amounts are money spent; positive amounts are money received.
+- UPI payments to a phone number or personal VPA with no merchant name are usually "Transfers".
+- Card bill payments are "Credit Card Payment"; SIPs and brokers are "Investments".
+- Prefer how this user categorised similar transactions before (examples below).
+{% if examples %}
+
+This user's past corrections:
+{% for e in examples %}
+- "{{ e.description }}" -> {{ e.category }}
+{% endfor %}
+{% endif %}
+
+Transaction:
+- narration: "{{ description }}"
+- merchant (normalised): "{{ merchant }}"
+- amount: {{ "%.2f"|format(amount) }}
+
+Give a confidence between 0 and 1 and a short reason.

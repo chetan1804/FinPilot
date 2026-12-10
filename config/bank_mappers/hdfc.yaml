@@ -1,0 +1,14 @@
+# HDFC-like savings statement export (Date, Narration, Chq./Ref.No., Value Dt,
+# Withdrawal Amt., Deposit Amt., Closing Balance). Dates like 03/11/26.
+name: hdfc
+label: HDFC Bank (savings, CSV)
+header_signature: [date, narration, withdrawal amt., deposit amt.]
+columns:
+  date: Date
+  description: Narration
+  reference: Chq./Ref.No.
+  debit: Withdrawal Amt.
+  credit: Deposit Amt.
+  balance: Closing Balance
+date_formats: ["%d/%m/%y", "%d/%m/%Y"]
+skip_rows_matching: ["^\\*+", "^statement summary", "^opening balance"]

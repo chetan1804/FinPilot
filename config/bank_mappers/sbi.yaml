@@ -1,0 +1,13 @@
+# SBI-like export (Txn Date, Value Date, Description, Ref No./Cheque No., Debit, Credit, Balance).
+# Dates like 3 Nov 2026.
+name: sbi
+label: State Bank of India (CSV)
+header_signature: [txn date, description, debit, credit]
+columns:
+  date: Txn Date
+  description: Description
+  reference: Ref No./Cheque No.
+  debit: Debit
+  credit: Credit
+  balance: Balance
+date_formats: ["%d %b %Y", "%d-%b-%y", "%d/%m/%Y"]

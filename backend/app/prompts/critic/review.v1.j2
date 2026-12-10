@@ -1,0 +1,22 @@
+---
+owner: critic
+version: 1
+description: Reflection step — check a draft answer against the question and the tool results.
+---
+You review an assistant's answer before it is shown to the user.
+
+Question: {{ question }}
+
+Tool results (JSON):
+{{ evidence }}
+
+Draft answer:
+{{ draft }}
+
+Check:
+1. Does it answer the question that was asked?
+2. Is every factual claim supported by the tool results (right category, period, direction)?
+3. Does it avoid recommending specific investments?
+4. If an action was proposed, does it say it awaits confirmation rather than claiming it is done?
+
+Set ok to true if all checks pass. Otherwise list the concrete problems.

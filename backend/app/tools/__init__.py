@@ -1,0 +1,24 @@
+"""Typed agent tools (Phase 3)."""
+
+from __future__ import annotations
+
+from app.tools.action_tools import ACTION_TOOLS
+from app.tools.base import ActionPreview, Tool, ToolContext, ToolError, ToolRegistry, ToolResult
+from app.tools.finance_tools import READ_TOOLS
+from app.tools.knowledge_tools import KNOWLEDGE_TOOLS
+from app.tools.sql_tool import SQL_TOOLS
+
+
+def default_registry() -> ToolRegistry:
+    return ToolRegistry([*READ_TOOLS, *SQL_TOOLS, *KNOWLEDGE_TOOLS, *ACTION_TOOLS])
+
+
+__all__ = [
+    "ActionPreview",
+    "Tool",
+    "ToolContext",
+    "ToolError",
+    "ToolRegistry",
+    "ToolResult",
+    "default_registry",
+]

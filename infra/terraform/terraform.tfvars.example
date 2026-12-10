@@ -1,0 +1,5 @@
+project_id        = "my-gcp-project"
+region            = "asia-south1"
+github_repository = "my-org/finpilot"
+# api_min_instances = 1       # avoid cold starts
+# db_high_availability = true # REGIONAL Cloud SQL

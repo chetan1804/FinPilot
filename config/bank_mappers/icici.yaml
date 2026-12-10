@@ -1,0 +1,13 @@
+# ICICI-like export (S No., Value Date, Transaction Date, Cheque Number,
+# Transaction Remarks, Withdrawal Amount (INR ), Deposit Amount (INR ), Balance (INR )).
+name: icici
+label: ICICI Bank (savings, CSV)
+header_signature: [transaction date, transaction remarks, withdrawal amount (inr), deposit amount (inr)]
+columns:
+  date: Transaction Date
+  description: Transaction Remarks
+  reference: Cheque Number
+  debit: Withdrawal Amount (INR )
+  credit: Deposit Amount (INR )
+  balance: Balance (INR )
+date_formats: ["%d/%m/%Y", "%d-%m-%Y", "%d-%b-%Y"]

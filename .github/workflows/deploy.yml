@@ -1,0 +1,72 @@
+name: Deploy (GCP Cloud Run)
+
+# Manual, after CI is green on main. Keyless: Workload Identity Federation (infra/terraform/github.tf).
+# Repository variables: GCP_PROJECT, GCP_REGION, GCP_WIF_PROVIDER, GCP_DEPLOYER_SA
+# (from `terraform output`).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  REGION: ${{ vars.GCP_REGION }}
+  REPO: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT }}/finpilot
+  TAG: ${{ github.sha }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and push backend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          target: runtime
+          push: true
+          tags: ${{ env.REPO }}/backend:${{ env.TAG }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+
+      - name: Build and push web
+        uses: docker/build-push-action@v6
+        with:
+          context: web
+          push: true
+          tags: ${{ env.REPO }}/web:${{ env.TAG }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+
+      - name: Migrate (roles, schema, knowledge base)
+        run: |
+          gcloud run jobs update finpilot-migrate --region "$REGION" --image "$REPO/backend:$TAG"
+          gcloud run jobs execute finpilot-migrate --region "$REGION" --wait
+
+      - name: Deploy services
+        run: |
+          gcloud run deploy finpilot-api --region "$REGION" --image "$REPO/backend:$TAG"
+          gcloud run deploy finpilot-worker --region "$REGION" --image "$REPO/backend:$TAG"
+          gcloud run deploy finpilot-web --region "$REGION" --image "$REPO/web:$TAG"
+
+      - name: Smoke test
+        run: |
+          API=$(gcloud run services describe finpilot-api --region "$REGION" --format 'value(status.url)')
+          curl -fsS "$API/healthz"
+          curl -fsS "$API/readyz"

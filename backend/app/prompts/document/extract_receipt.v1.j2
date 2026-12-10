@@ -1,0 +1,19 @@
+---
+owner: document
+version: 1
+description: Multimodal extraction of a receipt/invoice image into a transaction draft with per-field confidence.
+---
+Read this receipt or invoice image and extract the purchase.
+
+- merchant: the shop or company name as printed (not the address).
+- date: the purchase date as YYYY-MM-DD. Indian receipts usually print dates as DD/MM/YYYY.
+- total: the final amount paid, including taxes (look for "Total", "Grand Total", "Net Amount",
+  "Amount Paid"). Numbers only, no currency symbol or commas.
+- tax: total GST/CGST+SGST/IGST if printed, else null.
+- items: line items with their amounts, if legible (at most 20).
+- payment_method: cash / card / UPI if printed, else null.
+- category_guess: one of {{ categories | join(", ") }}.
+- For merchant, date and total give a confidence between 0 and 1 for how clearly you could
+  read it. If a field is missing or unreadable, return null and confidence 0.
+
+Today is {{ today }}. Never invent values that are not printed.

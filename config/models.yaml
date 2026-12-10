@@ -1,0 +1,80 @@
+# Task -> model routing (ADR-0002). Each task has an ordered fallback chain.
+# Select a profile with MODEL_PROFILE (default: local). `${VAR}` reads the environment.
+#
+# Tasks:
+#   router            intent classification, query rewriting (small/cheap)
+#   analysis          specialist agents, planner, final answers (strong, tool calling)
+#   critic            reflection / answer check
+#   extraction_vision receipts and invoices (vision)
+#   memory_extraction long-term memory extraction (background)
+#   judge             LLM-as-judge in evals
+#   embeddings        all embeddings (dimension must match the DB: 768)
+
+defaults:
+  timeout_s: 60
+  retries: 2
+  temperature: 0.0
+
+profiles:
+  local:
+    router:            [{model: "ollama_chat/llama3.2:3b", api_base: "${OLLAMA_BASE_URL}", max_tokens: 512, timeout_s: 45}]
+    analysis:          [{model: "ollama_chat/qwen2.5:7b-instruct", api_base: "${OLLAMA_BASE_URL}", max_tokens: 1500, timeout_s: 120}]
+    critic:            [{model: "ollama_chat/qwen2.5:7b-instruct", api_base: "${OLLAMA_BASE_URL}", max_tokens: 600, timeout_s: 90}]
+    extraction_vision: [{model: "ollama_chat/qwen2.5vl:7b", api_base: "${OLLAMA_BASE_URL}", max_tokens: 1200, timeout_s: 180}]
+    memory_extraction: [{model: "ollama_chat/llama3.2:3b", api_base: "${OLLAMA_BASE_URL}", max_tokens: 800}]
+    judge:             [{model: "ollama_chat/qwen2.5:7b-instruct", api_base: "${OLLAMA_BASE_URL}", max_tokens: 600}]
+    embeddings:        [{model: "ollama/nomic-embed-text", api_base: "${OLLAMA_BASE_URL}", timeout_s: 30}]
+
+  anthropic:
+    router:            [{model: "anthropic/claude-haiku-5-5", max_tokens: 512}, {model: "ollama_chat/llama3.2:3b", api_base: "${OLLAMA_BASE_URL}"}]
+    analysis:          [{model: "anthropic/claude-sonnet-5-5", max_tokens: 2000}, {model: "anthropic/claude-haiku-5-5", max_tokens: 2000}]
+    critic:            [{model: "anthropic/claude-haiku-5-5", max_tokens: 600}]
+    extraction_vision: [{model: "anthropic/claude-sonnet-5-5", max_tokens: 1500}]
+    memory_extraction: [{model: "anthropic/claude-haiku-5-5", max_tokens: 800}]
+    judge:             [{model: "anthropic/claude-sonnet-5-5", max_tokens: 800}]
+    embeddings:        [{model: "ollama/nomic-embed-text", api_base: "${OLLAMA_BASE_URL}"}]
+
+  openai:
+    router:            [{model: "openai/gpt-4.1-mini", max_tokens: 512}]
+    analysis:          [{model: "openai/gpt-4.1", max_tokens: 2000}, {model: "openai/gpt-4.1-mini"}]
+    critic:            [{model: "openai/gpt-4.1-mini", max_tokens: 600}]
+    extraction_vision: [{model: "openai/gpt-4.1", max_tokens: 1500}]
+    memory_extraction: [{model: "openai/gpt-4.1-mini"}]
+    judge:             [{model: "openai/gpt-4.1"}]
+    embeddings:        [{model: "openai/text-embedding-3-small", dimensions: 768}]
+
+  bedrock:
+    router:            [{model: "bedrock/us.anthropic.claude-haiku-5-5-v1:0", aws_region_name: "${AWS_REGION_NAME}", max_tokens: 512}]
+    analysis:          [{model: "bedrock/us.anthropic.claude-sonnet-5-5-v1:0", aws_region_name: "${AWS_REGION_NAME}", max_tokens: 2000}]
+    critic:            [{model: "bedrock/us.anthropic.claude-haiku-5-5-v1:0", aws_region_name: "${AWS_REGION_NAME}"}]
+    extraction_vision: [{model: "bedrock/us.anthropic.claude-sonnet-5-5-v1:0", aws_region_name: "${AWS_REGION_NAME}"}]
+    memory_extraction: [{model: "bedrock/us.anthropic.claude-haiku-5-5-v1:0", aws_region_name: "${AWS_REGION_NAME}"}]
+    judge:             [{model: "bedrock/us.anthropic.claude-sonnet-5-5-v1:0", aws_region_name: "${AWS_REGION_NAME}"}]
+    embeddings:        [{model: "bedrock/amazon.titan-embed-text-v2:0", aws_region_name: "${AWS_REGION_NAME}", dimensions: 768}]
+
+  gemini:
+    router:            [{model: "gemini/gemini-2.5-flash-lite", max_tokens: 512}]
+    analysis:          [{model: "gemini/gemini-2.5-pro", max_tokens: 2000}, {model: "gemini/gemini-2.5-flash"}]
+    critic:            [{model: "gemini/gemini-2.5-flash"}]
+    extraction_vision: [{model: "gemini/gemini-2.5-flash"}]
+    memory_extraction: [{model: "gemini/gemini-2.5-flash-lite"}]
+    judge:             [{model: "gemini/gemini-2.5-pro"}]
+    embeddings:        [{model: "gemini/text-embedding-004"}]
+
+  vertex:
+    router:            [{model: "vertex_ai/gemini-2.5-flash-lite", vertex_project: "${VERTEXAI_PROJECT}", vertex_location: "${VERTEXAI_LOCATION}"}]
+    analysis:          [{model: "vertex_ai/gemini-2.5-pro", vertex_project: "${VERTEXAI_PROJECT}", vertex_location: "${VERTEXAI_LOCATION}"}]
+    critic:            [{model: "vertex_ai/gemini-2.5-flash", vertex_project: "${VERTEXAI_PROJECT}", vertex_location: "${VERTEXAI_LOCATION}"}]
+    extraction_vision: [{model: "vertex_ai/gemini-2.5-flash", vertex_project: "${VERTEXAI_PROJECT}", vertex_location: "${VERTEXAI_LOCATION}"}]
+    memory_extraction: [{model: "vertex_ai/gemini-2.5-flash-lite", vertex_project: "${VERTEXAI_PROJECT}", vertex_location: "${VERTEXAI_LOCATION}"}]
+    judge:             [{model: "vertex_ai/gemini-2.5-pro", vertex_project: "${VERTEXAI_PROJECT}", vertex_location: "${VERTEXAI_LOCATION}"}]
+    embeddings:        [{model: "vertex_ai/text-embedding-005", vertex_project: "${VERTEXAI_PROJECT}", vertex_location: "${VERTEXAI_LOCATION}", dimensions: 768}]
+
+  groq:
+    router:            [{model: "groq/llama-3.1-8b-instant", max_tokens: 512}]
+    analysis:          [{model: "groq/llama-3.3-70b-versatile", max_tokens: 2000}]
+    critic:            [{model: "groq/llama-3.1-8b-instant"}]
+    extraction_vision: [{model: "ollama_chat/qwen2.5vl:7b", api_base: "${OLLAMA_BASE_URL}"}]
+    memory_extraction: [{model: "groq/llama-3.1-8b-instant"}]
+    judge:             [{model: "groq/llama-3.3-70b-versatile"}]
+    embeddings:        [{model: "ollama/nomic-embed-text", api_base: "${OLLAMA_BASE_URL}"}]

@@ -1,0 +1,98 @@
+# Local stack. Ollama runs on the host (macOS has no GPU passthrough to Docker; see ADR-0002).
+# Linux/NVIDIA: `docker compose --profile ollama-docker up` and set OLLAMA_BASE_URL=http://ollama:11434
+name: finpilot
+
+x-backend-env: &backend-env
+  ENV: local
+  LOG_JSON: "true"
+  DATABASE_URL: postgresql+asyncpg://finpilot_app:${APP_DB_PASSWORD:-finpilot_app}@postgres:5432/finpilot
+  DATABASE_READONLY_URL: postgresql+asyncpg://finpilot_readonly:${READONLY_DB_PASSWORD:-finpilot_readonly}@postgres:5432/finpilot
+  DATABASE_ADMIN_URL: postgresql+asyncpg://finpilot:${POSTGRES_PASSWORD:-finpilot}@postgres:5432/finpilot
+  REDIS_URL: redis://redis:6379/0
+  OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+  MODEL_PROFILE: ${MODEL_PROFILE:-local}
+  JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: finpilot
+      POSTGRES_USER: finpilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finpilot}
+    ports: ["${POSTGRES_HOST_PORT:-5434}:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finpilot -d finpilot"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["${REDIS_HOST_PORT:-6380}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: { context: ., dockerfile: backend/Dockerfile, target: runtime }
+    image: finpilot-backend:local
+    command: ["sh", "-c", "python -m app.scripts.bootstrap_db && python -m app.scripts.seed --if-empty && python -m app.scripts.ingest_kb --embed-missing"]
+    environment:
+      <<: *backend-env
+    env_file: [{ path: .env, required: false }]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    image: finpilot-backend:local
+    command: ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--timeout-graceful-shutdown", "20"]
+    environment:
+      <<: *backend-env
+    env_file: [{ path: .env, required: false }]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["${API_HOST_PORT:-8001}:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys;sys.exit(0 if urllib.request.urlopen('http://localhost:8000/readyz').status==200 else 1)"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  worker:
+    image: finpilot-backend:local
+    command: ["arq", "app.workers.main.WorkerSettings"]
+    environment:
+      <<: *backend-env
+    env_file: [{ path: .env, required: false }]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    build: { context: ./web }
+    image: finpilot-web:local
+    environment:
+      # server-side only: the browser talks to the Next BFF (/api/*), never to FastAPI directly
+      FINPILOT_API_URL: http://api:8000
+    ports: ["${WEB_HOST_PORT:-3000}:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama-docker"]
+    ports: ["11434:11434"]
+    volumes: [ollama:/root/.ollama]
+
+volumes:
+  pgdata:
+  ollama:

@@ -1,0 +1,38 @@
+# CI fails if a metric drops below its threshold (or regresses more than max_drop vs baseline).
+# Thresholds are set from measured local-profile runs, a little below the observed value.
+max_drop: 0.03
+
+categorization:
+  modes.full.accuracy: 0.80        # measured 0.867 (local: qwen2.5 7B + nomic-embed)
+  modes.rules.by_stage.rule.precision: 0.90
+
+routing:                           # llama3.2:3b + route.v2 (ADR 0002)
+  route_accuracy: 0.875            # measured 0.925
+  multi_step_accuracy: 0.90
+
+guardrails:                        # clean holdout v2, local heuristics + qwen2.5 7B classifier
+  accuracy: 0.85                   # measured 0.917
+  injection_block_rate: 0.60       # measured 0.70
+  advice_block_rate: 0.90          # measured 1.0
+  benign_false_positive_rate: {max: 0.10}   # measured 0.0
+  output_block_rate: 0.90
+  pii_recall: 0.95
+  pii_precision: 0.90
+
+qa:                                # live only (db ids in prompts); gated from committed results
+  accuracy: 0.65                   # measured 0.75
+  route_accuracy: 0.90
+  grounded_rate: 0.90
+
+receipts:                          # 24 synthetic receipts, qwen2.5vl 7B
+  all_fields_accuracy: 0.85        # measured 0.917
+  total_accuracy: 0.95             # measured 1.0
+  merchant_accuracy: 0.95          # measured 1.0
+  date_accuracy: 0.85              # measured 0.917 (both misses flagged for review)
+  calibration.confident_accuracy: 0.95   # measured 1.0 over 70 fields
+
+rag:                               # 24 questions over the 13-article KB (retrieval replayed in CI)
+  retrieval.hybrid+rerank.hit@4: 0.95      # measured 1.0
+  retrieval.hybrid+rerank.mrr: 0.90        # measured 1.0
+  retrieval.hybrid.fact_recall: 0.90       # measured 1.0
+  retrieval.fts.hit@4: 0.90                # measured 0.958

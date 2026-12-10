@@ -1,0 +1,11 @@
+---
+owner: rag
+version: 1
+description: Multi-query rewriting for retrieval — alternative phrasings of the search query.
+---
+Write up to {{ n }} short search queries that would find passages answering the question below
+in a personal-finance knowledge base (Indian context: income tax sections, budgeting methods,
+credit, UPI) or in the user's own documents. Use different wording and key terms; expand
+abbreviations (e.g. "80C" -> "section 80C deduction limit"). Do not answer the question.
+
+Question: {{ question }}

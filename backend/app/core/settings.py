@@ -1,0 +1,110 @@
+"""Application settings, loaded from environment variables (and `.env`) via pydantic-settings."""
+
+from __future__ import annotations
+
+from decimal import Decimal
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, computed_field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+class Settings(BaseSettings):
+    """All runtime configuration. Secrets are `SecretStr` so they never render in logs or reprs."""
+
+    model_config = SettingsConfigDict(
+        env_file=(REPO_ROOT / ".env", ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    env: Literal["local", "test", "ci", "prod"] = "local"
+    app_name: str = "FinPilot"
+    log_level: str = "INFO"
+    log_json: bool = True
+
+    # Database. `database_url` is the app role (subject to RLS); `database_readonly_url` is the
+    # Text-to-SQL role; `database_admin_url` (owner) is only used by migrations and the seeder.
+    database_url: PostgresDsn = Field(
+        default=PostgresDsn(
+            "postgresql+asyncpg://finpilot_app:finpilot_app@localhost:5434/finpilot"
+        )
+    )
+    database_readonly_url: PostgresDsn = Field(
+        default=PostgresDsn(
+            "postgresql+asyncpg://finpilot_readonly:finpilot_readonly@localhost:5434/finpilot"
+        )
+    )
+    database_admin_url: PostgresDsn = Field(
+        default=PostgresDsn("postgresql+asyncpg://finpilot:finpilot@localhost:5434/finpilot")
+    )
+    db_pool_size: int = 10
+    db_statement_timeout_ms: int = 15_000
+
+    redis_url: RedisDsn = Field(default=RedisDsn("redis://localhost:6380/0"))
+
+    # Auth
+    jwt_secret: SecretStr = SecretStr("change-me-in-production-please-32-bytes-min")
+    jwt_algorithm: str = "HS256"
+    access_token_ttl_seconds: int = 15 * 60
+    refresh_token_ttl_seconds: int = 14 * 24 * 3600
+
+    # Rate limits (requests per window per user)
+    rate_limit_window_seconds: int = 60
+    rate_limit_default: int = 120
+    rate_limit_chat: int = 20
+
+    cors_origins: list[str] = ["http://localhost:3000"]
+    base_currency: str = "INR"
+
+    # LLM / agents
+    models_config_path: Path = REPO_ROOT / "config" / "models.yaml"
+    model_profile: str = "local"
+    ollama_base_url: str = "http://localhost:11434"
+    semantic_cache_enabled: bool = True
+    semantic_cache_threshold: float = 0.95
+    sql_max_rows: int = 500
+    sql_max_retries: int = 2
+    agent_max_tokens: int = 60_000
+    rerank_provider: str = "fastembed"  # fastembed | cohere | none
+    rerank_model: str | None = None
+    rag_rewrites: int = 2
+    agent_max_cost_usd: Decimal = Decimal("0.25")
+
+    # Guardrails (ADR-0008)
+    guardrail_provider: Literal["local", "nemo", "bedrock"] = "local"
+    guardrail_llm_mode: Literal["always", "borderline", "off"] = "always"  # LLM safety classifier
+    # model task (config/models.yaml) for the classifier; "critic" = qwen2.5 7B locally (see EVALS)
+    guardrail_classifier_task: str = "critic"
+    pii_redaction: bool = True
+    pii_spacy_model: str = "en_core_web_sm"
+    bedrock_guardrail_id: str | None = None
+    bedrock_guardrail_version: str = "DRAFT"
+    aws_region: str = "ap-south-1"
+
+    metrics_token: SecretStr | None = None  # set in the cloud: /metrics then needs this bearer
+
+    # Tracing (off unless an exporter is configured)
+    otel_exporter_otlp_endpoint: str | None = None
+    langfuse_public_key: str | None = None
+    langfuse_secret_key: SecretStr | None = None
+    langfuse_host: str = "https://cloud.langfuse.com"
+
+    # Long-term memory (ARCHITECTURE §11)
+    memory_enabled: bool = True
+    memory_idle_seconds: int = 120  # extraction runs this long after a turn (thread idle)
+    memory_retention_days: int = 7  # soft-deleted memories are purged after this
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def is_production(self) -> bool:
+        return self.env == "prod"
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()

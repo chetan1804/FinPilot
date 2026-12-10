@@ -1,0 +1,458 @@
+"""ORM models. Every user-owned table carries `user_id` and is protected by Row-Level Security
+(policies are created in the migrations, see docs/adr/0004-rls-and-safe-text-to-sql.md)."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import date, datetime
+from decimal import Decimal
+from enum import StrEnum
+from typing import Any
+
+from pgvector.sqlalchemy import Vector
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    Computed,
+    Date,
+    DateTime,
+    Enum,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    text,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db.base import EMBEDDING_DIM, Base, Timestamped, UUIDPk
+
+MONEY = Numeric(14, 2)
+
+
+def _enum(cls: type[StrEnum], name: str) -> Enum:
+    return Enum(cls, name=name, values_callable=lambda e: [m.value for m in e])
+
+
+class CategorySource(StrEnum):
+    RULE = "rule"
+    KNN = "knn"
+    LLM = "llm"
+    USER = "user"
+    NONE = "none"
+
+
+class TxnSource(StrEnum):
+    CSV = "csv"
+    RECEIPT = "receipt"
+    MANUAL = "manual"
+
+
+class CategoryKind(StrEnum):
+    EXPENSE = "expense"
+    INCOME = "income"
+    TRANSFER = "transfer"
+
+
+class ProposalStatus(StrEnum):
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    EXECUTED = "executed"
+    FAILED = "failed"
+
+
+# ----------------------------------------------------------------------------- identity
+
+
+class User(UUIDPk, Timestamped, Base):
+    """Not under RLS: looked up by email before a user context exists. The Text-to-SQL role has
+    no grant on this table."""
+
+    __tablename__ = "users"
+
+    email: Mapped[str] = mapped_column(String(320), nullable=False)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    display_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    base_currency: Mapped[str] = mapped_column(String(3), nullable=False, default="INR")
+    is_admin: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    data_version: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+
+    __table_args__ = (Index("uq_users_email_lower", text("lower(email)"), unique=True),)
+
+
+class RefreshToken(UUIDPk, Timestamped, Base):
+    __tablename__ = "refresh_tokens"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    family: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ApiToken(UUIDPk, Timestamped, Base):
+    """Personal access tokens (used by the MCP server)."""
+
+    __tablename__ = "api_tokens"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(100), nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    scopes: Mapped[list[str]] = mapped_column(ARRAY(String), nullable=False, default=list)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+# ----------------------------------------------------------------------------- finance
+
+
+class Account(UUIDPk, Timestamped, Base):
+    __tablename__ = "accounts"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    institution: Mapped[str | None] = mapped_column(String(120))
+    account_type: Mapped[str] = mapped_column(String(30), nullable=False, default="savings")
+    currency: Mapped[str] = mapped_column(String(3), nullable=False, default="INR")
+
+    __table_args__ = (UniqueConstraint("user_id", "name", name="uq_accounts_user_name"),)
+
+
+class Category(UUIDPk, Base):
+    """System categories have `user_id IS NULL` and are readable by everyone."""
+
+    __tablename__ = "categories"
+
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    name: Mapped[str] = mapped_column(String(80), nullable=False)
+    kind: Mapped[CategoryKind] = mapped_column(
+        _enum(CategoryKind, "category_kind"), nullable=False, default=CategoryKind.EXPENSE
+    )
+    parent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("categories.id"))
+
+    __table_args__ = (
+        Index(
+            "uq_categories_scope_name",
+            text("coalesce(user_id, '00000000-0000-0000-0000-000000000000'::uuid)"),
+            text("lower(name)"),
+            unique=True,
+        ),
+    )
+
+
+class Transaction(UUIDPk, Timestamped, Base):
+    __tablename__ = "transactions"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    account_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("accounts.id", ondelete="CASCADE"), nullable=False
+    )
+    posted_at: Mapped[date] = mapped_column(Date, nullable=False)
+    # Signed: negative = money out (debit), positive = money in (credit).
+    amount: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False, default="INR")
+    description_raw: Mapped[str] = mapped_column(Text, nullable=False)
+    merchant_norm: Mapped[str | None] = mapped_column(String(160))
+    category_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("categories.id", ondelete="SET NULL")
+    )
+    category_source: Mapped[CategorySource] = mapped_column(
+        _enum(CategorySource, "category_source"), nullable=False, default=CategorySource.NONE
+    )
+    category_confidence: Mapped[float | None] = mapped_column(Float)
+    source: Mapped[TxnSource] = mapped_column(
+        _enum(TxnSource, "txn_source"), nullable=False, default=TxnSource.MANUAL
+    )
+    import_hash: Mapped[str | None] = mapped_column(String(64))
+    import_batch_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("import_batches.id", ondelete="SET NULL")
+    )
+    document_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("documents.id", ondelete="SET NULL")
+    )
+    notes: Mapped[str | None] = mapped_column(Text)
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM))
+
+    category: Mapped[Category | None] = relationship(lazy="joined")
+    account: Mapped[Account] = relationship(lazy="joined")
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "import_hash", name="uq_transactions_user_import_hash"),
+        Index("ix_transactions_user_posted", "user_id", "posted_at"),
+        Index("ix_transactions_user_category", "user_id", "category_id"),
+        Index("ix_transactions_user_merchant", "user_id", "merchant_norm"),
+        Index(
+            "ix_transactions_embedding_hnsw",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+        CheckConstraint("amount <> 0", name="nonzero_amount"),
+    )
+
+
+class ImportBatch(UUIDPk, Timestamped, Base):
+    __tablename__ = "import_batches"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    account_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("accounts.id", ondelete="CASCADE"), nullable=False
+    )
+    filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    mapper: Mapped[str] = mapped_column(String(60), nullable=False)
+    rows_total: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    rows_imported: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    rows_skipped: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    errors: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, default=list)
+
+
+class CategoryRule(UUIDPk, Timestamped, Base):
+    """Merchant/description pattern -> category. System rules have `user_id IS NULL`."""
+
+    __tablename__ = "category_rules"
+
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    pattern: Mapped[str] = mapped_column(String(200), nullable=False)
+    category_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("categories.id", ondelete="CASCADE"), nullable=False
+    )
+    priority: Mapped[int] = mapped_column(Integer, nullable=False, default=100)
+    origin: Mapped[str] = mapped_column(String(20), nullable=False, default="system")
+
+
+class CategoryCorrection(UUIDPk, Timestamped, Base):
+    __tablename__ = "category_corrections"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    transaction_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("transactions.id", ondelete="CASCADE"), nullable=False
+    )
+    from_category_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("categories.id", ondelete="SET NULL")
+    )
+    to_category_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("categories.id", ondelete="CASCADE"), nullable=False
+    )
+    merchant_norm: Mapped[str | None] = mapped_column(String(160))
+    description_raw: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class Budget(UUIDPk, Timestamped, Base):
+    __tablename__ = "budgets"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    category_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("categories.id", ondelete="CASCADE")
+    )
+    amount: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
+    period: Mapped[str] = mapped_column(String(10), nullable=False, default="monthly")
+    starts_on: Mapped[date] = mapped_column(Date, nullable=False)
+
+    category: Mapped[Category | None] = relationship(lazy="joined")
+
+    __table_args__ = (
+        CheckConstraint("amount > 0", name="positive_amount"),
+        CheckConstraint("period in ('monthly','weekly','yearly')", name="valid_period"),
+    )
+
+
+class Goal(UUIDPk, Timestamped, Base):
+    __tablename__ = "goals"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    target_amount: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
+    saved_amount: Mapped[Decimal] = mapped_column(MONEY, nullable=False, default=Decimal("0"))
+    target_date: Mapped[date | None] = mapped_column(Date)
+
+    __table_args__ = (CheckConstraint("target_amount > 0", name="positive_target"),)
+
+
+class FxRate(Base):
+    """Shared reference data (no RLS)."""
+
+    __tablename__ = "fx_rates"
+
+    currency: Mapped[str] = mapped_column(String(3), primary_key=True)
+    as_of: Mapped[date] = mapped_column(Date, primary_key=True)
+    rate_to_base: Mapped[Decimal] = mapped_column(Numeric(18, 8), nullable=False)
+
+
+# ----------------------------------------------------------------------------- documents / RAG
+
+
+class Document(UUIDPk, Timestamped, Base):
+    """User documents (`user_id` set) and the shared knowledge base (`user_id IS NULL`)."""
+
+    __tablename__ = "documents"
+
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    doc_type: Mapped[str] = mapped_column(String(30), nullable=False)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    source_uri: Mapped[str | None] = mapped_column(Text)
+    content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    mime_type: Mapped[str | None] = mapped_column(String(100))
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
+    date_from: Mapped[date | None] = mapped_column(Date)
+    date_to: Mapped[date | None] = mapped_column(Date)
+    meta: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    flagged_injection: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+    __table_args__ = (
+        Index(
+            "uq_documents_scope_hash",
+            text("coalesce(user_id, '00000000-0000-0000-0000-000000000000'::uuid)"),
+            "content_hash",
+            unique=True,
+        ),
+    )
+
+
+class Chunk(UUIDPk, Timestamped, Base):
+    __tablename__ = "chunks"
+
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    ordinal: Mapped[int] = mapped_column(Integer, nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    token_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    doc_type: Mapped[str] = mapped_column(String(30), nullable=False)
+    date_from: Mapped[date | None] = mapped_column(Date)
+    date_to: Mapped[date | None] = mapped_column(Date)
+    meta: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    tsv: Mapped[Any] = mapped_column(
+        TSVECTOR, Computed("to_tsvector('english', content)", persisted=True)
+    )
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM))
+
+    __table_args__ = (
+        Index("ix_chunks_tsv", "tsv", postgresql_using="gin"),
+        Index(
+            "ix_chunks_embedding_hnsw",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+    )
+
+
+# ----------------------------------------------------------------------------- memory / agents
+
+
+class Memory(UUIDPk, Timestamped, Base):
+    __tablename__ = "memories"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    kind: Mapped[str] = mapped_column(String(30), nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    source_thread: Mapped[str | None] = mapped_column(String(100))
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM))
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Thread(Timestamped, Base):
+    """Chat threads; LangGraph checkpoints are keyed by `id`."""
+
+    __tablename__ = "threads"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    title: Mapped[str] = mapped_column(String(200), nullable=False, default="New chat")
+    last_active_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()"), nullable=False
+    )
+    memory_extracted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ActionProposal(UUIDPk, Timestamped, Base):
+    __tablename__ = "action_proposals"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    thread_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    tool: Mapped[str] = mapped_column(String(60), nullable=False)
+    args: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    summary: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[ProposalStatus] = mapped_column(
+        _enum(ProposalStatus, "proposal_status"), nullable=False, default=ProposalStatus.PENDING
+    )
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class LlmCall(UUIDPk, Timestamped, Base):
+    __tablename__ = "llm_calls"
+
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    thread_id: Mapped[str | None] = mapped_column(String(64), index=True)
+    request_id: Mapped[str | None] = mapped_column(String(64))
+    task: Mapped[str] = mapped_column(String(40), nullable=False)
+    agent: Mapped[str | None] = mapped_column(String(40))
+    model: Mapped[str] = mapped_column(String(120), nullable=False)
+    prompt_tokens: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    completion_tokens: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    cost_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6), nullable=False, default=0)
+    latency_ms: Mapped[float] = mapped_column(Float, nullable=False, default=0)
+    cache_hit: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    success: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    error: Mapped[str | None] = mapped_column(Text)
+
+    __table_args__ = (Index("ix_llm_calls_created", "created_at"),)
+
+
+#: Tables protected by `user_id = current user` RLS (writes always own-only).
+RLS_OWNED_TABLES = (
+    "accounts",
+    "transactions",
+    "import_batches",
+    "category_corrections",
+    "budgets",
+    "goals",
+    "memories",
+    "threads",
+    "action_proposals",
+)
+#: Tables whose `user_id IS NULL` rows are shared, read-only reference data.
+RLS_SHARED_TABLES = ("categories", "category_rules", "documents", "chunks")
+#: `llm_calls`: rows readable by their owner; admin reporting uses the admin connection.
+RLS_NULLABLE_OWNED = ("llm_calls",)

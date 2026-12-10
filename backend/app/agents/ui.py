@@ -1,0 +1,183 @@
+"""Generative-UI payloads and citations derived from tool outputs (ARCHITECTURE §12).
+
+The frontend renders ``ui`` payloads as components: bar_chart, line_chart, table, stat,
+proposal_card. Shapes are deliberately small and chart-library agnostic.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+MAX_ROWS = 25
+
+
+def _f(value: Any) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _txn_rows(txns: list[dict[str, Any]]) -> list[list[Any]]:
+    return [
+        [
+            t.get("posted_at"),
+            t.get("merchant") or t.get("description"),
+            t.get("category"),
+            _f(t.get("amount")),
+        ]
+        for t in txns[:MAX_ROWS]
+    ]
+
+
+def ui_payload(tool: str, out: dict[str, Any]) -> dict[str, Any] | None:
+    if tool == "get_spending_summary":
+        groups = out.get("groups", [])
+        if out.get("group_by") == "month":
+            return {
+                "type": "line_chart",
+                "title": "Spending by month",
+                "x": "month",
+                "series": [
+                    {"name": "spent", "points": [[g["key"], _f(g["total"])] for g in groups]}
+                ],
+            }
+        return {
+            "type": "bar_chart",
+            "title": f"Spending by {out.get('group_by')}",
+            "bars": [{"label": g["key"], "value": _f(g["total"])} for g in groups],
+            "total": _f(out.get("total")),
+        }
+    if tool == "compare_periods":
+        a, b = out.get("period_a", {}), out.get("period_b", {})
+        return {
+            "type": "bar_chart",
+            "title": "Period comparison",
+            "grouped": True,
+            "series_names": [
+                f"{a.get('start')}..{a.get('end')}",
+                f"{b.get('start')}..{b.get('end')}",
+            ],
+            "bars": [
+                {"label": g["key"], "values": [_f(g["total_a"]), _f(g["total_b"])]}
+                for g in out.get("groups", [])
+            ],
+        }
+    if tool == "explain_month":
+        return {
+            "type": "bar_chart",
+            "title": f"What changed in {out.get('month', '')[:7]}",
+            "bars": [
+                {"label": g["key"], "value": _f(g["delta"])} for g in out.get("category_deltas", [])
+            ],
+        }
+    if tool == "list_transactions":
+        return {
+            "type": "table",
+            "title": "Transactions",
+            "columns": ["date", "merchant", "category", "amount"],
+            "rows": _txn_rows(out.get("transactions", [])),
+        }
+    if tool == "find_subscriptions":
+        return {
+            "type": "table",
+            "title": "Subscriptions",
+            "columns": ["merchant", "cadence", "amount", "monthly cost", "next due"],
+            "rows": [
+                [
+                    s.get("merchant"),
+                    s.get("cadence"),
+                    _f(s.get("amount")),
+                    _f(s.get("monthly_cost")),
+                    s.get("next_expected"),
+                ]
+                for s in out.get("subscriptions", [])[:MAX_ROWS]
+            ],
+        }
+    if tool == "detect_anomalies":
+        return {
+            "type": "table",
+            "title": "Unusual transactions",
+            "columns": ["date", "merchant", "kind", "amount", "reason"],
+            "rows": [
+                [
+                    a.get("posted_at"),
+                    a.get("merchant"),
+                    a.get("kind"),
+                    _f(a.get("amount")),
+                    a.get("reason"),
+                ]
+                for a in out.get("anomalies", [])[:MAX_ROWS]
+            ],
+        }
+    if tool == "forecast_month_end":
+        return {
+            "type": "stat",
+            "title": "Projected month-end spend",
+            "value": _f(out.get("projected_total")),
+            "secondary": {"spent so far": _f(out.get("spent_to_date"))},
+        }
+    if tool == "budget_status":
+        return {
+            "type": "table",
+            "title": "Budgets",
+            "columns": ["category", "limit", "spent", "used %"],
+            "rows": [
+                [b.get("category"), _f(b.get("limit")), _f(b.get("spent")), _f(b.get("used_pct"))]
+                for b in out.get("budgets", [])
+            ],
+        }
+    if tool == "run_safe_sql":
+        return {
+            "type": "table",
+            "title": out.get("explanation") or "Query result",
+            "columns": out.get("columns", []),
+            "rows": out.get("rows", [])[:MAX_ROWS],
+            "sql": out.get("sql"),
+        }
+    return None
+
+
+def proposal_card(proposal: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "type": "proposal_card",
+        "proposal_id": proposal.get("id"),
+        "tool": proposal.get("tool"),
+        "summary": proposal.get("summary"),
+        "details": proposal.get("details", {}),
+    }
+
+
+_ID_KEYS = ("transaction_ids", "top_transaction_ids")
+
+
+def citations(ledger: Sequence[Mapping[str, Any]], limit: int = 12) -> list[dict[str, str]]:
+    """Tool results first (each answer cites the computations it used), then transactions."""
+    out: list[dict[str, str]] = []
+    seen: set[str] = set()
+
+    def add(cid: str, label: str) -> None:
+        if cid not in seen and len(out) < limit:
+            seen.add(cid)
+            out.append({"id": cid, "label": label})
+
+    for entry in ledger:
+        if entry.get("ok"):
+            add(f"tool:{entry['id']}", entry["tool"])
+    for entry in ledger:
+        data = entry.get("output") or {}
+        for key in _ID_KEYS:
+            for tid in data.get(key, []) or []:
+                add(f"txn:{tid}", "transaction")
+        for passage in data.get("results", []) or []:
+            if isinstance(passage, dict) and passage.get("chunk_id"):
+                label = passage.get("title", "source")
+                if passage.get("section"):
+                    label = f"{label} — {str(passage['section']).split(' > ')[-1]}"
+                add(f"chunk:{passage['chunk_id']}", label)
+        for txn in data.get("transactions", []) or data.get("largest_transactions", []) or []:
+            if isinstance(txn, dict) and txn.get("id"):
+                label = f"{txn.get('posted_at', '')} {txn.get('merchant') or ''}".strip()
+                add(f"txn:{txn['id']}", label or "transaction")
+    return out

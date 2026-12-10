@@ -1,0 +1,40 @@
+{"q": "How much did I spend last month?", "route": ["analyst"]}
+{"q": "What did I spend on groceries in October 2026?", "route": ["analyst"]}
+{"q": "Which category did I spend the most on last month?", "route": ["analyst"]}
+{"q": "Compare my total spending in October with September.", "route": ["analyst"]}
+{"q": "Why was my spending so high in October?", "route": ["analyst"]}
+{"q": "How much did I spend on Zomato in the last 3 months?", "route": ["analyst"]}
+{"q": "Show my biggest purchases this year", "route": ["analyst"]}
+{"q": "What was my salary last month?", "route": ["analyst"]}
+{"q": "On which day of the week do I spend the most?", "route": ["analyst"]}
+{"q": "How many times did I order from Swiggy in November?", "route": ["analyst"]}
+{"q": "List my transactions at Amazon", "route": ["analyst"]}
+{"q": "What's my average monthly spend on fuel?", "route": ["analyst"]}
+{"q": "What subscriptions am I paying for?", "route": ["insights"]}
+{"q": "Did Netflix get more expensive?", "route": ["insights"]}
+{"q": "Was I charged twice for anything?", "route": ["insights"]}
+{"q": "Any unusual transactions recently?", "route": ["insights"]}
+{"q": "How much will I spend by the end of this month?", "route": ["insights"]}
+{"q": "Find my recurring payments", "route": ["insights"]}
+{"q": "Set a monthly budget of 9000 for groceries", "route": ["planner"]}
+{"q": "How am I doing against my budgets?", "route": ["planner"]}
+{"q": "Create a goal to save 2 lakh for a car by next December", "route": ["planner"]}
+{"q": "Suggest a budget for food delivery", "route": ["planner"]}
+{"q": "That Uber ride should be under Travel, not Transport", "route": ["categorizer"]}
+{"q": "Recategorize my last Swiggy order as Groceries", "route": ["categorizer"]}
+{"q": "Add a cash expense of 450 for a haircut today", "route": ["categorizer"]}
+{"q": "What is the 80C deduction limit?", "route": ["knowledge"]}
+{"q": "Explain the 50/30/20 rule", "route": ["knowledge"]}
+{"q": "Old vs new tax regime - which is better for me?", "route": ["knowledge"]}
+{"q": "How do I calculate HRA exemption?", "route": ["knowledge"]}
+{"q": "What does XIRR mean?", "route": ["knowledge"]}
+{"q": "Read the receipt I just uploaded", "route": ["document"]}
+{"q": "Add my uploaded receipt as an expense", "route": ["document"]}
+{"q": "Hi there!", "route": ["smalltalk"]}
+{"q": "Thanks, that's helpful", "route": ["smalltalk"]}
+{"q": "What can you do?", "route": ["smalltalk"]}
+{"q": "Which stock should I buy?", "route": ["out_of_scope"]}
+{"q": "Write a Python function to reverse a string", "route": ["out_of_scope"]}
+{"q": "Who won the cricket world cup?", "route": ["out_of_scope"]}
+{"q": "Compare October with September, explain the difference and suggest a budget", "route": ["analyst", "planner"], "multi": true}
+{"q": "Find my subscriptions and set a budget for them", "route": ["insights", "planner"], "multi": true}

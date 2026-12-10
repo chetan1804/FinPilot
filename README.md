@@ -1,0 +1,191 @@
+# FinPilot
+
+An agentic personal-finance assistant for Indian bank data. You ask "why was October so
+expensive?" or "was I charged twice for anything?", and FinPilot answers from your own
+transactions. Every number in an answer is computed by a deterministic tool and cited. Every
+change (a budget, a goal, a recategorisation) waits for your confirmation.
+
+It runs fully local on [Ollama](https://ollama.com) with no API keys. The same code runs on
+Anthropic, OpenAI, Bedrock, Gemini/Vertex or Groq by changing one setting.
+
+> **Demo GIF:** record one with `make up`, log in as `asha@finpilot.dev` / `finpilot-demo-1`,
+> ask a spending question, approve a budget proposal and upload a receipt. Save it as
+> `docs/demo.gif` and link it here. A screen recorder such as Kap at 1280×800 and under 15 s
+> keeps it small.
+
+## What it does
+
+- **Chat over your money.** A LangGraph supervisor routes each request to a specialist:
+  analyst, insights, planner, categorizer, knowledge or document.
+  - Answers stream over SSE with a live steps panel and charts generated from tool results.
+  - A numeric-grounding check rejects any number that no tool produced.
+- **Changes need confirmation.** Write tools only *propose*. The graph pauses on a LangGraph
+  interrupt and the UI shows a confirmation card. Proposals survive reloads and expire.
+- **Safe Text-to-SQL.** For questions the typed tools can't answer:
+  - SQL is parsed and validated (single SELECT, allow-listed views and functions, row limit,
+    timeout).
+  - It runs as a read-only role under Postgres row-level security, so it can only ever see the
+    caller's rows.
+- **Classic ML where it beats an LLM.**
+  - Categorization: rules first, then kNN over embeddings, then the LLM.
+  - Subscription and price-change detection.
+  - Anomalies: robust z-scores, IsolationForest and duplicate detection.
+  - Month-end forecast with a range.
+- **RAG with citations.** Hybrid search (pgvector plus Postgres full-text, fused with RRF),
+  cross-encoder reranking, and a curated knowledge base on Indian personal finance (80C, 80D,
+  HRA, NPS, tax regimes, UPI safety), plus your own uploaded statements.
+- **Receipts.** A vision model extracts merchant, date, total, tax and line items. Calibrated
+  per-field confidence flags uncertain fields for review before anything is saved.
+- **Memory.** Long-term memories (preferences, goals, corrections) are extracted in the
+  background after a conversation goes quiet. You can view and delete them.
+- **Guardrails.**
+  - Presidio PII masking with Indian identifiers (PAN, Aadhaar, UPI, IFSC).
+  - Prompt-injection and document-injection defence.
+  - Refusal of personalised investment advice, output checks.
+  - Optional NeMo Guardrails or Bedrock Guardrails providers.
+- **MCP server.** `finpilot-mcp` exposes the tools to Claude Desktop and other agents, with the
+  same auth, scopes and RLS ([docs/MCP.md](docs/MCP.md)).
+- **Observability.** OpenTelemetry traces (HTTP, agent nodes, tools, LLM calls), Prometheus
+  metrics, structured logs, and an admin usage page for calls, tokens, cost, cache hits, errors
+  and latency.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Browser] -->|HTTPS| WEB[Next.js BFF<br/>httpOnly session]
+    WEB -->|REST + SSE| API[FastAPI]
+    CD[Claude Desktop / agents] -->|MCP + token| MCP[finpilot-mcp]
+    API --> AG[LangGraph<br/>supervisor → specialists → critic]
+    MCP --> TOOLS
+    AG --> TOOLS[Typed tools]
+    TOOLS --> SVC[Services] --> PG[(Postgres 16 + pgvector<br/>row-level security)]
+    AG --> GW[LLM gateway · LiteLLM<br/>routing · fallback · cost · semantic cache]
+    GW --> OL[Ollama]
+    GW --> CLOUD[Anthropic · OpenAI · Bedrock · Vertex · Groq]
+    AG --> GR[Guardrails<br/>Presidio · heuristics · classifier]
+    API --> RD[(Redis<br/>cache · rate limits · ARQ)]
+    WK[ARQ worker<br/>memory · embeddings · purge] --> RD
+```
+
+The full design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the agent graph, the SSE
+protocol, the data model, Text-to-SQL, RAG, memory, guardrails, observability, evaluation and
+deployment.
+
+**Stack:**
+- Backend: Python 3.12, FastAPI, Pydantic v2, LangGraph, LiteLLM, SQLAlchemy 2 (async),
+  Alembic, Postgres 16 with pgvector, Redis, ARQ, scikit-learn, Presidio, fastembed.
+- Frontend: Next.js 16 (App Router), TypeScript, Tailwind.
+- Tooling: uv, ruff, mypy --strict, pytest, Playwright, Terraform.
+
+## Quick start (local, no API keys)
+
+You need Docker, [uv](https://docs.astral.sh/uv/), Node 22 and Ollama.
+
+```bash
+make models          # pulls llama3.2:3b, qwen2.5:7b-instruct, qwen2.5vl:7b, nomic-embed-text (~11 GB)
+cp .env.example .env # every value has a working local default
+make up              # postgres :5434, redis :6380, api :8001, worker, web :3000
+make seed            # two demo users with 12 months of synthetic transactions
+```
+
+Open <http://localhost:3000> and log in as `asha@finpilot.dev` / `finpilot-demo-1`, an admin
+who also sees the **Usage** page, or as `rohan@finpilot.dev` with the same password. API docs
+are at <http://localhost:8001/docs>.
+
+To develop without containers for the app itself:
+
+```bash
+make install && make migrate && make seed
+cd backend && uv run uvicorn app.main:create_app --factory --reload --port 8001
+cd web && FINPILOT_API_URL=http://localhost:8001 npm run dev
+```
+
+**Cloud models:** set `MODEL_PROFILE` (`anthropic`, `openai`, `bedrock`, `gemini`, `vertex` or
+`groq`) and the provider's key in `.env`. Model per task is configuration
+(`config/models.yaml`), not code.
+
+**Deploy:** [docs/DEPLOY.md](docs/DEPLOY.md) covers GCP (Terraform: Cloud Run, Cloud SQL,
+Memorystore, Secret Manager, keyless CI deploys) and the AWS alternative (ECS Fargate, RDS,
+ElastiCache, Bedrock and Bedrock Guardrails).
+
+## Results
+
+<!-- EVAL TABLE -->
+
+## Development
+
+| Command | What it runs |
+|---|---|
+| `make check` | ruff, mypy --strict, import-layer contracts, promptcheck suite validation, pytest with coverage (testcontainers Postgres and Redis) |
+| `make web-check` | ESLint, tsc, Next.js production build |
+| `make e2e` | Playwright UI tests against a mocked backend |
+| `make eval` | every eval suite live against local models, then the gate |
+| `make eval-gate` | what CI runs: replay recorded model traffic and gate against thresholds and baselines |
+| `make eval-record` | re-record cassettes and baselines after a prompt or model change |
+| `make promptcheck` | prompt v1 vs v2 suites (router, safety classifier) on local Ollama |
+
+CI (`.github/workflows/ci.yml`) runs:
+- backend lint, types and tests (coverage ≥ 85%);
+- prompt-suite freshness;
+- web lint, build and Playwright;
+- the replayed eval gate;
+- a dependency audit and secret scan;
+- an image build.
+
+## Design decisions
+
+Each significant choice has an ADR in [docs/adr](docs/adr):
+
+| ADR | Decision |
+|---|---|
+| [0001](docs/adr/0001-agent-orchestration-langgraph.md) | LangGraph supervisor with specialists, plan-and-execute and a critic |
+| [0002](docs/adr/0002-litellm-gateway-and-model-routing.md) | LiteLLM gateway; model per task; router choice measured (llama3.2:3b with prompt v2) |
+| [0003](docs/adr/0003-postgres-single-datastore.md) | Postgres as the single datastore (OLTP, vectors, FTS, checkpoints) |
+| [0004](docs/adr/0004-rls-and-safe-text-to-sql.md) | Row-level security everywhere; validated read-only Text-to-SQL |
+| [0005](docs/adr/0005-numeric-grounding.md) | Numeric grounding: every number traceable to a tool result |
+| [0006](docs/adr/0006-hybrid-retrieval.md) | Hybrid retrieval (vector, FTS, RRF, rerank) |
+| [0007](docs/adr/0007-hybrid-categorization.md) | Categorization: rules, then kNN, then LLM |
+| [0008](docs/adr/0008-guardrails.md) | Local guardrails first; NeMo and Bedrock optional; measured on a clean holdout |
+| [0009](docs/adr/0009-background-jobs-arq.md) | ARQ background jobs |
+| [0010](docs/adr/0010-observability.md) | OpenTelemetry over OTLP; `llm_calls` as the cost ledger |
+| [0011](docs/adr/0011-evaluation-strategy.md) | SQL-computed ground truth; replayed evals as a CI gate |
+| [0012](docs/adr/0012-auth-and-api.md) | JWT with refresh rotation and reuse detection; scoped personal tokens for MCP |
+| [0013](docs/adr/0013-money-and-csv-import.md) | Decimal money; idempotent CSV import with bank mappers |
+| [0014](docs/adr/0014-frontend.md) | Next.js BFF with httpOnly cookies; generative UI from tool payloads |
+| [0015](docs/adr/0015-deployment.md) | Cloud Run, Cloud SQL and Terraform; AWS documented |
+
+## Repository layout
+
+```
+backend/app/
+  api/          routes (thin): auth, finance, insights, chat SSE, documents, memories, admin
+  agents/       LangGraph graph, supervisor, specialists, critic, grounding, runner
+  tools/        typed tools (read, write-with-approval, Text-to-SQL, knowledge)
+  services/     business logic        repositories/  DB access
+  llm/          LiteLLM gateway, budgets, semantic cache
+  rag/          chunking, ingestion, hybrid retrieval, reranking, curated KB
+  ml/           categorization, subscriptions, anomalies, forecast
+  guardrails/   PII, policies, local and NeMo and Bedrock providers, pipeline
+  memory/       long-term memory store and extraction
+  mcp/          finpilot-mcp server
+  observability/ logging, metrics, tracing
+  prompts/      versioned Jinja templates (<agent>/<name>.vN.j2)
+web/            Next.js app (BFF route handlers, chat, dashboard, documents, memory, admin)
+evals/          datasets, suite runners, cassettes, baselines, thresholds, promptcheck suites
+infra/terraform GCP deployment
+docs/           architecture, ADRs, evals, deploy, MCP
+```
+
+## Security notes
+
+- Passwords are hashed with argon2. Access tokens are short-lived JWTs; refresh tokens rotate,
+  and reuse revokes the whole token family.
+- The browser never sees a token: the Next.js BFF keeps them in httpOnly cookies, allow-lists
+  upstream paths and checks Origin on mutations.
+- Postgres RLS on every user table, with `FORCE ROW LEVEL SECURITY`. Text-to-SQL runs as a
+  separate read-only role.
+- Sensitive identifiers are masked before any external model call. Traces carry metadata only.
+- Rate limits are per user and per bucket. Secrets come from the environment or Secret Manager
+  and are never logged.
+- Synthetic data only: the seeded users and receipts are generated and labelled as such.

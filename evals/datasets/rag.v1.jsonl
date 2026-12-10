@@ -1,0 +1,24 @@
+{"id": "rag01", "question": "What is the maximum deduction I can claim under section 80C?", "sources": ["section-80c"], "facts": [["1,50,000", "1.5 lakh", "150000", "150,000"]]}
+{"id": "rag02", "question": "Is the 80C deduction available in the new tax regime?", "sources": ["section-80c", "income-tax-regimes-india"], "facts": [["old"], ["not"]]}
+{"id": "rag03", "question": "How much health insurance premium for my senior citizen parents can I deduct?", "sources": ["section-80d"], "facts": [["50,000", "50000"]]}
+{"id": "rag04", "question": "What is the lock-in period of ELSS funds?", "sources": ["section-80c", "glossary"], "facts": [["3 year", "three year", "3-year"]]}
+{"id": "rag05", "question": "Up to what income is there no tax in the new regime for FY 2025-26?", "sources": ["income-tax-regimes-india"], "facts": [["12,00,000", "12 lakh", "1200000", "12,75,000", "12.75 lakh"]]}
+{"id": "rag06", "question": "What is the standard deduction for salaried people under the new regime?", "sources": ["income-tax-regimes-india"], "facts": [["75,000", "75000"]]}
+{"id": "rag07", "question": "How is HRA exemption calculated?", "sources": ["hra-exemption"], "facts": [["lowest", "least", "minimum"], ["10%"], ["50%", "40%"]]}
+{"id": "rag08", "question": "Do I need my landlord's PAN to claim HRA?", "sources": ["hra-exemption"], "facts": [["1,00,000", "1 lakh", "100000"]]}
+{"id": "rag09", "question": "How much extra can I save in tax by investing in NPS beyond 80C?", "sources": ["nps-80ccd"], "facts": [["50,000", "50000"], ["80ccd(1b)", "80ccd (1b)", "1b"]]}
+{"id": "rag10", "question": "What is the 50/30/20 rule?", "sources": ["budgeting-50-30-20"], "facts": [["needs"], ["wants"], ["savings"]]}
+{"id": "rag11", "question": "How big should my emergency fund be?", "sources": ["emergency-fund"], "facts": [["3 to 6", "3-6", "three to six"]]}
+{"id": "rag12", "question": "Where should I keep my emergency fund?", "sources": ["emergency-fund"], "facts": [["savings account", "fixed deposit", "sweep"]]}
+{"id": "rag13", "question": "What credit score is considered good in India?", "sources": ["credit-score-and-credit-cards"], "facts": [["750"]]}
+{"id": "rag14", "question": "Why is paying only the minimum due on a credit card bad?", "sources": ["credit-score-and-credit-cards"], "facts": [["interest"]]}
+{"id": "rag15", "question": "When are advance tax instalments due?", "sources": ["tds-and-advance-tax"], "facts": [["15 june", "june 15"], ["15 march", "march 15"]]}
+{"id": "rag16", "question": "Do I need to pay advance tax if my tax after TDS is small?", "sources": ["tds-and-advance-tax"], "facts": [["10,000", "10000"]]}
+{"id": "rag17", "question": "Someone sent me a UPI collect request saying I'll receive money if I enter my PIN. Is that safe?", "sources": ["upi-safety"], "facts": [["never", "not"], ["pin"]]}
+{"id": "rag18", "question": "Which helpline should I call for UPI fraud?", "sources": ["upi-safety"], "facts": [["1930"]]}
+{"id": "rag19", "question": "What is zero-based budgeting?", "sources": ["zero-based-and-envelope-budgeting"], "facts": [["every rupee", "zero"]]}
+{"id": "rag20", "question": "How often should I review my subscriptions and what should I check?", "sources": ["subscriptions-audit"], "facts": [["price", "unused", "cancel"]]}
+{"id": "rag21", "question": "What does XIRR mean?", "sources": ["glossary"], "facts": [["annualised", "annualized"]]}
+{"id": "rag22", "question": "What are the old regime tax slabs?", "sources": ["income-tax-regimes-india"], "facts": [["2,50,000", "2.5 lakh"], ["30%"]]}
+{"id": "rag23", "question": "Can I claim preventive health check-up costs?", "sources": ["section-80d"], "facts": [["5,000", "5000"]]}
+{"id": "rag24", "question": "What is the employer NPS contribution limit in the new regime?", "sources": ["nps-80ccd"], "facts": [["14%"]]}
