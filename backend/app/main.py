@@ -19,7 +19,18 @@ from app.agents.graph import build_graph
 from app.agents.guard import PipelineGuard
 from app.agents.runner import ChatRunner
 from app.api.errors import install_error_handlers
-from app.api.routes import admin, auth, chat, documents, finance, health, insights, memories, sql
+from app.api.routes import (
+    admin,
+    auth,
+    chat,
+    documents,
+    finance,
+    health,
+    insights,
+    memories,
+    simulate,
+    sql,
+)
 from app.core.logging import configure_logging, get_logger
 from app.core.ratelimit import RateLimiter
 from app.core.settings import Settings, get_settings
@@ -169,6 +180,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth.router)
     app.include_router(finance.router)
     app.include_router(insights.router)
+    app.include_router(simulate.router)
     app.include_router(sql.router)
     app.include_router(chat.router)
     app.include_router(documents.router)
