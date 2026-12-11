@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { inr } from "@/lib/api";
+import { titleCase } from "@/lib/text";
 
 /** Dependency-free SVG charts for agent `ui` payloads and the dashboard. */
 
@@ -30,7 +31,7 @@ function Legend({ names }: { names: string[] }) {
       {names.map((n, i) => (
         <span key={n} className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm" style={{ background: SERIES[i] }} aria-hidden />
-          {n}
+          {titleCase(n)}
         </span>
       ))}
     </div>
@@ -75,7 +76,7 @@ export function BarChart({
 
   return (
     <figure className="relative w-full">
-      {title && <figcaption className="mb-1 text-sm font-medium">{title}</figcaption>}
+      {title && <figcaption className="mb-1 text-sm font-medium">{titleCase(title)}</figcaption>}
       <Legend names={seriesNames} />
       <svg viewBox={`0 0 ${width} ${height}`} className="w-full" role="img" aria-label={title}>
         <line x1={zero} x2={zero} y1={0} y2={height} stroke="var(--grid)" strokeWidth={1} />
@@ -129,7 +130,7 @@ export function BarChart({
           <div className="font-medium">{rows[hover.i].label}</div>
           {(rows[hover.i].values ?? [rows[hover.i].value ?? 0]).map((v, j) => (
             <div key={j} className="text-muted">
-              {seriesNames[j] ? `${seriesNames[j]}: ` : ""}
+              {seriesNames[j] ? `${titleCase(seriesNames[j])}: ` : ""}
               <span className="text-foreground">{fmt(v)}</span>
             </div>
           ))}
@@ -161,7 +162,7 @@ export function LineChart({
 
   return (
     <figure className="relative w-full">
-      {title && <figcaption className="mb-1 text-sm font-medium">{title}</figcaption>}
+      {title && <figcaption className="mb-1 text-sm font-medium">{titleCase(title)}</figcaption>}
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="w-full"
@@ -221,7 +222,7 @@ export function StatTile({
 }) {
   return (
     <div className="rounded-xl border border-border bg-panel p-4">
-      <div className="text-xs uppercase tracking-wide text-muted">{title}</div>
+      <div className="text-xs uppercase tracking-wide text-muted">{titleCase(title)}</div>
       <div className="mt-1 text-2xl font-semibold tabular">
         {tone && (
           <span
@@ -234,7 +235,7 @@ export function StatTile({
       {secondary &&
         Object.entries(secondary).map(([k, v]) => (
           <div key={k} className="text-xs text-muted">
-            {k}: <span className="text-foreground tabular">{v}</span>
+            {titleCase(k)}: <span className="text-foreground tabular">{v}</span>
           </div>
         ))}
     </div>
@@ -253,13 +254,13 @@ export function DataTable({
   const numeric = (v: unknown) => typeof v === "number" || (typeof v === "string" && /^-?\d+(\.\d+)?$/.test(v));
   return (
     <figure className="w-full overflow-x-auto">
-      {title && <figcaption className="mb-1 text-sm font-medium">{title}</figcaption>}
+      {title && <figcaption className="mb-1 text-sm font-medium">{titleCase(title)}</figcaption>}
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-border text-left text-xs text-muted">
             {columns.map((c) => (
               <th key={c} className="px-2 py-1.5 font-medium">
-                {c}
+                {titleCase(c)}
               </th>
             ))}
           </tr>
