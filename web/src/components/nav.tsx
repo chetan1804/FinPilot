@@ -1,17 +1,6 @@
 "use client";
 
-import {
-  ArrowLeftRight,
-  Brain,
-  ChartColumn,
-  FileText,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  MessageSquare,
-  Target,
-  X,
-} from "lucide-react";
+import { ArrowLeftRight, Brain, ChartColumn, FileText, LayoutDashboard, LogOut, Menu, MessageSquare, Scale, Target, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -25,6 +14,7 @@ const LINKS = [
   { href: "/chat", label: "Chat", icon: MessageSquare },
   { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
   { href: "/budgets", label: "Budgets & goals", icon: Target },
+  { href: "/what-if", label: "What-if", icon: Scale },
   { href: "/documents", label: "Documents", icon: FileText },
   { href: "/memories", label: "Memory", icon: Brain },
 ];

@@ -3,6 +3,7 @@
 import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
 
+import { type PrepayResult, WhatIfCard } from "@/components/what-if";
 import { inr } from "@/lib/api";
 import { titleCase } from "@/lib/text";
 
@@ -12,12 +13,14 @@ export type Bar = { label: string; value?: number; values?: number[] };
 
 const SERIES = ["var(--series-1)", "var(--series-2)"];
 const fmt = (v: number) => inr(v);
-const short = (v: number) =>
-  Math.abs(v) >= 1e5
-    ? `₹${(v / 1e5).toFixed(1)}L`
-    : Math.abs(v) >= 1e3
-      ? `₹${(v / 1e3).toFixed(0)}k`
-      : `₹${Math.round(v)}`;
+export const short = (v: number) => {
+  const a = Math.abs(v);
+  const sign = v < 0 ? "−" : "";
+  if (a >= 1e7) return `${sign}₹${(a / 1e7).toFixed(2)}Cr`;
+  if (a >= 1e5) return `${sign}₹${(a / 1e5).toFixed(1)}L`;
+  if (a >= 1e3) return `${sign}₹${(a / 1e3).toFixed(0)}k`;
+  return `${sign}₹${Math.round(a)}`;
+};
 
 function niceMax(v: number) {
   if (v <= 0) return 1;
@@ -141,32 +144,46 @@ export function BarChart({
   );
 }
 
-/** Single-series line with crosshair tooltip. */
+export type Series = { name: string; points: [string, number][] };
+
+/** One or more lines sharing an x axis, with a crosshair tooltip. Handles negative values. */
 export function LineChart({
   points,
+  series,
   title,
   hideTitle = false,
+  zeroLine = false,
 }: {
-  points: [string, number][];
+  points?: [string, number][];
+  series?: Series[];
   title?: string;
   /** Keep the title as the accessible name only (when a card header already shows it). */
   hideTitle?: boolean;
+  /** Emphasise the zero line (net worth crossing from negative to positive). */
+  zeroLine?: boolean;
 }) {
   const [hover, setHover] = useState<number | null>(null);
+  const lines: Series[] = series ?? [{ name: title ?? "value", points: points ?? [] }];
+  const xsLabels = lines[0]?.points ?? [];
+  const n = xsLabels.length;
   const width = 560;
   const height = 200;
-  const pad = { l: 52, r: 12, t: 12, b: 26 };
-  const max = niceMax(Math.max(...points.map((p) => p[1]), 0));
-  const xs = (i: number) =>
-    pad.l + (points.length < 2 ? 0 : (i / (points.length - 1)) * (width - pad.l - pad.r));
-  const ys = (v: number) => pad.t + (1 - v / max) * (height - pad.t - pad.b);
-  const d = points.map((p, i) => `${i ? "L" : "M"}${xs(i)},${ys(p[1])}`).join("");
-  const ticks = [0, max / 2, max];
-  const every = Math.max(1, Math.ceil(points.length / 6));
+  const pad = { l: 56, r: 12, t: 12, b: 26 };
+  const all = lines.flatMap((l) => l.points.map((p) => p[1]));
+  const rawMin = Math.min(...all, 0);
+  const rawMax = Math.max(...all, 0);
+  const min = rawMin < 0 ? -niceMax(-rawMin) : 0;
+  const max = rawMax > 0 || min === 0 ? niceMax(rawMax) : 0;
+  const span = max - min || 1;
+  const xs = (i: number) => pad.l + (n < 2 ? 0 : (i / (n - 1)) * (width - pad.l - pad.r));
+  const ys = (v: number) => pad.t + (1 - (v - min) / span) * (height - pad.t - pad.b);
+  const ticks = [min, min / 2, 0, max / 2, max].filter((t, i, a) => a.indexOf(t) === i);
+  const every = Math.max(1, Math.ceil(n / 6));
 
   return (
     <figure className="relative w-full">
       {title && !hideTitle && <figcaption className="mb-1 text-sm font-medium">{titleCase(title)}</figcaption>}
+      <Legend names={lines.map((l) => l.name)} />
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="w-full"
@@ -175,38 +192,72 @@ export function LineChart({
         onMouseMove={(e) => {
           const box = e.currentTarget.getBoundingClientRect();
           const x = ((e.clientX - box.left) / box.width) * width;
-          const i = Math.round(((x - pad.l) / (width - pad.l - pad.r)) * (points.length - 1));
-          setHover(Math.max(0, Math.min(points.length - 1, i)));
+          const i = Math.round(((x - pad.l) / (width - pad.l - pad.r)) * (n - 1));
+          setHover(Math.max(0, Math.min(n - 1, i)));
         }}
         onMouseLeave={() => setHover(null)}
       >
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={pad.l} x2={width - pad.r} y1={ys(t)} y2={ys(t)} stroke="var(--grid)" />
+            <line
+              x1={pad.l}
+              x2={width - pad.r}
+              y1={ys(t)}
+              y2={ys(t)}
+              stroke={t === 0 && zeroLine ? "var(--muted)" : "var(--grid)"}
+              strokeDasharray={t === 0 && zeroLine ? "4 3" : undefined}
+            />
             <text x={pad.l - 6} y={ys(t) + 4} textAnchor="end" className="fill-[var(--muted)] text-[11px]">
               {short(t)}
             </text>
           </g>
         ))}
-        {points.map((p, i) =>
-          i % every === 0 ? (
+        {xsLabels.map((p, i) =>
+          i % every === 0 || i === n - 1 ? (
             <text key={p[0]} x={xs(i)} y={height - 6} textAnchor="middle" className="fill-[var(--muted)] text-[11px]">
               {p[0].slice(0, 7)}
             </text>
           ) : null,
         )}
-        <path d={d} fill="none" stroke="var(--series-1)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        {lines.map((l, j) => (
+          <path
+            key={l.name}
+            d={l.points.map((p, i) => `${i ? "L" : "M"}${xs(i)},${ys(p[1])}`).join("")}
+            fill="none"
+            stroke={SERIES[j] ?? SERIES[0]}
+            strokeWidth={2}
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+        ))}
         {hover !== null && (
           <g>
             <line x1={xs(hover)} x2={xs(hover)} y1={pad.t} y2={height - pad.b} stroke="var(--muted)" strokeDasharray="3 3" />
-            <circle cx={xs(hover)} cy={ys(points[hover][1])} r={4.5} fill="var(--series-1)" stroke="var(--surface-1)" strokeWidth={2} />
+            {lines.map((l, j) =>
+              l.points[hover] ? (
+                <circle
+                  key={l.name}
+                  cx={xs(hover)}
+                  cy={ys(l.points[hover][1])}
+                  r={4.5}
+                  fill={SERIES[j] ?? SERIES[0]}
+                  stroke="var(--surface-1)"
+                  strokeWidth={2}
+                />
+              ) : null,
+            )}
           </g>
         )}
       </svg>
-      {hover !== null && (
+      {hover !== null && xsLabels[hover] && (
         <Tooltip x={`${(xs(hover) / width) * 100}%`} y={0}>
-          <div className="font-medium">{points[hover][0].slice(0, 10)}</div>
-          <div>{fmt(points[hover][1])}</div>
+          <div className="font-medium">{xsLabels[hover][0].slice(0, 10)}</div>
+          {lines.map((l) => (
+            <div key={l.name} className={lines.length > 1 ? "text-muted" : undefined}>
+              {lines.length > 1 && `${titleCase(l.name)}: `}
+              <span className="text-foreground">{fmt(l.points[hover]?.[1] ?? 0)}</span>
+            </div>
+          ))}
         </Tooltip>
       )}
     </figure>
@@ -238,7 +289,7 @@ export function StatTile({
           </span>
         )}
       </div>
-      <div className="mt-2 text-xl font-semibold tracking-tight tabular sm:text-2xl">
+      <div className="mt-2 whitespace-nowrap text-xl font-semibold tracking-tight tabular sm:text-2xl">
         {tone && !Icon && (
           <span
             className={`mr-2 inline-block h-2 w-2 rounded-full align-middle ${tone === "good" ? "bg-good" : "bg-critical"}`}
@@ -322,8 +373,15 @@ export function UiBlock({ ui }: { ui: Record<string, unknown> }) {
     );
   }
   if (type === "line_chart") {
-    const series = (ui.series as { points: [string, number][] }[]) ?? [];
-    return <LineChart points={series[0]?.points ?? []} title={title} />;
+    const series = (ui.series as Series[]) ?? [];
+    return series.length > 1 ? (
+      <LineChart series={series} title={title} />
+    ) : (
+      <LineChart points={series[0]?.points ?? []} title={title} />
+    );
+  }
+  if (type === "what_if") {
+    return <WhatIfCard initial={ui.result as PrepayResult} />;
   }
   if (type === "stat") {
     const sec = Object.fromEntries(

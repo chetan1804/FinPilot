@@ -88,3 +88,49 @@ test("budgets and goals show progress and create a goal", async ({ page, backend
   await page.getByRole("button", { name: "Save goal" }).click();
   await expect(page.getByText("New laptop")).toBeVisible();
 });
+
+test("what-if simulator re-runs the projection when an assumption changes", async ({ page, backend }) => {
+  const result = (ret: number) => ({
+    kind: "prepay_vs_invest",
+    assumptions: {
+      loan_outstanding: "3000000",
+      loan_rate_pct: "8.5",
+      remaining_months: 180,
+      current_emi: "29542",
+      lump_sum: "200000",
+      expected_return_pct: String(ret),
+      inflation_pct: "6",
+      years: 10,
+      mode: "reduce_tenure",
+      notes: ["expected return is an assumption, not a promise; try other values"],
+    },
+    new_emi: "29542",
+    remaining_months_after_prepay: 158,
+    months_saved: 22,
+    interest_saved: "460119",
+    net_worth_prepay: "-973392",
+    net_worth_invest: ret > 8.84 ? "-818751" : "-1008136",
+    difference: ret > 8.84 ? "154641" : "34744",
+    ahead_at_assumed_return: ret > 8.84 ? "invest" : "prepay",
+    breakeven_return_pct: "8.84",
+    net_worth_prepay_today_money: "-543537",
+    net_worth_invest_today_money: "-457187",
+    loan_closed_in_month_if_prepay: null,
+    loan_closed_in_month_if_invest: null,
+    yearly: Array.from({ length: 10 }, (_, i) => ({ year: i + 1, prepay: String(-2800000 + i * 180000), invest: String(-2700000 + i * 190000) })),
+    disclaimer: "An illustration under the stated assumptions, not a recommendation or a forecast.",
+  });
+  backend.json.set("POST /simulate/prepay-vs-invest", (b: unknown) => result((b as { expected_return_pct: number }).expected_return_pct));
+
+  await page.goto("/what-if");
+  const card = page.getByTestId("what-if");
+  await expect(card.getByText("₹4,60,119")).toBeVisible();
+  await expect(card.getByText("-₹8,18,751")).toBeVisible();
+  await expect(page.getByTestId("breakeven")).toContainText("8.84%");
+  await expect(card.getByRole("img", { name: "Net worth: prepay vs invest" })).toBeVisible();
+
+  await card.getByRole("slider").first().fill("8");
+  await expect(card.getByText("-₹10,08,136")).toBeVisible();
+  const runs = backend.requests.filter((r) => r.path === "/simulate/prepay-vs-invest");
+  expect(runs.at(-1)?.body).toMatchObject({ expected_return_pct: 8, loan_outstanding: 3000000, remaining_years: 15 });
+});
