@@ -6,11 +6,15 @@ import { NextResponse } from "next/server";
  * the login page. Real authorization happens in the backend on every API call.
  */
 const PUBLIC = ["/login", "/register"];
+/** Open to everyone, signed in or not. */
+const LANDING = "/welcome";
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const hasSession = req.cookies.has("fp_rt");
+  if (pathname === LANDING) return NextResponse.next();
   const isPublic = PUBLIC.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  if (!hasSession && pathname === "/") return NextResponse.redirect(new URL(LANDING, req.url));
   if (!hasSession && !isPublic) {
     const url = new URL("/login", req.url);
     if (pathname !== "/") url.searchParams.set("next", pathname);

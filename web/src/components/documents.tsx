@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { FileText, LoaderCircle, Receipt, ShieldAlert, Trash2, Upload } from "lucide-react";
+
+import { Alert, Badge, Button, Card, EmptyState, PageHeader, inputClass } from "@/components/ui";
 import { ApiError, api, inr, postJson } from "@/lib/api";
 
 type Doc = {
@@ -73,10 +76,13 @@ export function Documents() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-semibold tracking-tight">Documents</h1>
+    <div className="rise flex flex-col gap-6">
+      <PageHeader
+        title="Documents"
+        subtitle="Upload statements and notes to ground answers in your own files, or snap a receipt to add a transaction."
+      />
       <label
-        className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-border p-8 text-center text-sm hover:bg-panel"
+        className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-border bg-card p-10 text-center text-sm transition-colors hover:border-brand hover:bg-brand-soft/40"
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault();
@@ -84,6 +90,9 @@ export function Documents() {
           if (f) upload(f);
         }}
       >
+        <span className="rounded-full bg-brand-soft p-3 text-brand">
+          <Upload className="h-5 w-5" aria-hidden />
+        </span>
         <span className="font-medium">Drop a file or click to upload</span>
         <span className="text-muted">
           Statements (PDF, CSV), notes (Markdown, text) — or a receipt photo (PNG, JPEG, WebP) to turn
@@ -100,12 +109,13 @@ export function Documents() {
           }}
         />
       </label>
-      {busy && <p className="text-sm text-muted" role="status">{busy}</p>}
-      {message && (
-        <p role="alert" className={`text-sm ${message.tone === "ok" ? "text-good" : "text-critical"}`}>
-          {message.text}
+      {busy && (
+        <p className="flex items-center gap-2 text-sm text-muted" role="status">
+          <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
+          {busy}
         </p>
       )}
+      {message && <Alert tone={message.tone === "ok" ? "good" : "critical"}>{message.text}</Alert>}
       {draft && (
         <ReceiptReview
           draft={draft}
@@ -115,42 +125,46 @@ export function Documents() {
           }}
         />
       )}
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-border text-left text-xs text-muted">
-            <th className="px-2 py-1.5 font-medium">Title</th>
-            <th className="px-2 py-1.5 font-medium">Type</th>
-            <th className="px-2 py-1.5 font-medium">Added</th>
-            <th className="px-2 py-1.5" />
-          </tr>
-        </thead>
-        <tbody>
-          {docs.map((d) => (
-            <tr key={d.id} className="border-b border-border/60">
-              <td className="px-2 py-1.5">
-                {d.title}
+      <Card className="p-0">
+        <div className="border-b border-border px-5 py-3 text-sm font-semibold">Your files</div>
+        {docs.length ? (
+          <ul className="divide-y divide-border">
+            {docs.map((d) => (
+              <li key={d.id} className="flex items-center gap-3 px-5 py-3 text-sm">
+                <span className="rounded-lg bg-panel p-2 text-muted">
+                  {d.doc_type === "receipt" ? <Receipt className="h-4 w-4" aria-hidden /> : <FileText className="h-4 w-4" aria-hidden />}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium">{d.title}</p>
+                  <p className="text-xs text-muted">
+                    {d.doc_type} · added {d.created_at.slice(0, 10)}
+                  </p>
+                </div>
                 {d.flagged_injection && (
-                  <span className="ml-2 rounded bg-critical/10 px-1.5 text-[11px] text-critical">excluded: suspicious content</span>
+                  <Badge tone="critical">
+                    <ShieldAlert className="h-3 w-3" aria-hidden />
+                    excluded: suspicious content
+                  </Badge>
                 )}
-              </td>
-              <td className="px-2 py-1.5 text-muted">{d.doc_type}</td>
-              <td className="px-2 py-1.5 text-muted">{d.created_at.slice(0, 10)}</td>
-              <td className="px-2 py-1.5 text-right">
                 <button
-                  className="text-xs text-muted hover:text-critical"
+                  aria-label={`Delete ${d.title}`}
+                  className="rounded-md p-1.5 text-muted hover:bg-critical-soft hover:text-critical"
                   onClick={async () => {
                     await api(`/documents/${d.id}`, { method: "DELETE" });
                     await load();
                   }}
                 >
-                  Delete
+                  <Trash2 className="h-4 w-4" aria-hidden />
                 </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {!docs.length && <p className="text-sm text-muted">No documents yet.</p>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState icon={FileText} title="No documents yet">
+            Upload a bank statement or a note to start.
+          </EmptyState>
+        )}
+      </Card>
     </div>
   );
 }
@@ -191,7 +205,7 @@ function ReceiptReview({ draft, onDone }: { draft: Draft; onDone: (msg?: string)
           type={type}
           value={form[name]}
           onChange={(e) => setForm({ ...form, [name]: e.target.value })}
-          className={`rounded-md border bg-background px-3 py-2 ${flagged ? "border-critical" : "border-border"}`}
+          className={`${inputClass} ${flagged ? "border-critical" : ""}`}
         />
       </label>
     );
@@ -216,8 +230,15 @@ function ReceiptReview({ draft, onDone }: { draft: Draft; onDone: (msg?: string)
   }
 
   return (
-    <section className="rounded-xl border-2 border-accent/40 p-4" aria-label="Review receipt" data-testid="receipt-review">
-      <h2 className="text-sm font-medium">Review the receipt before adding it</h2>
+    <section
+      className="rise rounded-2xl border border-brand/40 bg-card p-5 shadow-card"
+      aria-label="Review receipt"
+      data-testid="receipt-review"
+    >
+      <h2 className="flex items-center gap-2 text-sm font-semibold">
+        <Receipt className="h-4 w-4 text-brand" aria-hidden />
+        Review the receipt before adding it
+      </h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         {field("merchant", "Merchant", draft.confidence.merchant)}
         {field("posted_at", "Date", draft.confidence.date, "date")}
@@ -227,7 +248,7 @@ function ReceiptReview({ draft, onDone }: { draft: Draft; onDone: (msg?: string)
           <select
             value={form.category}
             onChange={(e) => setForm({ ...form, category: e.target.value })}
-            className="rounded-md border border-border bg-background px-3 py-2"
+            className={inputClass}
           >
             <option value="">Uncategorized</option>
             {categories.map((c) => (
@@ -240,7 +261,7 @@ function ReceiptReview({ draft, onDone }: { draft: Draft; onDone: (msg?: string)
           <select
             value={form.account_id}
             onChange={(e) => setForm({ ...form, account_id: e.target.value })}
-            className="rounded-md border border-border bg-background px-3 py-2"
+            className={inputClass}
           >
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>
@@ -261,16 +282,12 @@ function ReceiptReview({ draft, onDone }: { draft: Draft; onDone: (msg?: string)
       )}
       {error && <p className="mt-2 text-sm text-critical">{error}</p>}
       <div className="mt-3 flex gap-2">
-        <button
-          onClick={save}
-          disabled={!form.account_id || !form.amount || !form.posted_at || !form.merchant}
-          className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
-        >
+        <Button onClick={save} disabled={!form.account_id || !form.amount || !form.posted_at || !form.merchant}>
           Add transaction
-        </button>
-        <button onClick={() => onDone()} className="rounded-md border border-border px-3 py-1.5 text-sm">
+        </Button>
+        <Button variant="secondary" onClick={() => onDone()}>
           Discard
-        </button>
+        </Button>
       </div>
     </section>
   );
