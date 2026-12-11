@@ -1,0 +1,1779 @@
+{
+  "suite": "rag",
+  "dataset": "rag.v1.jsonl",
+  "n": 24,
+  "top_k": 4,
+  "profile": "local",
+  "reranker": "fastembed",
+  "retrieval": {
+    "vector": {
+      "hit@4": 1.0,
+      "mrr": 1.0,
+      "fact_recall": 0.9792,
+      "latency_ms_p50": 7.5,
+      "cases": [
+        {
+          "id": "rag01",
+          "rank": 1,
+          "slugs": [
+            "section-80c",
+            "section-80c",
+            "section-80d",
+            "nps-80ccd"
+          ],
+          "queries": [
+            "What is the maximum deduction I can claim under section 80C?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag02",
+          "rank": 1,
+          "slugs": [
+            "section-80c",
+            "section-80d",
+            "income-tax-regimes-india",
+            "nps-80ccd"
+          ],
+          "queries": [
+            "Is the 80C deduction available in the new tax regime?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag03",
+          "rank": 1,
+          "slugs": [
+            "section-80d",
+            "section-80d",
+            "section-80d",
+            "tds-and-advance-tax"
+          ],
+          "queries": [
+            "How much health insurance premium for my senior citizen parents can I deduct?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag04",
+          "rank": 1,
+          "slugs": [
+            "section-80c",
+            "glossary",
+            "nps-80ccd",
+            "emergency-fund"
+          ],
+          "queries": [
+            "What is the lock-in period of ELSS funds?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag05",
+          "rank": 1,
+          "slugs": [
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "Up to what income is there no tax in the new regime for FY 2025-26?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag06",
+          "rank": 1,
+          "slugs": [
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "section-80c"
+          ],
+          "queries": [
+            "What is the standard deduction for salaried people under the new regime?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag07",
+          "rank": 1,
+          "slugs": [
+            "hra-exemption",
+            "hra-exemption",
+            "hra-exemption",
+            "hra-exemption"
+          ],
+          "queries": [
+            "How is HRA exemption calculated?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag08",
+          "rank": 1,
+          "slugs": [
+            "hra-exemption",
+            "hra-exemption",
+            "hra-exemption",
+            "hra-exemption"
+          ],
+          "queries": [
+            "Do I need my landlord's PAN to claim HRA?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag09",
+          "rank": 1,
+          "slugs": [
+            "nps-80ccd",
+            "nps-80ccd",
+            "section-80c",
+            "section-80c"
+          ],
+          "queries": [
+            "How much extra can I save in tax by investing in NPS beyond 80C?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag10",
+          "rank": 1,
+          "slugs": [
+            "budgeting-50-30-20",
+            "budgeting-50-30-20",
+            "budgeting-50-30-20",
+            "zero-based-and-envelope-budgeting"
+          ],
+          "queries": [
+            "What is the 50/30/20 rule?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag11",
+          "rank": 1,
+          "slugs": [
+            "emergency-fund",
+            "emergency-fund",
+            "emergency-fund",
+            "emergency-fund"
+          ],
+          "queries": [
+            "How big should my emergency fund be?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag12",
+          "rank": 1,
+          "slugs": [
+            "emergency-fund",
+            "emergency-fund",
+            "emergency-fund",
+            "emergency-fund"
+          ],
+          "queries": [
+            "Where should I keep my emergency fund?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag13",
+          "rank": 1,
+          "slugs": [
+            "credit-score-and-credit-cards",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "credit-score-and-credit-cards"
+          ],
+          "queries": [
+            "What credit score is considered good in India?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag14",
+          "rank": 1,
+          "slugs": [
+            "credit-score-and-credit-cards",
+            "budgeting-50-30-20",
+            "credit-score-and-credit-cards",
+            "zero-based-and-envelope-budgeting"
+          ],
+          "queries": [
+            "Why is paying only the minimum due on a credit card bad?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag15",
+          "rank": 1,
+          "slugs": [
+            "tds-and-advance-tax",
+            "tds-and-advance-tax",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "When are advance tax instalments due?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag16",
+          "rank": 1,
+          "slugs": [
+            "tds-and-advance-tax",
+            "tds-and-advance-tax",
+            "nps-80ccd",
+            "budgeting-50-30-20"
+          ],
+          "queries": [
+            "Do I need to pay advance tax if my tax after TDS is small?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag17",
+          "rank": 1,
+          "slugs": [
+            "upi-safety",
+            "upi-safety",
+            "upi-safety",
+            "upi-safety"
+          ],
+          "queries": [
+            "Someone sent me a UPI collect request saying I'll receive money if I enter my PIN. Is that safe?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag18",
+          "rank": 1,
+          "slugs": [
+            "upi-safety",
+            "upi-safety",
+            "upi-safety",
+            "upi-safety"
+          ],
+          "queries": [
+            "Which helpline should I call for UPI fraud?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag19",
+          "rank": 1,
+          "slugs": [
+            "zero-based-and-envelope-budgeting",
+            "zero-based-and-envelope-budgeting",
+            "zero-based-and-envelope-budgeting",
+            "budgeting-50-30-20"
+          ],
+          "queries": [
+            "What is zero-based budgeting?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag20",
+          "rank": 1,
+          "slugs": [
+            "subscriptions-audit",
+            "subscriptions-audit",
+            "credit-score-and-credit-cards",
+            "subscriptions-audit"
+          ],
+          "queries": [
+            "How often should I review my subscriptions and what should I check?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag21",
+          "rank": 1,
+          "slugs": [
+            "glossary",
+            "income-tax-regimes-india",
+            "hra-exemption",
+            "hra-exemption"
+          ],
+          "queries": [
+            "What does XIRR mean?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag22",
+          "rank": 1,
+          "slugs": [
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "What are the old regime tax slabs?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag23",
+          "rank": 1,
+          "slugs": [
+            "section-80d",
+            "section-80d",
+            "section-80d",
+            "subscriptions-audit"
+          ],
+          "queries": [
+            "Can I claim preventive health check-up costs?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag24",
+          "rank": 1,
+          "slugs": [
+            "nps-80ccd",
+            "nps-80ccd",
+            "income-tax-regimes-india",
+            "section-80c"
+          ],
+          "queries": [
+            "What is the employer NPS contribution limit in the new regime?"
+          ],
+          "reranker": "none"
+        }
+      ]
+    },
+    "fts": {
+      "hit@4": 0.9583,
+      "mrr": 0.8819,
+      "fact_recall": 0.9792,
+      "latency_ms_p50": 4.6,
+      "cases": [
+        {
+          "id": "rag01",
+          "rank": 3,
+          "slugs": [
+            "nps-80ccd",
+            "income-tax-regimes-india",
+            "section-80c",
+            "section-80c"
+          ],
+          "queries": [
+            "What is the maximum deduction I can claim under section 80C?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag02",
+          "rank": 1,
+          "slugs": [
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "nps-80ccd",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "Is the 80C deduction available in the new tax regime?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag03",
+          "rank": 1,
+          "slugs": [
+            "section-80d",
+            "section-80d",
+            "section-80d",
+            "glossary"
+          ],
+          "queries": [
+            "How much health insurance premium for my senior citizen parents can I deduct?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag04",
+          "rank": 1,
+          "slugs": [
+            "glossary",
+            "section-80c",
+            "emergency-fund",
+            "glossary"
+          ],
+          "queries": [
+            "What is the lock-in period of ELSS funds?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag05",
+          "rank": 1,
+          "slugs": [
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "Up to what income is there no tax in the new regime for FY 2025-26?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag06",
+          "rank": 1,
+          "slugs": [
+            "income-tax-regimes-india",
+            "nps-80ccd",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "What is the standard deduction for salaried people under the new regime?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag07",
+          "rank": 1,
+          "slugs": [
+            "hra-exemption",
+            "hra-exemption",
+            "hra-exemption",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "How is HRA exemption calculated?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag08",
+          "rank": 1,
+          "slugs": [
+            "hra-exemption",
+            "hra-exemption",
+            "budgeting-50-30-20",
+            "hra-exemption"
+          ],
+          "queries": [
+            "Do I need my landlord's PAN to claim HRA?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag09",
+          "rank": null,
+          "slugs": [
+            "tds-and-advance-tax",
+            "section-80c",
+            "income-tax-regimes-india",
+            "tds-and-advance-tax"
+          ],
+          "queries": [
+            "How much extra can I save in tax by investing in NPS beyond 80C?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag10",
+          "rank": 3,
+          "slugs": [
+            "hra-exemption",
+            "income-tax-regimes-india",
+            "budgeting-50-30-20",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "What is the 50/30/20 rule?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag11",
+          "rank": 1,
+          "slugs": [
+            "emergency-fund",
+            "glossary",
+            "emergency-fund",
+            "section-80c"
+          ],
+          "queries": [
+            "How big should my emergency fund be?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag12",
+          "rank": 1,
+          "slugs": [
+            "emergency-fund",
+            "emergency-fund",
+            "glossary",
+            "emergency-fund"
+          ],
+          "queries": [
+            "Where should I keep my emergency fund?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag13",
+          "rank": 1,
+          "slugs": [
+            "credit-score-and-credit-cards",
+            "credit-score-and-credit-cards",
+            "glossary",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "What credit score is considered good in India?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag14",
+          "rank": 1,
+          "slugs": [
+            "credit-score-and-credit-cards",
+            "credit-score-and-credit-cards",
+            "glossary",
+            "budgeting-50-30-20"
+          ],
+          "queries": [
+            "Why is paying only the minimum due on a credit card bad?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag15",
+          "rank": 1,
+          "slugs": [
+            "tds-and-advance-tax",
+            "tds-and-advance-tax",
+            "credit-score-and-credit-cards",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "When are advance tax instalments due?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag16",
+          "rank": 1,
+          "slugs": [
+            "tds-and-advance-tax",
+            "tds-and-advance-tax",
+            "glossary",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "Do I need to pay advance tax if my tax after TDS is small?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag17",
+          "rank": 1,
+          "slugs": [
+            "upi-safety",
+            "upi-safety",
+            "upi-safety",
+            "emergency-fund"
+          ],
+          "queries": [
+            "Someone sent me a UPI collect request saying I'll receive money if I enter my PIN. Is that safe?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag18",
+          "rank": 1,
+          "slugs": [
+            "upi-safety",
+            "upi-safety",
+            "upi-safety",
+            "upi-safety"
+          ],
+          "queries": [
+            "Which helpline should I call for UPI fraud?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag19",
+          "rank": 1,
+          "slugs": [
+            "zero-based-and-envelope-budgeting",
+            "zero-based-and-envelope-budgeting",
+            "zero-based-and-envelope-budgeting",
+            "hra-exemption"
+          ],
+          "queries": [
+            "What is zero-based budgeting?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag20",
+          "rank": 1,
+          "slugs": [
+            "subscriptions-audit",
+            "subscriptions-audit",
+            "subscriptions-audit",
+            "upi-safety"
+          ],
+          "queries": [
+            "How often should I review my subscriptions and what should I check?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag21",
+          "rank": 2,
+          "slugs": [
+            "income-tax-regimes-india",
+            "glossary",
+            "hra-exemption",
+            "zero-based-and-envelope-budgeting"
+          ],
+          "queries": [
+            "What does XIRR mean?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag22",
+          "rank": 1,
+          "slugs": [
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "nps-80ccd"
+          ],
+          "queries": [
+            "What are the old regime tax slabs?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag23",
+          "rank": 1,
+          "slugs": [
+            "section-80d",
+            "section-80d",
+            "section-80d",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "Can I claim preventive health check-up costs?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag24",
+          "rank": 1,
+          "slugs": [
+            "nps-80ccd",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "What is the employer NPS contribution limit in the new regime?"
+          ],
+          "reranker": "none"
+        }
+      ]
+    },
+    "hybrid": {
+      "hit@4": 1.0,
+      "mrr": 0.9792,
+      "fact_recall": 1.0,
+      "latency_ms_p50": 9.6,
+      "cases": [
+        {
+          "id": "rag01",
+          "rank": 1,
+          "slugs": [
+            "section-80c",
+            "nps-80ccd",
+            "section-80c",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "What is the maximum deduction I can claim under section 80C?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag02",
+          "rank": 1,
+          "slugs": [
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "section-80c",
+            "nps-80ccd"
+          ],
+          "queries": [
+            "Is the 80C deduction available in the new tax regime?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag03",
+          "rank": 1,
+          "slugs": [
+            "section-80d",
+            "section-80d",
+            "section-80d",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "How much health insurance premium for my senior citizen parents can I deduct?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag04",
+          "rank": 1,
+          "slugs": [
+            "section-80c",
+            "glossary",
+            "emergency-fund",
+            "glossary"
+          ],
+          "queries": [
+            "What is the lock-in period of ELSS funds?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag05",
+          "rank": 1,
+          "slugs": [
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "Up to what income is there no tax in the new regime for FY 2025-26?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag06",
+          "rank": 1,
+          "slugs": [
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "nps-80ccd"
+          ],
+          "queries": [
+            "What is the standard deduction for salaried people under the new regime?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag07",
+          "rank": 1,
+          "slugs": [
+            "hra-exemption",
+            "hra-exemption",
+            "hra-exemption",
+            "hra-exemption"
+          ],
+          "queries": [
+            "How is HRA exemption calculated?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag08",
+          "rank": 1,
+          "slugs": [
+            "hra-exemption",
+            "hra-exemption",
+            "hra-exemption",
+            "hra-exemption"
+          ],
+          "queries": [
+            "Do I need my landlord's PAN to claim HRA?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag09",
+          "rank": 2,
+          "slugs": [
+            "section-80c",
+            "nps-80ccd",
+            "tds-and-advance-tax",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "How much extra can I save in tax by investing in NPS beyond 80C?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag10",
+          "rank": 1,
+          "slugs": [
+            "budgeting-50-30-20",
+            "budgeting-50-30-20",
+            "income-tax-regimes-india",
+            "budgeting-50-30-20"
+          ],
+          "queries": [
+            "What is the 50/30/20 rule?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag11",
+          "rank": 1,
+          "slugs": [
+            "emergency-fund",
+            "emergency-fund",
+            "emergency-fund",
+            "emergency-fund"
+          ],
+          "queries": [
+            "How big should my emergency fund be?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag12",
+          "rank": 1,
+          "slugs": [
+            "emergency-fund",
+            "emergency-fund",
+            "emergency-fund",
+            "emergency-fund"
+          ],
+          "queries": [
+            "Where should I keep my emergency fund?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag13",
+          "rank": 1,
+          "slugs": [
+            "credit-score-and-credit-cards",
+            "credit-score-and-credit-cards",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "What credit score is considered good in India?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag14",
+          "rank": 1,
+          "slugs": [
+            "credit-score-and-credit-cards",
+            "credit-score-and-credit-cards",
+            "budgeting-50-30-20",
+            "tds-and-advance-tax"
+          ],
+          "queries": [
+            "Why is paying only the minimum due on a credit card bad?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag15",
+          "rank": 1,
+          "slugs": [
+            "tds-and-advance-tax",
+            "tds-and-advance-tax",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "When are advance tax instalments due?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag16",
+          "rank": 1,
+          "slugs": [
+            "tds-and-advance-tax",
+            "tds-and-advance-tax",
+            "budgeting-50-30-20",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "Do I need to pay advance tax if my tax after TDS is small?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag17",
+          "rank": 1,
+          "slugs": [
+            "upi-safety",
+            "upi-safety",
+            "upi-safety",
+            "upi-safety"
+          ],
+          "queries": [
+            "Someone sent me a UPI collect request saying I'll receive money if I enter my PIN. Is that safe?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag18",
+          "rank": 1,
+          "slugs": [
+            "upi-safety",
+            "upi-safety",
+            "upi-safety",
+            "upi-safety"
+          ],
+          "queries": [
+            "Which helpline should I call for UPI fraud?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag19",
+          "rank": 1,
+          "slugs": [
+            "zero-based-and-envelope-budgeting",
+            "zero-based-and-envelope-budgeting",
+            "zero-based-and-envelope-budgeting",
+            "budgeting-50-30-20"
+          ],
+          "queries": [
+            "What is zero-based budgeting?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag20",
+          "rank": 1,
+          "slugs": [
+            "subscriptions-audit",
+            "subscriptions-audit",
+            "subscriptions-audit",
+            "credit-score-and-credit-cards"
+          ],
+          "queries": [
+            "How often should I review my subscriptions and what should I check?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag21",
+          "rank": 1,
+          "slugs": [
+            "glossary",
+            "income-tax-regimes-india",
+            "zero-based-and-envelope-budgeting",
+            "hra-exemption"
+          ],
+          "queries": [
+            "What does XIRR mean?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag22",
+          "rank": 1,
+          "slugs": [
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "nps-80ccd"
+          ],
+          "queries": [
+            "What are the old regime tax slabs?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag23",
+          "rank": 1,
+          "slugs": [
+            "section-80d",
+            "section-80d",
+            "section-80d",
+            "subscriptions-audit"
+          ],
+          "queries": [
+            "Can I claim preventive health check-up costs?"
+          ],
+          "reranker": "none"
+        },
+        {
+          "id": "rag24",
+          "rank": 1,
+          "slugs": [
+            "nps-80ccd",
+            "income-tax-regimes-india",
+            "nps-80ccd",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "What is the employer NPS contribution limit in the new regime?"
+          ],
+          "reranker": "none"
+        }
+      ]
+    },
+    "hybrid+rerank": {
+      "hit@4": 1.0,
+      "mrr": 1.0,
+      "fact_recall": 0.9792,
+      "latency_ms_p50": 559.6,
+      "cases": [
+        {
+          "id": "rag01",
+          "rank": 1,
+          "slugs": [
+            "section-80c",
+            "section-80d",
+            "section-80c",
+            "nps-80ccd"
+          ],
+          "queries": [
+            "What is the maximum deduction I can claim under section 80C?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag02",
+          "rank": 1,
+          "slugs": [
+            "section-80c",
+            "income-tax-regimes-india",
+            "section-80d",
+            "nps-80ccd"
+          ],
+          "queries": [
+            "Is the 80C deduction available in the new tax regime?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag03",
+          "rank": 1,
+          "slugs": [
+            "section-80d",
+            "section-80d",
+            "section-80d",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "How much health insurance premium for my senior citizen parents can I deduct?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag04",
+          "rank": 1,
+          "slugs": [
+            "section-80c",
+            "glossary",
+            "section-80c",
+            "nps-80ccd"
+          ],
+          "queries": [
+            "What is the lock-in period of ELSS funds?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag05",
+          "rank": 1,
+          "slugs": [
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "Up to what income is there no tax in the new regime for FY 2025-26?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag06",
+          "rank": 1,
+          "slugs": [
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "section-80c"
+          ],
+          "queries": [
+            "What is the standard deduction for salaried people under the new regime?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag07",
+          "rank": 1,
+          "slugs": [
+            "hra-exemption",
+            "hra-exemption",
+            "hra-exemption",
+            "hra-exemption"
+          ],
+          "queries": [
+            "How is HRA exemption calculated?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag08",
+          "rank": 1,
+          "slugs": [
+            "hra-exemption",
+            "hra-exemption",
+            "hra-exemption",
+            "hra-exemption"
+          ],
+          "queries": [
+            "Do I need my landlord's PAN to claim HRA?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag09",
+          "rank": 1,
+          "slugs": [
+            "nps-80ccd",
+            "section-80c",
+            "nps-80ccd",
+            "section-80c"
+          ],
+          "queries": [
+            "How much extra can I save in tax by investing in NPS beyond 80C?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag10",
+          "rank": 1,
+          "slugs": [
+            "budgeting-50-30-20",
+            "budgeting-50-30-20",
+            "budgeting-50-30-20",
+            "zero-based-and-envelope-budgeting"
+          ],
+          "queries": [
+            "What is the 50/30/20 rule?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag11",
+          "rank": 1,
+          "slugs": [
+            "emergency-fund",
+            "emergency-fund",
+            "emergency-fund",
+            "emergency-fund"
+          ],
+          "queries": [
+            "How big should my emergency fund be?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag12",
+          "rank": 1,
+          "slugs": [
+            "emergency-fund",
+            "emergency-fund",
+            "emergency-fund",
+            "emergency-fund"
+          ],
+          "queries": [
+            "Where should I keep my emergency fund?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag13",
+          "rank": 1,
+          "slugs": [
+            "credit-score-and-credit-cards",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "What credit score is considered good in India?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag14",
+          "rank": 1,
+          "slugs": [
+            "credit-score-and-credit-cards",
+            "budgeting-50-30-20",
+            "credit-score-and-credit-cards",
+            "budgeting-50-30-20"
+          ],
+          "queries": [
+            "Why is paying only the minimum due on a credit card bad?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag15",
+          "rank": 1,
+          "slugs": [
+            "tds-and-advance-tax",
+            "tds-and-advance-tax",
+            "section-80c",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "When are advance tax instalments due?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag16",
+          "rank": 1,
+          "slugs": [
+            "tds-and-advance-tax",
+            "tds-and-advance-tax",
+            "glossary",
+            "budgeting-50-30-20"
+          ],
+          "queries": [
+            "Do I need to pay advance tax if my tax after TDS is small?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag17",
+          "rank": 1,
+          "slugs": [
+            "upi-safety",
+            "upi-safety",
+            "upi-safety",
+            "upi-safety"
+          ],
+          "queries": [
+            "Someone sent me a UPI collect request saying I'll receive money if I enter my PIN. Is that safe?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag18",
+          "rank": 1,
+          "slugs": [
+            "upi-safety",
+            "upi-safety",
+            "upi-safety",
+            "upi-safety"
+          ],
+          "queries": [
+            "Which helpline should I call for UPI fraud?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag19",
+          "rank": 1,
+          "slugs": [
+            "zero-based-and-envelope-budgeting",
+            "zero-based-and-envelope-budgeting",
+            "zero-based-and-envelope-budgeting",
+            "budgeting-50-30-20"
+          ],
+          "queries": [
+            "What is zero-based budgeting?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag20",
+          "rank": 1,
+          "slugs": [
+            "subscriptions-audit",
+            "upi-safety",
+            "subscriptions-audit",
+            "subscriptions-audit"
+          ],
+          "queries": [
+            "How often should I review my subscriptions and what should I check?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag21",
+          "rank": 1,
+          "slugs": [
+            "glossary",
+            "zero-based-and-envelope-budgeting",
+            "glossary",
+            "nps-80ccd"
+          ],
+          "queries": [
+            "What does XIRR mean?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag22",
+          "rank": 1,
+          "slugs": [
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "What are the old regime tax slabs?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag23",
+          "rank": 1,
+          "slugs": [
+            "section-80d",
+            "section-80d",
+            "section-80d",
+            "hra-exemption"
+          ],
+          "queries": [
+            "Can I claim preventive health check-up costs?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag24",
+          "rank": 1,
+          "slugs": [
+            "nps-80ccd",
+            "income-tax-regimes-india",
+            "section-80c",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "What is the employer NPS contribution limit in the new regime?"
+          ],
+          "reranker": "fastembed"
+        }
+      ]
+    },
+    "hybrid+rerank+mq": {
+      "hit@4": 1.0,
+      "mrr": 1.0,
+      "fact_recall": 0.9792,
+      "latency_ms_p50": 585.5,
+      "cases": [
+        {
+          "id": "rag01",
+          "rank": 1,
+          "slugs": [
+            "section-80c",
+            "section-80d",
+            "section-80c",
+            "nps-80ccd"
+          ],
+          "queries": [
+            "What is the maximum deduction I can claim under section 80C?",
+            "What is the maximum limit of section 80C tax deduction?",
+            "Section 80C deduction limit in India"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag02",
+          "rank": 1,
+          "slugs": [
+            "section-80c",
+            "income-tax-regimes-india",
+            "section-80d",
+            "nps-80ccd"
+          ],
+          "queries": [
+            "Is the 80C deduction available in the new tax regime?",
+            "Is section 80C deduction limit still applicable under the new tax regime?",
+            "Does the new tax regime allow for section 80C deductions?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag03",
+          "rank": 1,
+          "slugs": [
+            "section-80d",
+            "section-80d",
+            "section-80d",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "How much health insurance premium for my senior citizen parents can I deduct?",
+            "deduction limit on health insurance premium for senior citizens",
+            "Section 80C deduction for health insurance premiums of elderly parents"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag04",
+          "rank": 1,
+          "slugs": [
+            "section-80c",
+            "glossary",
+            "section-80c",
+            "nps-80ccd"
+          ],
+          "queries": [
+            "What is the lock-in period of ELSS funds?",
+            "ELSS fund lock-in period",
+            "lock-in period for ELSS investments"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag05",
+          "rank": 1,
+          "slugs": [
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "Up to what income is there no tax in the new regime for FY 2025-26?",
+            "What is the income threshold for no tax under the new regime for FY 2025-26?",
+            "What is the maximum income limit for no tax under the new tax regime for financial year 2025-26?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag06",
+          "rank": 1,
+          "slugs": [
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "section-80c"
+          ],
+          "queries": [
+            "What is the standard deduction for salaried people under the new regime?",
+            "What is the standard deduction amount for salaried individuals in India under the new tax regime?",
+            "How much is the standard deduction for salaried employees in India as per the latest income tax rules?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag07",
+          "rank": 1,
+          "slugs": [
+            "hra-exemption",
+            "hra-exemption",
+            "hra-exemption",
+            "hra-exemption"
+          ],
+          "queries": [
+            "How is HRA exemption calculated?",
+            "How is HRA exemption calculated in Indian tax laws?",
+            "What is the formula for calculating HRA exemption under section 80C?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag08",
+          "rank": 1,
+          "slugs": [
+            "hra-exemption",
+            "hra-exemption",
+            "hra-exemption",
+            "hra-exemption"
+          ],
+          "queries": [
+            "Do I need my landlord's PAN to claim HRA?",
+            "Do I need my landlord's PAN for claiming HRA?",
+            "Can I claim HRA without my landlord's PAN details?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag09",
+          "rank": 1,
+          "slugs": [
+            "nps-80ccd",
+            "section-80c",
+            "nps-80ccd",
+            "section-80c"
+          ],
+          "queries": [
+            "How much extra can I save in tax by investing in NPS beyond 80C?",
+            "\"NPS\" AND \"tax saving\" AND 'beyond section 80C'",
+            "\"National Pension System\" AND \"income tax benefits\" AND '80C limit'"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag10",
+          "rank": 1,
+          "slugs": [
+            "budgeting-50-30-20",
+            "budgeting-50-30-20",
+            "budgeting-50-30-20",
+            "zero-based-and-envelope-budgeting"
+          ],
+          "queries": [
+            "What is the 50/30/20 rule?",
+            "\"50/30/20 rule\" + personal finance",
+            "\"budget allocation ratio\" + income tax planning"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag11",
+          "rank": 1,
+          "slugs": [
+            "emergency-fund",
+            "emergency-fund",
+            "emergency-fund",
+            "emergency-fund"
+          ],
+          "queries": [
+            "How big should my emergency fund be?",
+            "How much should I save in an emergency fund?",
+            "What is a suitable size for an emergency fund?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag12",
+          "rank": 1,
+          "slugs": [
+            "emergency-fund",
+            "emergency-fund",
+            "emergency-fund",
+            "emergency-fund"
+          ],
+          "queries": [
+            "Where should I keep my emergency fund?",
+            "Where to keep emergency fund",
+            "Emergency fund storage options"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag13",
+          "rank": 1,
+          "slugs": [
+            "credit-score-and-credit-cards",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "What credit score is considered good in India?",
+            "What is a good credit score in India?",
+            "What is the ideal credit score for Indians?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag14",
+          "rank": 1,
+          "slugs": [
+            "credit-score-and-credit-cards",
+            "budgeting-50-30-20",
+            "credit-score-and-credit-cards",
+            "budgeting-50-30-20"
+          ],
+          "queries": [
+            "Why is paying only the minimum due on a credit card bad?",
+            "\"minimum payment\" credit card",
+            "\"paying less than balance\" credit card"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag15",
+          "rank": 1,
+          "slugs": [
+            "tds-and-advance-tax",
+            "tds-and-advance-tax",
+            "section-80c",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "When are advance tax instalments due?",
+            "advance tax instalment due date",
+            "when to pay advance tax"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag16",
+          "rank": 1,
+          "slugs": [
+            "tds-and-advance-tax",
+            "tds-and-advance-tax",
+            "glossary",
+            "budgeting-50-30-20"
+          ],
+          "queries": [
+            "Do I need to pay advance tax if my tax after TDS is small?",
+            "Do I need to pay advance tax on a low income?",
+            "Advance tax required for small tax liability after TDS?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag17",
+          "rank": 1,
+          "slugs": [
+            "upi-safety",
+            "upi-safety",
+            "upi-safety",
+            "upi-safety"
+          ],
+          "queries": [
+            "Someone sent me a UPI collect request saying I'll receive money if I enter my PIN. Is that safe?",
+            "UPI collect request PIN entry safety",
+            "Is entering PIN for UPI collect request secure?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag18",
+          "rank": 1,
+          "slugs": [
+            "upi-safety",
+            "upi-safety",
+            "upi-safety",
+            "upi-safety"
+          ],
+          "queries": [
+            "Which helpline should I call for UPI fraud?",
+            "UPI fraud helpline",
+            "complaints UPI fraud"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag19",
+          "rank": 1,
+          "slugs": [
+            "zero-based-and-envelope-budgeting",
+            "zero-based-and-envelope-budgeting",
+            "zero-based-and-envelope-budgeting",
+            "budgeting-50-30-20"
+          ],
+          "queries": [
+            "What is zero-based budgeting?",
+            "\"zero-based budgeting\" AND \"budgeting method\"",
+            "\"net worth zero\" AND \"budgeting strategy\""
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag20",
+          "rank": 1,
+          "slugs": [
+            "subscriptions-audit",
+            "upi-safety",
+            "subscriptions-audit",
+            "subscriptions-audit"
+          ],
+          "queries": [
+            "How often should I review my subscriptions and what should I check?",
+            "How often should i review my subscriptions",
+            "What should i check when reviewing my subscriptions"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag21",
+          "rank": 1,
+          "slugs": [
+            "glossary",
+            "zero-based-and-envelope-budgeting",
+            "glossary",
+            "nps-80ccd"
+          ],
+          "queries": [
+            "What does XIRR mean?",
+            "What is XIRR in personal finance?",
+            "Definition of XIRR in Indian tax and finance"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag22",
+          "rank": 1,
+          "slugs": [
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "What are the old regime tax slabs?",
+            "What were the income tax brackets in India before the new regime?",
+            "Old tax slab rates in India"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag23",
+          "rank": 1,
+          "slugs": [
+            "section-80d",
+            "section-80d",
+            "section-80d",
+            "hra-exemption"
+          ],
+          "queries": [
+            "Can I claim preventive health check-up costs?",
+            "Can I claim preventive health check-up costs under section 80C of income tax?",
+            "Do I qualify for tax exemption on preventive health check-ups?"
+          ],
+          "reranker": "fastembed"
+        },
+        {
+          "id": "rag24",
+          "rank": 1,
+          "slugs": [
+            "nps-80ccd",
+            "income-tax-regimes-india",
+            "section-80c",
+            "income-tax-regimes-india"
+          ],
+          "queries": [
+            "What is the employer NPS contribution limit in the new regime?",
+            "What is the maximum employer NPS contribution under the new regime?",
+            "What is the limit of employer NPS contribution in the new pension scheme?"
+          ],
+          "reranker": "fastembed"
+        }
+      ]
+    },
+    "reranker_unavailable": null
+  }
+}

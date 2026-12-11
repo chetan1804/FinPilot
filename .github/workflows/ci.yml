@@ -52,7 +52,14 @@ jobs:
       - uses: astral-sh/setup-uv@v4
       - name: Dependency audit (Python)
         working-directory: backend
-        run: uv export --frozen --no-dev --no-hashes > /tmp/req.txt && uvx pip-audit -r /tmp/req.txt --strict
+        # The spaCy model is a GitHub release wheel, not a PyPI package, so pip-audit cannot look it up.
+        # orjson (via langgraph/langsmith): PYSEC-2026-4403..4406 have no fixed release yet (3.13.0 is
+        # the latest and affected). Remove these ignores once a fixed orjson is out and locked.
+        run: |
+          uv export --frozen --no-dev --no-hashes --no-emit-project | grep -v '^en-core-web-sm @' > /tmp/req.txt
+          uvx --python 3.12 pip-audit -r /tmp/req.txt --strict \
+            --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 \
+            --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
       - name: Secret scan
         uses: gitleaks/gitleaks-action@v2
         env:
@@ -72,7 +79,7 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npx tsc --noEmit
+      - run: npm run typecheck
       - run: npm run build
       - run: npm audit --omit=dev --audit-level=high
       - name: Playwright UI tests (mocked backend)

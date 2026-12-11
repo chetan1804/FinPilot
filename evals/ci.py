@@ -26,7 +26,6 @@ import argparse
 import asyncio
 import json
 import os
-import shutil
 import sys
 from collections.abc import Awaitable, Callable
 from pathlib import Path
@@ -155,7 +154,10 @@ async def main_async(args: argparse.Namespace) -> int:
         baseline = json.loads(baseline_path.read_text()) if baseline_path.exists() else None
         rows += gate(suite, payload, config.get(suite, {}), max_drop, baseline)
         if args.update_baselines:
-            shutil.copy(RESULTS / f"{suite}-latest.json", baseline_path)
+            # from this run's payload: not every suite runner rewrites its *-latest.json
+            baseline_path.write_text(
+                json.dumps({"suite": suite, **payload}, indent=2, default=str), encoding="utf-8"
+            )
 
     for suite in [s for s in args.check_results.split(",") if s]:
         latest = RESULTS / f"{suite}-latest.json"
