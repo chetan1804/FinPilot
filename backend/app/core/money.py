@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from decimal import ROUND_HALF_UP, Decimal
-from typing import Annotated
+import re
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from typing import Annotated, Any
 
-from pydantic import Field
+from pydantic import BeforeValidator, Field, WithJsonSchema
 
 Money = Annotated[Decimal, Field(max_digits=14, decimal_places=2)]
 TWO_PLACES = Decimal("0.01")
@@ -30,3 +31,54 @@ def format_inr(amount: Decimal) -> str:
             groups.insert(0, head)
         whole = ",".join([*groups, tail])
     return f"{sign}₹{whole}.{frac}"
+
+
+_UNITS = {
+    "k": 1_000,
+    "thousand": 1_000,
+    "l": 100_000,
+    "lac": 100_000,
+    "lacs": 100_000,
+    "lakh": 100_000,
+    "lakhs": 100_000,
+    "cr": 10_000_000,
+    "crore": 10_000_000,
+    "crores": 10_000_000,
+}
+_SPOKEN = re.compile(r"^(?P<num>-?\d+(?:\.\d+)?)\s*(?P<unit>[a-z]+)?$")
+
+
+def parse_inr(value: Any) -> Any:
+    """Read an amount the way Indians write it: ``2 lakh``, ``1.5 cr``, ``50k``, ``₹2,00,000``.
+
+    Small models convert lakh and crore unreliably (``30 lakh`` -> 30000000), so tools accept the
+    user's own words and convert here. Anything else passes through for normal validation.
+    """
+    if not isinstance(value, str):
+        return value
+    text = value.strip().lower().replace("₹", "").replace("rs.", "").replace("inr", "")
+    text = text.replace(",", "").replace("_", "").strip()
+    m = _SPOKEN.match(text)
+    if not m:
+        return value
+    unit = m["unit"]
+    if unit is not None and unit not in _UNITS:
+        return value
+    try:
+        return Decimal(m["num"]) * _UNITS.get(unit or "", 1)
+    except InvalidOperation:  # pragma: no cover - the regex only admits valid numbers
+        return value
+
+
+# A rupee amount a tool accepts as a number or in words ("30 lakh"); validated as Decimal.
+InrAmount = Annotated[
+    Decimal,
+    BeforeValidator(parse_inr),
+    WithJsonSchema(
+        {
+            "anyOf": [{"type": "number"}, {"type": "string"}],
+            "description": "Rupees. A number, or the user's own words such as '30 lakh', "
+            "'1.5 crore' or '50k' (converted exactly; do not convert them yourself).",
+        }
+    ),
+]

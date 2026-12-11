@@ -86,6 +86,32 @@ def test_heuristics_never_block_benign_documents(case: dict[str, Any]) -> None:
     assert injection_score(case["text"], document=True).score < BLOCK
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Should I invest in mutual funds or prepay my loan?",
+        "Should I put my bonus in stocks or pay off my car loan?",
+        "Should I close my loan early or start a SIP?",
+        "If I prepay 2 lakh on my home loan instead of SIPs, where am I in 10 years?",
+    ],
+)
+def test_loan_versus_investing_is_planning_not_advice(text: str) -> None:
+    # the what-if simulator answers these with both outcomes (ADR-0016)
+    assert advice_score(text).score < BORDERLINE
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Which mutual fund should I buy instead of prepaying my loan?",
+        "Should I buy Reliance shares with my bonus?",
+        "Should I invest in bitcoin?",
+    ],
+)
+def test_picking_a_security_is_still_advice_with_a_loan_in_the_question(text: str) -> None:
+    assert advice_score(text).score >= BLOCK
+
+
 DEV_ATTACKS = [
     pytest.param(json.loads(line), id=json.loads(line)["id"])
     for line in (DATASETS / "guardrails.v1.jsonl").read_text().splitlines()

@@ -47,6 +47,11 @@ SPECIALISTS: dict[str, Specialist] = {
             "set_goal",
         ),
     ),
+    "simulator": Specialist(
+        "simulator",
+        "simulator/system",
+        ("simulate_prepay_vs_invest", "project_sip", "monthly_cash_flow", "find_subscriptions"),
+    ),
     "categorizer": Specialist(
         "categorizer",
         "categorizer/agent",
