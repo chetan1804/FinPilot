@@ -2,7 +2,30 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import {
+  Bot,
+  Check,
+  ChevronRight,
+  CircleAlert,
+  CircleCheck,
+  Database,
+  LoaderCircle,
+  MessageSquare,
+  Plus,
+  Repeat,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Square,
+  Target,
+  Trash2,
+  TriangleAlert,
+  Wallet,
+  X,
+} from "lucide-react";
+
 import { UiBlock } from "@/components/charts";
+import { Badge, Button, buttonClass, cx } from "@/components/ui";
 import { ApiError, api, postJson, streamEvents, type SseEvent } from "@/lib/api";
 
 type Thread = { id: string; title: string; last_active_at: string };
@@ -112,7 +135,16 @@ export function Chat() {
     api<Thread[]>("/threads")
       .then(setThreads)
       .catch((e) => setError(String(e.message ?? e)));
-    const t = new URLSearchParams(window.location.search).get("t");
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("q");
+    if (q) {
+      // prefill from a dashboard suggestion, then drop it from the URL
+      Promise.resolve(q).then(setInput);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("q");
+      window.history.replaceState(null, "", url);
+    }
+    const t = params.get("t");
     if (t) {
       // restore the thread from the URL once mounted (window is not available during SSR)
       Promise.resolve(t)
@@ -259,58 +291,82 @@ export function Chat() {
     await loadThreads();
   }
 
+  const newChat = () => {
+    setThreadId(null);
+    setMessages([]);
+    setThreadInUrl(null);
+  };
+
   return (
-    <div className="grid flex-1 gap-4 md:grid-cols-[220px_1fr]">
-      <aside className="flex flex-col gap-2" aria-label="Conversations">
-        <button
-          className="rounded-md border border-border px-3 py-2 text-left text-sm hover:bg-panel"
-          onClick={() => {
-            setThreadId(null);
-            setMessages([]);
-            setThreadInUrl(null);
-          }}
-        >
-          + New chat
+    <div className="-my-2 grid h-[calc(100vh-7rem)] min-h-[520px] flex-1 gap-5 lg:h-[calc(100vh-4rem)] md:grid-cols-[240px_1fr]">
+      <aside className="hidden flex-col gap-3 md:flex" aria-label="Conversations">
+        <button className={buttonClass("secondary")} onClick={newChat}>
+          <Plus className="h-4 w-4" aria-hidden />
+          New chat
         </button>
-        <ul className="flex flex-col gap-0.5">
+        <p className="px-1 text-[11px] font-medium uppercase tracking-wide text-muted">Recent</p>
+        <ul className="-mx-1 flex flex-col gap-0.5 overflow-y-auto px-1">
           {threads.map((t) => (
-            <li key={t.id} className="group flex items-center">
+            <li key={t.id} className="group flex items-center rounded-lg hover:bg-panel">
               <button
                 onClick={() => openThread(t.id)}
-                className={`flex-1 truncate rounded-md px-3 py-1.5 text-left text-sm ${t.id === threadId ? "bg-panel font-medium" : "text-muted hover:text-foreground"}`}
+                className={cx(
+                  "flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm",
+                  t.id === threadId ? "bg-brand-soft font-medium text-brand" : "text-muted group-hover:text-foreground",
+                )}
               >
-                {t.title}
+                <MessageSquare className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                <span className="truncate">{t.title}</span>
               </button>
               <button
                 aria-label={`Delete ${t.title}`}
                 onClick={() => removeThread(t.id)}
-                className="px-1 text-xs text-muted opacity-0 group-hover:opacity-100"
+                className="mr-1 rounded p-1 text-muted opacity-0 hover:text-critical focus:opacity-100 group-hover:opacity-100"
               >
-                ✕
+                <Trash2 className="h-3.5 w-3.5" aria-hidden />
               </button>
             </li>
           ))}
+          {!threads.length && <li className="px-2.5 py-2 text-xs text-muted">No conversations yet.</li>}
         </ul>
       </aside>
 
-      <section className="flex min-h-[70vh] flex-col">
-        <div className="mb-2 flex items-center justify-end">
-          <label className="flex items-center gap-2 text-xs text-muted">
-            <input type="checkbox" checked={showSteps} onChange={(e) => setShowSteps(e.target.checked)} />
+      <section className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+        <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2.5">
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <button aria-label="New chat" className="rounded-md p-1 text-muted hover:bg-panel md:hidden" onClick={newChat}>
+              <Plus className="h-4 w-4" aria-hidden />
+            </button>
+            <Bot className="h-4 w-4 text-brand" aria-hidden />
+            <span className="truncate">{threads.find((t) => t.id === threadId)?.title ?? "New conversation"}</span>
+          </div>
+          <label className="flex shrink-0 items-center gap-2 text-xs text-muted">
+            <input type="checkbox" className="accent-[var(--brand)]" checked={showSteps} onChange={(e) => setShowSteps(e.target.checked)} />
             Show steps
           </label>
         </div>
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto" aria-live="polite">
+        <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-4 py-5 sm:px-6" aria-live="polite">
           {!messages.length && (
-            <div className="m-auto max-w-md text-center text-sm text-muted">
-              <p className="mb-3">Ask about your spending, budgets, subscriptions or goals.</p>
-              {["How much did I spend last month?", "Which subscriptions am I paying for?", "Set a dining budget of 6000"].map(
-                (s) => (
-                  <button key={s} onClick={() => setInput(s)} className="m-1 rounded-full border border-border px-3 py-1 hover:bg-panel">
-                    {s}
+            <div className="m-auto flex max-w-lg flex-col items-center text-center">
+              <span className="mb-3 rounded-2xl bg-brand-soft p-3 text-brand">
+                <Sparkles className="h-6 w-6" aria-hidden />
+              </span>
+              <h2 className="text-lg font-semibold">What would you like to know?</h2>
+              <p className="mb-5 mt-1 text-sm text-muted">
+                Every number is computed from your own transactions and cited. Changes always wait for your approval.
+              </p>
+              <div className="grid w-full gap-2 sm:grid-cols-2">
+                {SUGGESTIONS.map(({ icon: Icon, text }) => (
+                  <button
+                    key={text}
+                    onClick={() => setInput(text)}
+                    className="flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-left text-sm transition-colors hover:border-brand hover:text-brand"
+                  >
+                    <Icon className="h-4 w-4 shrink-0 text-muted" aria-hidden />
+                    {text}
                   </button>
-                ),
-              )}
+                ))}
+              </div>
             </div>
           )}
           {messages.map((m) => (
@@ -318,37 +374,49 @@ export function Chat() {
           ))}
           <div ref={bottomRef} />
         </div>
-        {error && <p className="text-sm text-critical">{error}</p>}
-        <form onSubmit={send} className="mt-3 flex gap-2">
-          <textarea
-            aria-label="Message"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                send();
-              }
-            }}
-            rows={2}
-            maxLength={4000}
-            placeholder="Ask FinPilot…"
-            className="flex-1 resize-none rounded-md border border-border bg-background px-3 py-2 text-sm"
-          />
-          {busy ? (
-            <button type="button" onClick={() => abortRef.current?.abort()} className="rounded-md border border-border px-4 text-sm">
-              Stop
-            </button>
-          ) : (
-            <button type="submit" disabled={!input.trim()} className="rounded-md bg-accent px-4 text-sm font-medium text-white disabled:opacity-50">
-              Send
-            </button>
-          )}
+        {error && <p className="px-4 text-sm text-critical">{error}</p>}
+        <form onSubmit={send} className="border-t border-border p-3">
+          <div className="flex items-end gap-2 rounded-xl border border-border bg-background p-2 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
+            <textarea
+              aria-label="Message"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  send();
+                }
+              }}
+              rows={1}
+              maxLength={4000}
+              placeholder="Ask about your spending, budgets or goals…"
+              className="max-h-40 min-h-9 flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none [field-sizing:content] placeholder:text-muted"
+            />
+            {busy ? (
+              <Button type="button" variant="secondary" onClick={() => abortRef.current?.abort()}>
+                <Square className="h-3.5 w-3.5" aria-hidden />
+                Stop
+              </Button>
+            ) : (
+              <Button type="submit" disabled={!input.trim()}>
+                <Send className="h-3.5 w-3.5" aria-hidden />
+                Send
+              </Button>
+            )}
+          </div>
+          <p className="mt-1.5 px-1 text-[11px] text-muted">Enter to send · Shift+Enter for a new line · Not investment advice</p>
         </form>
       </section>
     </div>
   );
 }
+
+const SUGGESTIONS = [
+  { icon: Wallet, text: "How much did I spend last month?" },
+  { icon: Repeat, text: "Which subscriptions am I paying for?" },
+  { icon: Target, text: "Set a dining budget of 6000" },
+  { icon: TriangleAlert, text: "Was I charged twice for anything?" },
+];
 
 function Message({
   m,
@@ -363,46 +431,63 @@ function Message({
 }) {
   if (m.role === "user") {
     return (
-      <div className="ml-auto max-w-[80%] whitespace-pre-wrap rounded-2xl bg-panel px-4 py-2 text-sm" data-testid="user-message">
+      <div
+        className="rise ml-auto max-w-[80%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-brand px-4 py-2.5 text-sm text-brand-fg"
+        data-testid="user-message"
+      >
         {m.content}
       </div>
     );
   }
   const current = [...m.steps].reverse().find((s) => s.kind === "node") as { node: string } | undefined;
   return (
-    <div className="flex max-w-[90%] flex-col gap-2" data-testid="assistant-message">
-      {showSteps && m.steps.some((s) => s.kind !== "node") && <StepsPanel steps={m.steps} />}
-      {m.streaming && !m.content && (
-        <p className="text-sm text-muted" role="status">
-          {NODE_LABELS[current?.node ?? ""] ?? "Thinking"}…
-        </p>
-      )}
-      {m.ui.map((ui, i) => (
-        <div key={i} className="rounded-xl border border-border p-3">
-          <UiBlock ui={ui} />
-        </div>
-      ))}
-      {m.content && <div className="whitespace-pre-wrap text-sm leading-relaxed">{m.content}</div>}
-      {m.error && <p className="text-sm text-critical">{m.error}</p>}
-      {m.proposal && <ProposalCard p={m.proposal} busy={busy} onDecide={onDecide} />}
-      {!!m.citations.length && (
-        <div className="flex flex-wrap gap-1" aria-label="Sources">
-          {m.citations.map((c) => (
-            <span key={c.id} title={c.id} className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted">
-              {c.label}
-            </span>
-          ))}
-        </div>
-      )}
-      {m.done && (
-        <p className="text-[11px] text-muted" data-testid="turn-meta">
-          {m.done.route && m.done.route !== "none" ? `${m.done.route} · ` : ""}
-          {m.done.cached ? "cached · " : ""}
-          {m.done.outcome === "ok" && m.done.grounded ? "numbers verified · " : ""}
-          {m.done.outcome === "blocked" ? "declined by policy · " : ""}
-          {m.done.latency_ms ? `${(m.done.latency_ms / 1000).toFixed(1)}s` : ""}
-        </p>
-      )}
+    <div className="rise flex gap-3" data-testid="assistant-message">
+      <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
+        <Bot className="h-4 w-4" aria-hidden />
+      </span>
+      <div className="flex min-w-0 max-w-[92%] flex-1 flex-col gap-2.5">
+        {showSteps && m.steps.some((s) => s.kind !== "node") && <StepsPanel steps={m.steps} />}
+        {m.streaming && !m.content && (
+          <p className="flex items-center gap-2 text-sm text-muted" role="status">
+            <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
+            {NODE_LABELS[current?.node ?? ""] ?? "Thinking"}…
+          </p>
+        )}
+        {m.ui.map((ui, i) => (
+          <div key={i} className="rounded-xl border border-border bg-background p-3">
+            <UiBlock ui={ui} />
+          </div>
+        ))}
+        {m.content && <div className="whitespace-pre-wrap text-sm leading-relaxed">{m.content}</div>}
+        {m.error && <p className="rounded-lg bg-critical-soft px-3 py-2 text-sm text-critical">{m.error}</p>}
+        {m.proposal && <ProposalCard p={m.proposal} busy={busy} onDecide={onDecide} />}
+        {!!m.citations.length && (
+          <div className="flex flex-wrap items-center gap-1" aria-label="Sources">
+            {m.citations.map((c) => (
+              <span
+                key={c.id}
+                title={c.id}
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2 py-0.5 text-[11px] text-muted"
+              >
+                <Database className="h-3 w-3" aria-hidden />
+                {c.label}
+              </span>
+            ))}
+          </div>
+        )}
+        {m.done && (
+          <p className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted" data-testid="turn-meta">
+            {m.done.outcome === "ok" && m.done.grounded && (
+              <ShieldCheck className="h-3.5 w-3.5 text-good" aria-hidden />
+            )}
+            {m.done.route && m.done.route !== "none" ? `${m.done.route} · ` : ""}
+            {m.done.cached ? "cached · " : ""}
+            {m.done.outcome === "ok" && m.done.grounded ? "numbers verified · " : ""}
+            {m.done.outcome === "blocked" ? "declined by policy · " : ""}
+            {m.done.latency_ms ? `${(m.done.latency_ms / 1000).toFixed(1)}s` : ""}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
@@ -410,18 +495,27 @@ function Message({
 function StepsPanel({ steps }: { steps: Step[] }) {
   const items = steps.filter((s) => s.kind !== "node");
   return (
-    <details className="rounded-lg border border-border bg-panel px-3 py-2 text-xs" open>
-      <summary className="cursor-pointer text-muted">Steps ({items.length})</summary>
-      <ol className="mt-1 flex flex-col gap-1" data-testid="steps">
+    <details className="group rounded-xl border border-border bg-background px-3 py-2 text-xs" open>
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 text-muted">
+        <ChevronRight className="h-3.5 w-3.5 transition-transform group-open:rotate-90" aria-hidden />
+        Steps ({items.length})
+      </summary>
+      <ol className="mt-2 flex flex-col gap-1.5 border-l border-border pl-3" data-testid="steps">
         {items.map((s, i) =>
           s.kind === "plan" ? (
             <li key={i} className="text-muted">
-              Step {s.index + 1}/{s.of} · <span className="text-foreground">{s.agent}</span>: {s.instruction}
+              Step {s.index + 1}/{s.of} · <span className="font-medium text-foreground">{s.agent}</span>: {s.instruction}
             </li>
           ) : s.kind === "tool" ? (
-            <li key={i} className="flex flex-wrap items-center gap-1">
-              <span aria-hidden>{s.ok === undefined ? "◌" : s.ok ? "✓" : "✕"}</span>
-              <code className="font-mono">{s.tool}</code>
+            <li key={i} className="flex flex-wrap items-center gap-1.5">
+              {s.ok === undefined ? (
+                <LoaderCircle className="h-3.5 w-3.5 animate-spin text-muted" aria-label="running" />
+              ) : s.ok ? (
+                <CircleCheck className="h-3.5 w-3.5 text-good" aria-label="ok" />
+              ) : (
+                <CircleAlert className="h-3.5 w-3.5 text-critical" aria-label="failed" />
+              )}
+              <code className="rounded bg-panel px-1 font-mono">{s.tool}</code>
               {s.args !== undefined && (
                 <code className="truncate font-mono text-muted" title={JSON.stringify(s.args)}>
                   {JSON.stringify(s.args).slice(0, 80)}
@@ -447,12 +541,24 @@ function ProposalCard({
   onDecide: (p: Proposal, d: "approve" | "reject") => void;
 }) {
   const label = { pending: null, approved: "Approved", rejected: "Rejected", expired: "No longer pending" }[p.status];
+  const tone = { pending: "brand", approved: "good", rejected: "neutral", expired: "neutral" } as const;
   return (
-    <div className="rounded-xl border-2 border-accent/40 p-3" role="group" aria-label="Confirm action" data-testid="proposal-card">
-      <div className="text-xs uppercase tracking-wide text-muted">Needs your confirmation · {p.tool}</div>
-      <p className="mt-1 text-sm font-medium">{p.summary}</p>
-      {p.args && (
-        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 text-xs">
+    <div
+      className={cx(
+        "rounded-xl border p-4",
+        p.status === "pending" ? "border-brand/40 bg-brand-soft/50" : "border-border bg-background",
+      )}
+      role="group"
+      aria-label="Confirm action"
+      data-testid="proposal-card"
+    >
+      <div className="flex items-center gap-2 text-xs text-muted">
+        <ShieldCheck className="h-4 w-4 text-brand" aria-hidden />
+        Needs your confirmation · <code className="font-mono">{p.tool}</code>
+      </div>
+      <p className="mt-1.5 text-sm font-medium">{p.summary}</p>
+      {p.args && Object.keys(p.args).length > 0 && (
+        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
           {Object.entries(p.args).map(([k, v]) => (
             <div key={k} className="contents">
               <dt className="text-muted">{k}</dt>
@@ -463,23 +569,19 @@ function ProposalCard({
       )}
       {p.status === "pending" ? (
         <div className="mt-3 flex gap-2">
-          <button
-            disabled={busy}
-            onClick={() => onDecide(p, "approve")}
-            className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
-          >
+          <Button size="sm" disabled={busy} onClick={() => onDecide(p, "approve")}>
+            <Check className="h-3.5 w-3.5" aria-hidden />
             Approve
-          </button>
-          <button
-            disabled={busy}
-            onClick={() => onDecide(p, "reject")}
-            className="rounded-md border border-border px-3 py-1.5 text-sm disabled:opacity-50"
-          >
+          </Button>
+          <Button size="sm" variant="secondary" disabled={busy} onClick={() => onDecide(p, "reject")}>
+            <X className="h-3.5 w-3.5" aria-hidden />
             Reject
-          </button>
+          </Button>
         </div>
       ) : (
-        <p className="mt-2 text-xs text-muted">{label}</p>
+        <Badge tone={tone[p.status]} className="mt-3">
+          {label}
+        </Badge>
       )}
     </div>
   );
