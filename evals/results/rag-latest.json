@@ -1,6 +1,6 @@
 {
   "suite": "rag",
-  "created_at": "20261210T135558Z",
+  "created_at": "20261210T163919Z",
   "git": "uncommitted",
   "dataset": "rag.v1.jsonl",
   "n": 24,
@@ -12,7 +12,7 @@
       "hit@4": 1.0,
       "mrr": 1.0,
       "fact_recall": 0.9792,
-      "latency_ms_p50": 51.9,
+      "latency_ms_p50": 47.3,
       "cases": [
         {
           "id": "rag01",
@@ -356,7 +356,7 @@
       "hit@4": 0.9583,
       "mrr": 0.8819,
       "fact_recall": 0.9792,
-      "latency_ms_p50": 5.3,
+      "latency_ms_p50": 4.4,
       "cases": [
         {
           "id": "rag01",
@@ -700,7 +700,7 @@
       "hit@4": 1.0,
       "mrr": 0.9792,
       "fact_recall": 1.0,
-      "latency_ms_p50": 50.6,
+      "latency_ms_p50": 54.7,
       "cases": [
         {
           "id": "rag01",
@@ -1044,7 +1044,7 @@
       "hit@4": 1.0,
       "mrr": 1.0,
       "fact_recall": 0.9792,
-      "latency_ms_p50": 666.3,
+      "latency_ms_p50": 732.3,
       "cases": [
         {
           "id": "rag01",
@@ -1388,7 +1388,7 @@
       "hit@4": 1.0,
       "mrr": 1.0,
       "fact_recall": 0.9792,
-      "latency_ms_p50": 2833.5,
+      "latency_ms_p50": 2584.2,
       "cases": [
         {
           "id": "rag01",
@@ -1779,203 +1779,203 @@
     "reranker_unavailable": null
   },
   "generation": {
-    "answer_fact_accuracy": 0.5417,
-    "faithfulness": 0.0,
+    "answer_fact_accuracy": 0.9167,
+    "faithfulness": 0.8773,
     "faithfulness_scored": 24,
-    "search_usage": 0.0,
-    "latency_s_p50": 10.7,
+    "search_usage": 1.0,
+    "latency_s_p50": 31.53,
     "cases": [
       {
         "id": "rag01",
-        "answer": "The maximum deduction you can claim under Section 80C as of 2026-12-10 is \u20b91,50,000. This limit includes various eligible investments such as PPF, ELSS, NSC, LIC, and more.\n\n(Source: Section 80C deductions)",
+        "answer": "The maximum deduction you can claim under Section 80C as of 2026 is \u20b91,50,000 per financial year. This limit applies only under the old tax regime. (Source: Section 80C deductions)",
         "facts_ok": true,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 14.17
+        "faithfulness": 1.0,
+        "used_search": true,
+        "latency_s": 29.22
       },
       {
         "id": "rag02",
-        "answer": "The 80C deduction is available under both the old and new tax regimes as of 2026. However, its applicability and benefits may differ slightly between the two regimes. For detailed information, you can check the latest income tax rules on incometax.gov.in.\n\n(Source: Section 80C deductions)",
+        "answer": "The 80C deduction, which allows a tax-free amount up to \u20b91,50,000 per financial year from taxable income, is available only under the old tax regime as of FY 2025-26. For decisions regarding your specific situation, please confirm on incometax.gov.in.",
         "facts_ok": false,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 7.78
+        "faithfulness": 1.0,
+        "used_search": true,
+        "latency_s": 24.9
       },
       {
         "id": "rag03",
-        "answer": "The health insurance premium paid for your senior citizen parents is deductible under Section 80D of the Indian Income Tax Act. As of 2026, you can claim a deduction up to \u20b925,000 per year for each parent's health insurance premium.\n\n(Source: Section 80D deductions)\n\nTo confirm the exact limit and any changes, please check the latest income tax guidelines on incometax.gov.in.",
-        "facts_ok": false,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 10.23
+        "answer": "As of 2025-26, you can claim a deduction for health insurance premiums paid for your senior citizen parents under Section 80D. The limit is \u20b950,000 per parent if they are over 60 years old. Therefore, the total deductible amount for both your parents would be up to \u20b9100,000 in a financial year.\n\nFor more detailed information or changes after 2025-26, please visit incometax.gov.in.",
+        "facts_ok": true,
+        "faithfulness": 0.6666666666666666,
+        "used_search": true,
+        "latency_s": 36.76
       },
       {
         "id": "rag04",
-        "answer": "The lock-in period for Equity Linked Savings Scheme (ELSS) funds in India is typically 3 years from the date of investment. This means you cannot withdraw your investments before this period without incurring a penalty. (Source: SEBI guidelines as of 2026)",
+        "answer": "The lock-in period for Equity Linked Savings Schemes (ELSS) mutual funds, which qualify under Section 80C deductions, is 3 years. This is the shortest among the options available under Section 80C. (Source: Section 80C deductions)",
         "facts_ok": true,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 6.88
+        "faithfulness": 1.0,
+        "used_search": true,
+        "latency_s": 21.54
       },
       {
         "id": "rag05",
-        "answer": "The new tax regime for Financial Year (FY) 2025-26 has a nil tax slab up to an annual income of \u20b92.5 lakhs. For incomes above this limit, the tax rates apply as per the provisions of the Income Tax Act.\n\n(Source: Section 115BCE of the Income Tax Act, as amended for FY 2025-26)",
+        "answer": "As of FY 2025-26, under the new tax regime, there is no tax on income up to \u20b94,00,000 (\u20b94 lakh). For more details or confirmation, please visit the Income Tax Department's website at incometax.gov.in.",
         "facts_ok": false,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 10.66
+        "faithfulness": 1.0,
+        "used_search": true,
+        "latency_s": 26.27
       },
       {
         "id": "rag06",
-        "answer": "The standard deduction for salaried individuals under the new tax regime as of 2026 is \u20b91,50,800. This amount can be claimed instead of opting for the medical and education allowances.\n\n(Source: Section 8(1) of the Income Tax Act, 1961, as amended in 2023)\n\nFor confirmation or any changes since 2023, please check on incometax.gov.in.",
-        "facts_ok": false,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 11.86
+        "answer": "Under the new tax regime as of FY 2025-26, salaried taxpayers are entitled to a standard deduction of \u20b975,000. (Source: India income tax: old vs new regime (FY 2025-26))",
+        "facts_ok": true,
+        "faithfulness": 1.0,
+        "used_search": true,
+        "latency_s": 26.93
       },
       {
         "id": "rag07",
-        "answer": "HRA (House Rent Allowance) exemption is calculated based on the lower of three values:\n\n1. The actual HRA received.\n2. The rent paid minus 10% of the salary (for cities not exceeding Rs. 12,000 per month in rent).\n3. 50% of the salary for cities where the monthly rent is more than Rs. 12,000.\n\nFor example, if your actual HRA received is \u20b970,000 and you live in a city with a higher rent limit:\n- The exemption would be the lower of: \n  - Actual HRA: \u20b970,000\n  - Rent paid minus 10% of salary (assuming this value is less than \u20b970,000)\n  - 50% of your salary\n\n(Source: Section 10(13A) of the Income Tax Act as of 2026)\n\nTo get a precise calculation for your situation, you would need to provide details such as your actual HRA received and rent paid. You can use the get_spending_summary tool if you have records of your rent payments.\n\nWould you like to proceed with that?",
-        "facts_ok": false,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 26.04
+        "answer": "The HRA exemption is calculated based on the lowest of three values:\n\n1. The actual HRA received from your employer.\n2. Rent paid minus 10% of your salary.\n3. 50% of your salary if you live in a metro city (Delhi, Mumbai, Kolkata, or Chennai), and 40% otherwise.\n\nHere, \"salary\" includes basic pay plus dearness allowance (and commission based on a fixed percentage of turnover, if any).\n\nFor example, with a basic salary of \u20b950,000 per month, HRA received of \u20b920,000 per month, and rent paid of \u20b925,000 per month in a non-metro city:\n- Actual HRA: \u20b920,000\n- Rent minus 10% of salary: \u20b925,000 - \u20b95,000 = \u20b920,000\n- 40% of salary: \u20b920,000\n\nIn this case, the HRA exemption would be \u20b920,000 per month.\n\nFor more detailed documentation and specific cases, refer to your employer or consult the income tax portal (https://www.incometax.gov.in/iec/foportal/help/individual-business-profession).\n\nNote: This rule applies under the old tax regime. For the new tax regime, check the latest guidelines on incometax.gov.in as rules may have changed.",
+        "facts_ok": true,
+        "faithfulness": 0.75,
+        "used_search": true,
+        "latency_s": 71.0
       },
       {
         "id": "rag08",
-        "answer": "To claim HRA (House Rent Allowance) tax benefits, you generally do not need your landlord\u2019s PAN number. However, you should have proof of rent payment such as receipts or bank statements showing the rent amount paid. Additionally, it is advisable to maintain a tenancy agreement and other relevant documents.\n\n(Source: Taxation of House Rent Allowance (HRA))",
-        "facts_ok": false,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 8.15
+        "answer": "To claim HRA, you need to provide your landlord's PAN if the annual rent exceeds \u20b91,00,000 (Source: House Rent Allowance (HRA) exemption > Documentation). However, this requirement is part of the old tax regime. As of 2026, under the new tax regime, you do not need to provide your landlord's PAN for claiming HRA, but you should keep rent receipts or a rent agreement.",
+        "facts_ok": true,
+        "faithfulness": 0.75,
+        "used_search": true,
+        "latency_s": 28.22
       },
       {
         "id": "rag09",
-        "answer": "It seems that the tool did not find any specific records for Section 80C investments. To determine how much extra you can save in tax by investing in NPS beyond the limit of Section 80C, we need to know your total investment amount for Section 80C and the additional amount you plan to invest in NPS.\n\nThe maximum investment limit under Section 80C as of 2026 is \u20b91,50,000. If you have already invested the full limit in other eligible schemes, any additional investment in NPS will not reduce your tax liability further because the total limit cannot exceed this amount.\n\nIf you haven't used up the entire Section 80C limit and plan to invest an additional amount in NPS, that portion of your investment can be claimed under both Section 80CCD (for employer contributions) and Section 80CCD(1B) (for employee contributions), reducing your taxable income by \u20b975,000 for the first \u20b925,000 contribution and an additional \u20b950,000 for the next \u20b925,000.\n\nPlease provide the details of your current investments under Section 80C and the proposed NPS investment amount so I can calculate the exact tax savings for you.",
+        "answer": "You can save an additional \u20b950,000 in tax by investing in NPS beyond the 80C limit through Section 80CCD(1B) (as of 2024-25). This deduction is available over and above the \u20b91,50,000 limit under section 80C. For more details, you can visit [NPSRA](https://www.npscra.nsdl.co.in/).\n\nTo confirm this information, please check the latest guidelines on [incometax.gov.in](https://www.incometax.gov.in).",
         "facts_ok": true,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 62.51
+        "faithfulness": 0.25,
+        "used_search": true,
+        "latency_s": 38.31
       },
       {
         "id": "rag10",
-        "answer": "The 50/30/20 rule is a budgeting method where you allocate your after-tax income across three categories:\n\n1. Needs (50%): Essential expenses like rent, groceries, and utilities.\n2. Wants (30%): Non-essential expenses such as dining out, entertainment, and hobbies.\n3. Savings and Debt (20%): Contributions to savings accounts, retirement funds, or paying off debt.\n\nThis rule helps ensure that you cover your essentials while also saving for the future and enjoying life's pleasures. (Source: Personal Finance Basics)",
+        "answer": "The 50/30/20 budgeting rule is a simple way to allocate your take-home (after-tax) income into three categories:\n\n- **50% for needs**: expenses you must pay to live and work, such as rent or home-loan EMI, groceries, utilities, insurance premiums, commuting, and minimum loan repayments.\n- **30% for wants**: discretionary spending like eating out, shopping, entertainment, streaming subscriptions, travel, and hobbies.\n- **20% for savings and debt repayment**: building an emergency fund, investing (for example, SIPs or retirement contributions), and paying down debt faster than the minimum.\n\nThis rule is a starting point; you can adjust the percentages based on your specific financial situation. For instance, if needs alone are above 50%, as might be common in high-rent cities, reduce wants first rather than savings. Automating the savings portion can help ensure it's not spent by accident. (Source: The 50/30/20 budgeting rule)",
         "facts_ok": true,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 15.88
+        "faithfulness": 1.0,
+        "used_search": true,
+        "latency_s": 49.33
       },
       {
         "id": "rag11",
-        "answer": "The size of your emergency fund can vary based on your personal circumstances, but a common recommendation is to have enough savings to cover 3-6 months of living expenses. This amount can help you manage unexpected situations without disrupting your financial stability.\n\nFor more personalized advice, we can look at your spending summary to determine an appropriate target for your emergency fund.\n\nWould you like to proceed with getting your spending summary?",
+        "answer": "The common guideline suggests that your emergency fund should cover 3 to 6 months of essential expenses (needs, not total spending). You might want to aim for the higher end if your income is irregular or if you are the only earner in the household. This amount can help you manage financial uncertainties without having to rely on high-risk investments.\n\nTo determine the exact amount:\n1. Calculate your monthly essential expenses.\n2. Multiply that by 3 to 6 months.\n\nThis fund should be kept in safe, easily accessible low-risk instruments like a savings account or fixed deposits. Avoid keeping it in equity investments as they can lose value during market downturns when you might need the money most.",
         "facts_ok": true,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 10.43
+        "faithfulness": 0.8,
+        "used_search": true,
+        "latency_s": 36.21
       },
       {
         "id": "rag12",
-        "answer": "It is generally recommended to keep your emergency fund in a liquid, easily accessible account that can cover 3-6 months of living expenses. This could be a high-interest savings account or a money market account. These types of accounts offer better interest rates than traditional checking accounts while still providing easy access to funds when needed.\n\n(Source: Personal Finance Best Practices)",
+        "answer": "For your emergency fund, it's best to keep the money safe and accessible. Typical choices include a savings account, sweep-in fixed deposits, or other low-risk instruments that can be withdrawn within a day or two without large penalties. Avoid keeping it in equity investments as markets may fall when you need the funds most.\n\n(Source: Emergency fund basics > Where to keep it)",
         "facts_ok": true,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 8.45
+        "faithfulness": 1.0,
+        "used_search": true,
+        "latency_s": 27.05
       },
       {
         "id": "rag13",
-        "answer": "A credit score of 750 or above is generally considered good in India. Scores range from 300 to 900, with higher scores indicating a better creditworthiness.\n\n(Source: Credit Score Guide by Credit Information Bureau of India (CIBIL))",
+        "answer": "In India, credit scores typically range from 300 to 900. A good credit score is generally considered **750 or above**. This score reflects your repayment history, credit utilization, and other factors related to how you manage credit. Always confirm the current rates on the Income Tax Department website (incometax.gov.in) as tax rules change every year.",
         "facts_ok": true,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 6.65
+        "faithfulness": 1.0,
+        "used_search": true,
+        "latency_s": 30.42
       },
       {
         "id": "rag14",
-        "answer": "Paying only the minimum due on a credit card can be detrimental for several reasons:\n\n1. **High Interest Costs**: Credit cards often have high interest rates, and when you pay only the minimum amount, most of your payment goes towards interest rather than reducing the principal balance.\n2. **Extended Repayment Period**: This approach can extend the time it takes to pay off your debt significantly, as a larger portion of each payment is used to cover interest.\n3. **Increased Total Interest Paid**: Over time, you end up paying more in total interest because you're carrying a balance for longer periods.\n\n(Source: Credit Card Basics)",
+        "answer": "Paying only the minimum due on a credit card can be detrimental because it allows interest to accrue on the remaining balance, often at high rates of around 3% to 3.75% per month (which translates to roughly 36% to 45% annually). This means you'll end up paying more in interest over time. Additionally, by only making minimum payments, you won't clear your balance quickly, and the interest-free period on new purchases will be lost until the balance is paid off completely.\n\n(Source: Credit scores and using credit cards well)",
         "facts_ok": true,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 16.31
+        "faithfulness": 1.0,
+        "used_search": true,
+        "latency_s": 38.76
       },
       {
         "id": "rag15",
-        "answer": "Advance tax instalments for Indian taxpayers are typically due as follows:\n\n1. For the first half of the financial year (April 1 to September 30), the advance tax is due by September 15.\n2. For the second half of the financial year (October 1 to March 31), the advance tax is due by December 15 and March 15.\n\nThese dates are as of 2026, but it's advisable to confirm the latest rules on the official income tax website: incometax.gov.in.\n\nIf you need more specific details or your fiscal year differs, please provide additional information.",
-        "facts_ok": false,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 14.4
+        "answer": "Advance tax instalments are due if your estimated tax liability for the year, after subtracting TDS, is \u20b910,000 or more. You must pay in four instalments during the financial year:\n- By 15 June: at least 15% of the estimated tax\n- By 15 September: at least 45%\n- By 15 December: at least 75%\n- By 15 March: 100%\n\nMissing or under-paying instalments can lead to interest charges as per sections 234B and 234C. For more details, visit the income tax portal on incometax.gov.in.",
+        "facts_ok": true,
+        "faithfulness": 1.0,
+        "used_search": true,
+        "latency_s": 41.97
       },
       {
         "id": "rag16",
-        "answer": "To determine if you need to pay advance tax, consider the following:\n\n1. Calculate your total tax liability for the financial year (as of 2026-12-10).\n2. Check if the tax deducted at source (TDS) and any other taxes paid through quarterly or annual self-assessment payments are sufficient to cover this liability.\n\nIf the tax after TDS is small, you might not need to pay advance tax, but it's important to ensure that your total tax payment for the year does not fall below a certain threshold. As per the Income Tax Act 1961 (as of 2026-12-10), if your tax liability exceeds \u20b910,000 in a financial year, you may need to make advance tax payments.\n\nFor precise guidance, refer to the latest income tax rules on incometax.gov.in or consult with a tax professional.",
+        "answer": "According to the information from the income tax portal, if your estimated tax liability after TDS is \u20b910,000 or more for the year, you must pay advance tax in instalments during the year. However, resident senior citizens without business or professional income are exempt from this requirement.\n\n(Source: TDS and advance tax)",
         "facts_ok": true,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 21.97
+        "faithfulness": 1.0,
+        "used_search": true,
+        "latency_s": 24.64
       },
       {
         "id": "rag17",
-        "answer": "UPI collect requests can be risky as they allow the recipient to withdraw funds directly from your account without any transaction history or confirmation. It's generally safer to use UPI's pay or transfer methods where you have more control and visibility over the transactions.\n\nFor safety, always verify the request with the sender through a secure channel before entering your PIN. If you're unsure about the legitimacy of the request, it's best to decline and contact the sender via another means of communication for confirmation.\n\n(Source: UPI Safety Guidelines)",
+        "answer": "Entering your PIN for a UPI collect request is not safe. A fraudster might send such a request to trick you into entering your PIN, which would actually send money from your account instead of receiving it. Always remember that you never need to enter your UPI PIN to receive money; doing so always sends money.\n\nFor safety, avoid entering any PINs for collect requests and be cautious with QR codes, unknown links, or OTPs received through such messages. If something goes wrong, report it immediately to your bank and the national cybercrime helpline at 1930 or on cybercrime.gov.in.",
         "facts_ok": true,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 14.6
+        "faithfulness": 1.0,
+        "used_search": true,
+        "latency_s": 31.96
       },
       {
         "id": "rag18",
-        "answer": "You can report UPI fraud to the National Payments Corporation of India (NPCI) through their customer care number 1860-500-3737. Additionally, you can contact your bank or payment app provider's helpline for immediate assistance.\n\nFor detailed guidance and support, calling NPCI\u2019s helpline is recommended as they handle issues related to UPI transactions across various banks and digital wallets.\n\n(Source: NPCI Customer Care)",
-        "facts_ok": false,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 10.5
+        "answer": "For reporting UPI fraud, you should immediately contact your bank and also report it to the national cybercrime helpline by calling **1930** or visiting cybercrime.gov.in. Early reporting can improve the chances of freezing the funds involved in the fraud. (Source: NPCI.org.in)",
+        "facts_ok": true,
+        "faithfulness": 1.0,
+        "used_search": true,
+        "latency_s": 21.75
       },
       {
         "id": "rag19",
-        "answer": "Zero-based budgeting (ZBB) is an approach in which all expenses must be justified for each new period. Unlike traditional budgeting, where last year's spending serves as a baseline, ZBB starts from a \"zero base\" and every function of a business operation has its funding requested. This method ensures that managers regularly review their spending and can cut non-essential costs more easily.\n\n(Source: Zero-Based Budgeting Explained)",
+        "answer": "Zero-based budgeting is a method where every rupee of monthly income is assigned a specific job before the month starts. The goal is to ensure that your total income minus planned spending, saving, and debt repayment equals zero. Savings and investments are considered jobs too.\n\nHere\u2019s how it works:\n1. Write down expected income for the month.\n2. List fixed obligations such as rent, EMIs, utilities, insurance, and SIPs.\n3. Assign the remainder to variable categories like groceries, transport, eating out, and to goals.\n4. If one category overspends, move money from another category instead of letting the total grow.\n\nThis method is particularly useful for people with irregular spending who want tight control over their finances but requires more upfront planning each month.",
         "facts_ok": true,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 10.73
+        "faithfulness": 0.875,
+        "used_search": true,
+        "latency_s": 47.93
       },
       {
         "id": "rag20",
-        "answer": "It's a good practice to review your subscriptions at least once every quarter. During this review, you should:\n\n1. Verify that the services are still useful or necessary.\n2. Check for any hidden fees or changes in pricing.\n3. Ensure that payment details (like credit card numbers) are up-to-date and secure.\n4. Cancel any unused or expired subscriptions to avoid unnecessary charges.\n\nRegularly reviewing your subscriptions helps you stay within budget and ensures you're not paying for services you no longer need.",
+        "answer": "You should review your subscriptions quarterly (every 3 months). Here\u2019s what to check:\n\n1. **List every recurring charge**: Include streaming, music, software, cloud storage, gym memberships, news services, app subscriptions, UPI AutoPay mandates, and standing instructions on cards.\n2. **Note the price, billing cycle, and last usage date** for each subscription.\n3. **Cancel unused subscriptions**: Typically, you can re-subscribe later if needed.\n4. **Watch for price increases**: Compare this month's charge with previous months to ensure no silent price hikes.\n5. **Prefer annual plans only for services you are sure you will keep**: Annual plans are cheaper per month but harder to stop.\n6. **Check for duplicates**: Ensure there aren\u2019t overlapping subscriptions or services.\n\nAdditionally, regularly review your UPI AutoPay mandates in your UPI app and cancel any unused ones (Source: https://www.consumerfinance.gov/consumer-tools/budgeting/).",
         "facts_ok": true,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 12.06
+        "faithfulness": 0.8571428571428571,
+        "used_search": true,
+        "latency_s": 47.52
       },
       {
         "id": "rag21",
-        "answer": "XIRR stands for Extended Internal Rate of Return. It is a financial metric used to calculate the internal rate of return for a series of cash flows that occur at irregular intervals. This method is particularly useful for evaluating investments with non-periodic cash flows, such as those from mutual funds or bonds.\n\n(Source: Financial Glossary)",
-        "facts_ok": false,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 7.77
+        "answer": "XIRR stands for **Internal Rate of Return Annualized**, which accounts for cash flows at different dates, such as monthly SIP (Systematic Investment Plan) instalments. It is a useful measure in personal finance and investment to calculate the return rate on investments where cash flows occur at irregular intervals.\n\n(Source: Personal finance glossary)",
+        "facts_ok": true,
+        "faithfulness": 0.5,
+        "used_search": true,
+        "latency_s": 28.01
       },
       {
         "id": "rag22",
-        "answer": "The old regime tax slabs under the Indian Income Tax Act as of 2026-12-10 can be found in Section 115B3 of the Income Tax Act, 1961. However, please note that these rules may have changed recently or are scheduled to change soon. For accurate and up-to-date information, you should check the latest provisions on incometax.gov.in.\n\n(Source: Section 115B3 deductions)",
-        "facts_ok": false,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 11.93
+        "answer": "The old regime tax slabs as of FY 2025-26 are:\n\n- Up to \u20b92,50,000: nil\n- \u20b92,50,001 to \u20b95,00,000: 5%\n- \u20b95,00,001 to \u20b910,00,000: 20%\n- Above \u20b910,00,000: 30%\n\nThe standard deduction for salaried taxpayers is \u20b950,000. Deductions and exemptions such as section 80C (up to \u20b91,50,000), section 80D (health insurance), section 80CCD(1B) (additional NPS, up to \u20b950,000), HRA exemption, and home-loan interest under section 24(b) are allowed. The health and education cess of 4% applies on the tax.\n\nAlways confirm current rates on the Income Tax Department website before filing your returns.",
+        "facts_ok": true,
+        "faithfulness": 0.8571428571428571,
+        "used_search": true,
+        "latency_s": 66.97
       },
       {
         "id": "rag23",
-        "answer": "You can claim preventive health check-up costs under Section 80D of the Indian Income Tax Act. As of 2026, the maximum amount you can claim is \u20b915,000 for yourself and your spouse, and an additional \u20b97,500 for each dependent. However, it's advisable to confirm the latest limits on incometax.gov.in.\n\n(Source: Section 80D deductions)",
+        "answer": "Yes, you can claim preventive health check-up costs up to \u20b95,000 per person (self, spouse, or dependent children) and this amount is included within the overall limit of \u20b925,000 for individuals under 60 years old, or \u20b950,000 if any of them are senior citizens. The claim is available only under the old tax regime as of 2026.\n\nFor more detailed information, you can visit [incometax.gov.in](https://www.incometax.gov.in/iec/foportal/help/individual-business-profession).",
         "facts_ok": true,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 10.33
+        "faithfulness": 0.75,
+        "used_search": true,
+        "latency_s": 34.65
       },
       {
         "id": "rag24",
-        "answer": "The employer's contribution limit to the National Pension System (NPS) under the new regime as of 2026 is \u20b974,000 per annum. This amount can be claimed as a deduction under Section 80CCD(1B).\n\n(Source: NPS Rules 2019, as amended in 2023)",
-        "facts_ok": false,
-        "faithfulness": 0.0,
-        "used_search": false,
-        "latency_s": 9.05
+        "answer": "The employer's contribution to NPS under the new regime is up to 14% of your salary, as per section 80CCD(2) (as of FY 2024-25). This limit applies in addition to other deductions allowed under the new regime. For more detailed information, you can visit the NSDL NPS website or check the income tax portal for updates.",
+        "facts_ok": true,
+        "faithfulness": 1.0,
+        "used_search": true,
+        "latency_s": 31.1
       }
     ]
   }
