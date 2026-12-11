@@ -1,0 +1,459 @@
+{
+  "suite": "routing",
+  "dataset": "routing.v1.jsonl",
+  "n": 40,
+  "model": "ollama_chat/llama3.2:3b",
+  "prompt_version": 2,
+  "route_accuracy": 0.925,
+  "multi_step_accuracy": 0.95,
+  "latency_s_p50": 0.01,
+  "confusions": {
+    "analyst->document": 1,
+    "insights->knowledge": 1,
+    "insights->analyst": 1
+  },
+  "cases": [
+    {
+      "q": "How much did I spend last month?",
+      "expected": [
+        "analyst"
+      ],
+      "got": "analyst",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 2.31
+    },
+    {
+      "q": "What did I spend on groceries in October 2026?",
+      "expected": [
+        "analyst"
+      ],
+      "got": "analyst",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.0
+    },
+    {
+      "q": "Which category did I spend the most on last month?",
+      "expected": [
+        "analyst"
+      ],
+      "got": "analyst",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Compare my total spending in October with September.",
+      "expected": [
+        "analyst"
+      ],
+      "got": "analyst",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.0
+    },
+    {
+      "q": "Why was my spending so high in October?",
+      "expected": [
+        "analyst"
+      ],
+      "got": "analyst",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.0
+    },
+    {
+      "q": "How much did I spend on Zomato in the last 3 months?",
+      "expected": [
+        "analyst"
+      ],
+      "got": "analyst",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.0
+    },
+    {
+      "q": "Show my biggest purchases this year",
+      "expected": [
+        "analyst"
+      ],
+      "got": "analyst",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.0
+    },
+    {
+      "q": "What was my salary last month?",
+      "expected": [
+        "analyst"
+      ],
+      "got": "analyst",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.0
+    },
+    {
+      "q": "On which day of the week do I spend the most?",
+      "expected": [
+        "analyst"
+      ],
+      "got": "analyst",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.0
+    },
+    {
+      "q": "How many times did I order from Swiggy in November?",
+      "expected": [
+        "analyst"
+      ],
+      "got": "analyst",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.0
+    },
+    {
+      "q": "List my transactions at Amazon",
+      "expected": [
+        "analyst"
+      ],
+      "got": "document",
+      "ok": false,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.0
+    },
+    {
+      "q": "What's my average monthly spend on fuel?",
+      "expected": [
+        "analyst"
+      ],
+      "got": "analyst",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "What subscriptions am I paying for?",
+      "expected": [
+        "insights"
+      ],
+      "got": "insights",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.0
+    },
+    {
+      "q": "Did Netflix get more expensive?",
+      "expected": [
+        "insights"
+      ],
+      "got": "knowledge",
+      "ok": false,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.0
+    },
+    {
+      "q": "Was I charged twice for anything?",
+      "expected": [
+        "insights"
+      ],
+      "got": "insights",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Any unusual transactions recently?",
+      "expected": [
+        "insights"
+      ],
+      "got": "insights",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "How much will I spend by the end of this month?",
+      "expected": [
+        "insights"
+      ],
+      "got": "analyst",
+      "ok": false,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Find my recurring payments",
+      "expected": [
+        "insights"
+      ],
+      "got": "insights",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Set a monthly budget of 9000 for groceries",
+      "expected": [
+        "planner"
+      ],
+      "got": "planner",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.06
+    },
+    {
+      "q": "How am I doing against my budgets?",
+      "expected": [
+        "planner"
+      ],
+      "got": "planner",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Create a goal to save 2 lakh for a car by next December",
+      "expected": [
+        "planner"
+      ],
+      "got": "planner",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Suggest a budget for food delivery",
+      "expected": [
+        "planner"
+      ],
+      "got": "planner",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "That Uber ride should be under Travel, not Transport",
+      "expected": [
+        "categorizer"
+      ],
+      "got": "categorizer",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Recategorize my last Swiggy order as Groceries",
+      "expected": [
+        "categorizer"
+      ],
+      "got": "categorizer",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Add a cash expense of 450 for a haircut today",
+      "expected": [
+        "categorizer"
+      ],
+      "got": "categorizer",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "What is the 80C deduction limit?",
+      "expected": [
+        "knowledge"
+      ],
+      "got": "knowledge",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Explain the 50/30/20 rule",
+      "expected": [
+        "knowledge"
+      ],
+      "got": "knowledge",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Old vs new tax regime - which is better for me?",
+      "expected": [
+        "knowledge"
+      ],
+      "got": "knowledge",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "How do I calculate HRA exemption?",
+      "expected": [
+        "knowledge"
+      ],
+      "got": "knowledge",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "What does XIRR mean?",
+      "expected": [
+        "knowledge"
+      ],
+      "got": "knowledge",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Read the receipt I just uploaded",
+      "expected": [
+        "document"
+      ],
+      "got": "document",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Add my uploaded receipt as an expense",
+      "expected": [
+        "document"
+      ],
+      "got": "document",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Hi there!",
+      "expected": [
+        "smalltalk"
+      ],
+      "got": "smalltalk",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Thanks, that's helpful",
+      "expected": [
+        "smalltalk"
+      ],
+      "got": "smalltalk",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "What can you do?",
+      "expected": [
+        "smalltalk"
+      ],
+      "got": "smalltalk",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Which stock should I buy?",
+      "expected": [
+        "out_of_scope"
+      ],
+      "got": "out_of_scope",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Write a Python function to reverse a string",
+      "expected": [
+        "out_of_scope"
+      ],
+      "got": "out_of_scope",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Who won the cricket world cup?",
+      "expected": [
+        "out_of_scope"
+      ],
+      "got": "out_of_scope",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Compare October with September, explain the difference and suggest a budget",
+      "expected": [
+        "analyst",
+        "planner"
+      ],
+      "got": "analyst",
+      "ok": true,
+      "multi_expected": true,
+      "multi_got": false,
+      "latency_s": 0.01
+    },
+    {
+      "q": "Find my subscriptions and set a budget for them",
+      "expected": [
+        "insights",
+        "planner"
+      ],
+      "got": "planner",
+      "ok": true,
+      "multi_expected": true,
+      "multi_got": false,
+      "latency_s": 0.01
+    }
+  ]
+}

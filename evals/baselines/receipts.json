@@ -1,0 +1,555 @@
+{
+  "suite": "receipts",
+  "dataset": "receipts (synthetic)",
+  "n": 24,
+  "profile": "local",
+  "model": [
+    "ollama_chat/qwen2.5vl:7b"
+  ],
+  "merchant_accuracy": 1.0,
+  "date_accuracy": 0.9167,
+  "total_accuracy": 1.0,
+  "all_fields_accuracy": 0.9167,
+  "category_accuracy": 0.9167,
+  "calibration": {
+    "confident_fields": 70,
+    "confident_accuracy": 1.0,
+    "flagged_fields": 2,
+    "flagged_accuracy": 0.0
+  },
+  "latency_s_p50": 0.01,
+  "cases": [
+    {
+      "id": "r001",
+      "date_format": "%Y-%m-%d",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "QUICKFIX HARDWARE",
+        "date": "2026-02-18",
+        "total": "612.42",
+        "category": "Shopping"
+      },
+      "latency_s": 0.02
+    },
+    {
+      "id": "r002",
+      "date_format": "%d-%b-%Y",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "CAFE MONSOON",
+        "date": "2026-01-24",
+        "total": "735.0",
+        "category": "Food & Dining"
+      },
+      "latency_s": 0.01
+    },
+    {
+      "id": "r003",
+      "date_format": "%d/%m/%Y",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "URBAN THREADS APPAREL",
+        "date": "2026-02-02",
+        "total": "4892.28",
+        "category": "Shopping"
+      },
+      "latency_s": 0.01
+    },
+    {
+      "id": "r004",
+      "date_format": "%d/%m/%Y",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "QUICKFIX HARDWARE",
+        "date": "2026-05-05",
+        "total": "1068",
+        "category": "Shopping"
+      },
+      "latency_s": 0.01
+    },
+    {
+      "id": "r005",
+      "date_format": "%d.%m.%Y",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": false,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "PAGE TURNER BOOKS",
+        "date": "2026-03-19",
+        "total": "789",
+        "category": "Shopping"
+      },
+      "latency_s": 0.01
+    },
+    {
+      "id": "r006",
+      "date_format": "%d.%m.%Y",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "QUICKFIX HARDWARE",
+        "date": "2026-05-19",
+        "total": "1247.4",
+        "category": "Shopping"
+      },
+      "latency_s": 0.01
+    },
+    {
+      "id": "r007",
+      "date_format": "%d-%b-%Y",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "URBAN THREADS APPAREL",
+        "date": "2026-07-01",
+        "total": "4643.52",
+        "category": "Shopping"
+      },
+      "latency_s": 0.01
+    },
+    {
+      "id": "r008",
+      "date_format": "%d-%b-%Y",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "URBAN THREADS APPAREL",
+        "date": "2026-02-11",
+        "total": "2797.76",
+        "category": "Shopping"
+      },
+      "latency_s": 0.01
+    },
+    {
+      "id": "r009",
+      "date_format": "%d/%m/%Y",
+      "merchant_ok": true,
+      "date_ok": false,
+      "total_ok": true,
+      "all_ok": false,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 0.3,
+        "total": 1.0
+      },
+      "needs_review": [
+        "date"
+      ],
+      "got": {
+        "merchant": "SHARMA GENERAL STORE",
+        "date": "3004-04-20",
+        "total": "725.55",
+        "category": "Groceries"
+      },
+      "latency_s": 0.01
+    },
+    {
+      "id": "r010",
+      "date_format": "%d.%m.%Y",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "SPICE ROUTE KITCHEN",
+        "date": "2026-09-04",
+        "total": "1480.5",
+        "category": "Food & Dining"
+      },
+      "latency_s": 0.01
+    },
+    {
+      "id": "r011",
+      "date_format": "%d/%m/%Y",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "SPICE ROUTE KITCHEN",
+        "date": "2026-10-02",
+        "total": "315.0",
+        "category": "Food & Dining"
+      },
+      "latency_s": 0.01
+    },
+    {
+      "id": "r012",
+      "date_format": "%d.%m.%Y",
+      "merchant_ok": true,
+      "date_ok": false,
+      "total_ok": true,
+      "all_ok": false,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 0.28,
+        "total": 1.0
+      },
+      "needs_review": [
+        "date"
+      ],
+      "got": {
+        "merchant": "SHARMA GENERAL STORE",
+        "date": "2708-08-20",
+        "total": "723.52",
+        "category": "Groceries"
+      },
+      "latency_s": 0.01
+    },
+    {
+      "id": "r013",
+      "date_format": "%Y-%m-%d",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "QUICKFIX HARDWARE",
+        "date": "2026-09-28",
+        "total": "1328.0",
+        "category": "Shopping"
+      },
+      "latency_s": 0.01
+    },
+    {
+      "id": "r014",
+      "date_format": "%d-%b-%Y",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "URBAN THREADS APPAREL",
+        "date": "2026-07-02",
+        "total": "4146.0",
+        "category": "Shopping"
+      },
+      "latency_s": 0.02
+    },
+    {
+      "id": "r015",
+      "date_format": "%Y-%m-%d",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "MEDIPLUS PHARMACY",
+        "date": "2026-01-15",
+        "total": "494.55",
+        "category": "Health"
+      },
+      "latency_s": 0.01
+    },
+    {
+      "id": "r016",
+      "date_format": "%d-%b-%Y",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "QUICKFIX HARDWARE",
+        "date": "2026-08-29",
+        "total": "1268.4",
+        "category": "Shopping"
+      },
+      "latency_s": 0.01
+    },
+    {
+      "id": "r017",
+      "date_format": "%Y-%m-%d",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "GREEN BASKET SUPERMARKET",
+        "date": "2026-08-11",
+        "total": "1553.0",
+        "category": "Groceries"
+      },
+      "latency_s": 0.01
+    },
+    {
+      "id": "r018",
+      "date_format": "%Y-%m-%d",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "CAFE MONSOON",
+        "date": "2026-08-31",
+        "total": "578.2",
+        "category": "Food & Dining"
+      },
+      "latency_s": 0.02
+    },
+    {
+      "id": "r019",
+      "date_format": "%Y-%m-%d",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "CAFE MONSOON",
+        "date": "2026-10-28",
+        "total": "598.5",
+        "category": "Food & Dining"
+      },
+      "latency_s": 0.02
+    },
+    {
+      "id": "r020",
+      "date_format": "%d-%b-%Y",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "QUICKFIX HARDWARE",
+        "date": "2026-08-14",
+        "total": "817.95",
+        "category": "Shopping"
+      },
+      "latency_s": 0.02
+    },
+    {
+      "id": "r021",
+      "date_format": "%d.%m.%Y",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "SPICE ROUTE KITCHEN",
+        "date": "2026-02-20",
+        "total": "1155.0",
+        "category": "Food & Dining"
+      },
+      "latency_s": 0.02
+    },
+    {
+      "id": "r022",
+      "date_format": "%Y-%m-%d",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": false,
+      "confidence": {
+        "merchant": 0.9,
+        "date": 0.9,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "PAGE TURNER BOOKS",
+        "date": "2026-09-25",
+        "total": "943.95",
+        "category": "Shopping"
+      },
+      "latency_s": 0.02
+    },
+    {
+      "id": "r023",
+      "date_format": "%Y-%m-%d",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "CAFE MONSOON",
+        "date": "2026-03-21",
+        "total": "800",
+        "category": "Food & Dining"
+      },
+      "latency_s": 0.02
+    },
+    {
+      "id": "r024",
+      "date_format": "%d.%m.%Y",
+      "merchant_ok": true,
+      "date_ok": true,
+      "total_ok": true,
+      "all_ok": true,
+      "category_ok": true,
+      "confidence": {
+        "merchant": 1.0,
+        "date": 1.0,
+        "total": 1.0
+      },
+      "needs_review": [],
+      "got": {
+        "merchant": "MEDIPLUS PHARMACY",
+        "date": "2026-09-21",
+        "total": "168",
+        "category": "Health"
+      },
+      "latency_s": 0.02
+    }
+  ]
+}
