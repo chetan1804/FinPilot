@@ -1,5 +1,6 @@
 "use client";
 
+import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
 
 import { inr } from "@/lib/api";
@@ -144,9 +145,12 @@ export function BarChart({
 export function LineChart({
   points,
   title,
+  hideTitle = false,
 }: {
   points: [string, number][];
   title?: string;
+  /** Keep the title as the accessible name only (when a card header already shows it). */
+  hideTitle?: boolean;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const width = 560;
@@ -162,7 +166,7 @@ export function LineChart({
 
   return (
     <figure className="relative w-full">
-      {title && <figcaption className="mb-1 text-sm font-medium">{titleCase(title)}</figcaption>}
+      {title && !hideTitle && <figcaption className="mb-1 text-sm font-medium">{titleCase(title)}</figcaption>}
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="w-full"
@@ -214,17 +218,28 @@ export function StatTile({
   value,
   secondary,
   tone,
+  icon: Icon,
 }: {
   title: string;
   value: string;
   secondary?: Record<string, string>;
   tone?: "good" | "critical";
+  icon?: LucideIcon;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-panel p-4">
-      <div className="text-xs uppercase tracking-wide text-muted">{titleCase(title)}</div>
-      <div className="mt-1 text-2xl font-semibold tabular">
-        {tone && (
+    <div className="rounded-2xl border border-border bg-card p-4 shadow-card">
+      <div className="flex items-center justify-between gap-2">
+        <div className="text-xs font-medium text-muted">{titleCase(title)}</div>
+        {Icon && (
+          <span
+            className={`rounded-lg p-1.5 ${tone === "critical" ? "bg-critical-soft text-critical" : tone === "good" ? "bg-good-soft text-good" : "bg-brand-soft text-brand"}`}
+          >
+            <Icon className="h-4 w-4" aria-hidden />
+          </span>
+        )}
+      </div>
+      <div className="mt-2 text-xl font-semibold tracking-tight tabular sm:text-2xl">
+        {tone && !Icon && (
           <span
             className={`mr-2 inline-block h-2 w-2 rounded-full align-middle ${tone === "good" ? "bg-good" : "bg-critical"}`}
             aria-hidden
@@ -234,7 +249,7 @@ export function StatTile({
       </div>
       {secondary &&
         Object.entries(secondary).map(([k, v]) => (
-          <div key={k} className="text-xs text-muted">
+          <div key={k} className="mt-0.5 text-xs text-muted">
             {titleCase(k)}: <span className="text-foreground tabular">{v}</span>
           </div>
         ))}
@@ -267,7 +282,7 @@ export function DataTable({
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={i} className="border-b border-border/60 last:border-0">
+            <tr key={i} className="border-b border-border/60 transition-colors last:border-0 hover:bg-panel/60">
               {r.map((v, j) => (
                 <td key={j} className={`px-2 py-1.5 ${numeric(v) ? "text-right tabular" : ""}`}>
                   {v === null || v === undefined ? "—" : String(v)}
@@ -300,7 +315,7 @@ export function UiBlock({ ui }: { ui: Record<string, unknown> }) {
         ) : (
           <BarChart bars={bars} seriesNames={(ui.series_names as string[]) ?? []} title={title} />
         )}
-        <button className="mt-1 text-xs text-muted underline" onClick={() => setShowTable(!showTable)}>
+        <button className="mt-2 text-xs font-medium text-brand hover:underline" onClick={() => setShowTable(!showTable)}>
           {showTable ? "Show chart" : "Show table"}
         </button>
       </div>

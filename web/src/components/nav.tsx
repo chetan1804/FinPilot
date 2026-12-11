@@ -1,56 +1,161 @@
 "use client";
 
+import {
+  ArrowLeftRight,
+  Brain,
+  ChartColumn,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  MessageSquare,
+  Target,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Logo, cx } from "@/components/ui";
 import { api, authPost } from "@/lib/api";
 
 const LINKS = [
-  { href: "/", label: "Dashboard" },
-  { href: "/chat", label: "Chat" },
-  { href: "/documents", label: "Documents" },
-  { href: "/memories", label: "Memory" },
+  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/chat", label: "Chat", icon: MessageSquare },
+  { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
+  { href: "/budgets", label: "Budgets & goals", icon: Target },
+  { href: "/documents", label: "Documents", icon: FileText },
+  { href: "/memories", label: "Memory", icon: Brain },
 ];
 
-export function Nav() {
+type Me = { display_name: string; email: string; is_admin: boolean };
+
+async function signOut() {
+  await authPost("logout").catch(() => undefined);
+  // full reload on purpose: drop all client state of the signed-out user
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.href = "/login";
+}
+
+function NavLinks({ admin, onNavigate }: { admin: boolean; onNavigate?: () => void }) {
   const path = usePathname();
-  const [admin, setAdmin] = useState(false);
-  useEffect(() => {
-    api<{ is_admin: boolean }>("/auth/me")
-      .then((me) => setAdmin(me.is_admin))
-      .catch(() => undefined);
-  }, []);
-  const links = admin ? [...LINKS, { href: "/admin", label: "Usage" }] : LINKS;
+  const links = admin ? [...LINKS, { href: "/admin", label: "Usage", icon: ChartColumn }] : LINKS;
   return (
-    <header className="border-b border-border">
-      <nav className="mx-auto flex max-w-6xl items-center gap-1 px-4 py-2" aria-label="Main">
-        <span className="mr-4 font-semibold tracking-tight">FinPilot</span>
-        {links.map((l) => {
-          const active = l.href === "/" ? path === "/" : path.startsWith(l.href);
-          return (
+    <ul className="flex flex-col gap-0.5">
+      {links.map(({ href, label, icon: Icon }) => {
+        const active = href === "/" ? path === "/" : path.startsWith(href);
+        return (
+          <li key={href}>
             <Link
-              key={l.href}
-              href={l.href}
+              href={href}
+              onClick={onNavigate}
               aria-current={active ? "page" : undefined}
-              className={`rounded-md px-3 py-1.5 text-sm ${active ? "bg-panel font-medium" : "text-muted hover:text-foreground"}`}
+              className={cx(
+                "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
+                active ? "bg-brand-soft font-medium text-brand" : "text-muted hover:bg-panel hover:text-foreground",
+              )}
             >
-              {l.label}
+              <Icon className="h-4 w-4 shrink-0" aria-hidden />
+              {label}
             </Link>
-          );
-        })}
-        <button
-          className="ml-auto rounded-md px-3 py-1.5 text-sm text-muted hover:text-foreground"
-          onClick={async () => {
-            await authPost("logout").catch(() => undefined);
-            // full reload on purpose: drop all client state of the signed-out user
-            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-            window.location.href = "/login";
-          }}
-        >
-          Sign out
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function UserCard({ me }: { me: Me | null }) {
+  const initials = (me?.display_name ?? "?")
+    .split(/\s+/)
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+  return (
+    <div className="flex items-center gap-2.5 rounded-xl border border-border bg-card p-2.5">
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-brand">
+        {initials}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium">{me?.display_name ?? "…"}</p>
+        <p className="truncate text-xs text-muted">{me?.email ?? ""}</p>
+      </div>
+      <button
+        onClick={signOut}
+        aria-label="Sign out"
+        title="Sign out"
+        className="rounded-md p-1.5 text-muted hover:bg-panel hover:text-critical"
+      >
+        <LogOut className="h-4 w-4" aria-hidden />
+      </button>
+    </div>
+  );
+}
+
+/** Sidebar on desktop; a top bar with a slide-over menu on small screens. Links render once. */
+export function Nav() {
+  const [me, setMe] = useState<Me | null>(null);
+  const [open, setOpen] = useState(false);
+  const [wide, setWide] = useState(true);
+
+  useEffect(() => {
+    api<Me>("/auth/me")
+      .then(setMe)
+      .catch(() => undefined);
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => {
+      setWide(mq.matches);
+      if (mq.matches) setOpen(false);
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  const admin = Boolean(me?.is_admin);
+  const panel = (
+    <nav aria-label="Main" className="flex h-full flex-col gap-6 p-4">
+      <div className="flex items-center justify-between px-1">
+        <Link href="/" onClick={() => setOpen(false)}>
+          <Logo />
+        </Link>
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+          {!wide && (
+            <button aria-label="Close menu" className="rounded-md p-1.5 text-muted hover:bg-panel" onClick={() => setOpen(false)}>
+              <X className="h-4 w-4" aria-hidden />
+            </button>
+          )}
+        </div>
+      </div>
+      <NavLinks admin={admin} onNavigate={() => setOpen(false)} />
+      <div className="mt-auto">
+        <UserCard me={me} />
+      </div>
+    </nav>
+  );
+
+  return (
+    <>
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-background/80 px-4 py-2.5 backdrop-blur lg:hidden">
+        <button aria-label="Open menu" className="rounded-md p-1.5 hover:bg-panel" onClick={() => setOpen(true)}>
+          <Menu className="h-5 w-5" aria-hidden />
         </button>
-      </nav>
-    </header>
+        <Logo />
+        <span className="w-8" />
+      </header>
+      {wide ? (
+        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-border bg-background lg:block">{panel}</aside>
+      ) : (
+        open && (
+          <div className="fixed inset-0 z-40 lg:hidden">
+            <button aria-label="Close menu" className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
+            <aside className="rise absolute inset-y-0 left-0 w-72 border-r border-border bg-background shadow-xl">{panel}</aside>
+          </div>
+        )
+      )}
+    </>
   );
 }

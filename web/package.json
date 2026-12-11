@@ -12,6 +12,7 @@
     "test:e2e:live": "E2E_LIVE=1 playwright test live"
   },
   "dependencies": {
+    "lucide-react": "^1.90.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
