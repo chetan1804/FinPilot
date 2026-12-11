@@ -38,3 +38,9 @@
 {"q": "Who won the cricket world cup?", "route": ["out_of_scope"]}
 {"q": "Compare October with September, explain the difference and suggest a budget", "route": ["analyst", "planner"], "multi": true}
 {"q": "Find my subscriptions and set a budget for them", "route": ["insights", "planner"], "multi": true}
+{"q": "Should I prepay 2 lakh on my home loan or put it in SIPs?", "route": ["simulator"]}
+{"q": "What will a 10k monthly SIP become in 15 years?", "route": ["simulator"]}
+{"q": "If I put my bonus into my car loan instead of investing, where am I in 5 years?", "route": ["simulator"]}
+{"q": "Home loan 40 lakh at 9% with 18 years left: prepay 3 lakh or invest at 11%?", "route": ["simulator"]}
+{"q": "How much would I have if I invest 5000 a month with a 10% step-up every year for 20 years?", "route": ["simulator"]}
+{"q": "Which mutual fund should I start a SIP in?", "route": ["out_of_scope"]}
