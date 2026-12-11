@@ -26,6 +26,7 @@ const ALLOWED = new Set([
   "budgets",
   "goals",
   "insights",
+  "simulate",
   "imports",
   "threads",
   "chat",
