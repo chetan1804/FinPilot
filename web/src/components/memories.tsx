@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { Brain, Trash2 } from "lucide-react";
+
+import { Alert, Badge, Button, Card, EmptyState, PageHeader, Skeleton, inputClass } from "@/components/ui";
 import { ApiError, api, postJson } from "@/lib/api";
 
 type Memory = { id: string; kind: string; content: string; created_at: string };
@@ -33,20 +36,17 @@ export function Memories() {
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">What FinPilot remembers</h1>
-        <p className="text-sm text-muted">
-          Learned from your conversations (preferences, goals, what merchants mean to you). Delete
-          anything you don&apos;t want kept — it is wiped immediately.
-        </p>
-      </div>
-      <form onSubmit={add} className="flex gap-2">
+    <div className="rise flex max-w-3xl flex-col gap-6">
+      <PageHeader
+        title="What FinPilot remembers"
+        subtitle="Learned from your conversations: preferences, goals, what merchants mean to you. Delete anything you don't want kept; it is wiped immediately."
+      />
+      <form onSubmit={add} className="flex flex-col gap-2 sm:flex-row">
         <select
           aria-label="Kind"
           value={kind}
           onChange={(e) => setKind(e.target.value)}
-          className="rounded-md border border-border bg-background px-2 text-sm"
+          className={inputClass}
         >
           {KINDS.map((k) => (
             <option key={k}>{k}</option>
@@ -59,36 +59,45 @@ export function Memories() {
           placeholder="e.g. My salary arrives on the 1st"
           minLength={3}
           maxLength={300}
-          className="flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm"
+          className={`${inputClass} flex-1`}
         />
-        <button disabled={content.trim().length < 3} className="rounded-md bg-accent px-3 text-sm font-medium text-white disabled:opacity-50">
-          Remember
-        </button>
+        <Button disabled={content.trim().length < 3}>Remember</Button>
       </form>
-      {error && <p role="alert" className="text-sm text-critical">{error}</p>}
+      {error && <Alert tone="critical">{error}</Alert>}
       {items === null ? (
-        <p className="text-sm text-muted" role="status">Loading…</p>
+        <div className="flex flex-col gap-2" role="status" aria-label="Loading">
+          <Skeleton className="h-12" />
+          <Skeleton className="h-12" />
+          <Skeleton className="h-12" />
+        </div>
       ) : items.length ? (
-        <ul className="flex flex-col divide-y divide-border rounded-xl border border-border" data-testid="memories">
+        <ul className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-card shadow-card" data-testid="memories">
           {items.map((m) => (
-            <li key={m.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-              <span className="w-24 shrink-0 text-xs uppercase tracking-wide text-muted">{m.kind}</span>
+            <li key={m.id} className="flex items-center gap-3 px-4 py-3 text-sm">
+              <Badge tone={m.kind === "goal" ? "good" : m.kind === "correction" ? "warn" : "brand"} className="w-24 shrink-0 justify-center capitalize">
+                {m.kind}
+              </Badge>
               <span className="flex-1">{m.content}</span>
               <button
                 aria-label={`Forget: ${m.content}`}
-                className="text-xs text-muted hover:text-critical"
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted hover:bg-critical-soft hover:text-critical"
                 onClick={async () => {
                   await api(`/memories/${m.id}`, { method: "DELETE" });
                   await load();
                 }}
               >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden />
                 Forget
               </button>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted">Nothing remembered yet.</p>
+        <Card>
+          <EmptyState icon={Brain} title="Nothing remembered yet">
+            FinPilot saves preferences and goals from your chats, or add one above.
+          </EmptyState>
+        </Card>
       )}
       {!!items?.length && (
         <button

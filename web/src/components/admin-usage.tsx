@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 
 import { BarChart, DataTable, LineChart, StatTile } from "@/components/charts";
+import { Activity, Gauge, TriangleAlert, Zap } from "lucide-react";
+
+import { Card, PageHeader, Skeleton, cx } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 
 type Row = {
@@ -66,63 +69,83 @@ export function AdminUsage() {
   const loading = !state || state.days !== days;
   const r = state?.report;
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-xl font-semibold tracking-tight">LLM usage</h1>
-        <div role="group" aria-label="Time range" className="flex gap-1">
+    <div className="rise flex flex-col gap-6">
+      <PageHeader
+        title="LLM usage"
+        subtitle="Calls, tokens, cost, cache hits and latency across every agent and model."
+        action={
+        <div role="group" aria-label="Time range" className="flex gap-1 rounded-lg border border-border bg-card p-1">
           {RANGES.map((d) => (
             <button
               key={d}
               onClick={() => setDays(d)}
               aria-pressed={d === days}
-              className={`rounded-md px-3 py-1 text-sm ${d === days ? "bg-panel font-medium" : "text-muted hover:text-foreground"}`}
+              className={cx("rounded-md px-3 py-1 text-sm", d === days ? "bg-brand-soft font-medium text-brand" : "text-muted hover:text-foreground")}
             >
               {d} days
             </button>
           ))}
         </div>
-      </div>
-      {state?.error && <p className="text-critical">{state.error}</p>}
+        }
+      />
+      {state?.error && <p className="rounded-lg bg-critical-soft px-3 py-2 text-sm text-critical">{state.error}</p>}
       {loading && !state?.error && (
-        <p className="text-sm text-muted" role="status">
-          Loading usage…
-        </p>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4" role="status" aria-label="Loading usage">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-28 rounded-2xl" />
+          ))}
+        </div>
       )}
       {r && !loading && (
         <>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <StatTile title="Calls" value={r.totals.calls.toLocaleString("en-IN")} secondary={{ since: r.since }} />
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <StatTile icon={Activity} title="Calls" value={r.totals.calls.toLocaleString("en-IN")} secondary={{ since: r.since }} />
             <StatTile
+              icon={TriangleAlert}
               title="Error rate"
               value={pct(r.totals.errors, r.totals.calls)}
               tone={r.totals.errors / Math.max(1, r.totals.calls) > 0.05 ? "critical" : "good"}
               secondary={{ errors: String(r.totals.errors) }}
             />
             <StatTile
+              icon={Zap}
               title="Cache hit rate"
               value={pct(r.totals.cache_hits, r.totals.calls)}
               secondary={{ hits: String(r.totals.cache_hits) }}
             />
             <StatTile
+              icon={Gauge}
               title="Latency p50"
               value={ms(r.totals.latency_ms_p50)}
               secondary={{ p95: ms(r.totals.latency_ms_p95), cost: usd(r.totals.cost_usd) }}
             />
           </div>
-          {r.by_day.length > 1 && (
-            <LineChart title="Calls per day" points={r.by_day.map((d) => [d.day.slice(5), d.calls])} />
-          )}
-          {r.by_agent.length > 0 && (
-            <BarChart title="Calls by agent" bars={r.by_agent.slice(0, 10).map((a) => ({ label: a.key, value: a.calls }))} />
-          )}
-          <DataTable title="By task and model" columns={COLUMNS} rows={rowsOf(r.by_task_model)} />
-          <DataTable title="By agent" columns={COLUMNS} rows={rowsOf(r.by_agent)} />
+          <div className="grid gap-6 lg:grid-cols-2">
+            {r.by_day.length > 1 && (
+              <Card>
+                <LineChart title="Calls per day" points={r.by_day.map((d) => [d.day.slice(5), d.calls])} />
+              </Card>
+            )}
+            {r.by_agent.length > 0 && (
+              <Card>
+                <BarChart title="Calls by agent" bars={r.by_agent.slice(0, 10).map((a) => ({ label: a.key, value: a.calls }))} />
+              </Card>
+            )}
+          </div>
+          <Card>
+            <DataTable title="By task and model" columns={COLUMNS} rows={rowsOf(r.by_task_model)} />
+          </Card>
+          <Card>
+            <DataTable title="By agent" columns={COLUMNS} rows={rowsOf(r.by_agent)} />
+          </Card>
           {r.recent_errors.length > 0 && (
+            <Card>
             <DataTable
               title="Recent errors"
               columns={["At", "Task", "Model", "Error"]}
               rows={r.recent_errors.map((e) => [e.at.slice(0, 19).replace("T", " "), e.task, e.model, e.error])}
             />
+            </Card>
           )}
         </>
       )}
