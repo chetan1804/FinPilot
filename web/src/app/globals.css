@@ -1,34 +1,57 @@
 @import "tailwindcss";
 
-/* Surfaces/text + chart roles (dataviz reference palette; dark steps selected, not flipped). */
+/* Theme is a class on <html> (set before paint by the inline script in the root layout). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Surfaces, text, brand and chart roles. Chart series keep the dataviz reference palette. */
 :root {
-  --background: #ffffff;
-  --foreground: #191919;
-  --muted: #666666;
-  --border: #e4e4e7;
-  --panel: #fafafa;
+  --background: #f7f8fa;
+  --foreground: #14161a;
+  --muted: #63676f;
+  --border: #e3e5e9;
+  --panel: #f1f2f5;
+  --card: #ffffff;
   --surface-1: #ffffff;
   --grid: #ececec;
+  --brand: #4f46e5;
+  --brand-strong: #4338ca;
+  --brand-soft: #eef0ff;
+  --brand-fg: #ffffff;
   --series-1: #257de0;
   --series-2: #f47230;
   --good: #008a17;
+  --good-soft: #e7f6ea;
+  --warn: #b25e00;
+  --warn-soft: #fff4e5;
   --critical: #d42f2f;
+  --critical-soft: #fdecec;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #121212;
-    --foreground: #efefef;
-    --muted: #9c9c9c;
-    --border: #2e2e2e;
-    --panel: #191919;
-    --surface-1: #191919;
-    --grid: #2a2a2a;
-    --series-1: #338ced;
-    --series-2: #e76624;
-    --good: #0aac23;
-    --critical: #eb6263;
-  }
+.dark {
+  --background: #0d0e11;
+  --foreground: #eceef1;
+  --muted: #9a9ea6;
+  --border: #25282e;
+  --panel: #17191d;
+  --card: #131519;
+  --surface-1: #131519;
+  --grid: #2a2a2a;
+  --brand: #7c7cf5;
+  --brand-strong: #9393f8;
+  --brand-soft: #1e1f3a;
+  --brand-fg: #0d0e11;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --good: #0aac23;
+  --good-soft: #0f2414;
+  --warn: #e39a3b;
+  --warn-soft: #2a1d0b;
+  --critical: #eb6263;
+  --critical-soft: #2c1415;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -37,11 +60,21 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-panel: var(--panel);
-  --color-accent: var(--series-1);
+  --color-card: var(--card);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-fg: var(--brand-fg);
+  --color-accent: var(--brand);
   --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
   --color-critical: var(--critical);
+  --color-critical-soft: var(--critical-soft);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --shadow-card: var(--shadow);
 }
 
 body {
@@ -51,4 +84,42 @@ body {
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  border-radius: 0.5rem;
+  background: linear-gradient(90deg, var(--panel) 25%, var(--border) 50%, var(--panel) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 0.25s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .rise {
+    animation: none;
+  }
 }
