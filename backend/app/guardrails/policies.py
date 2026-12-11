@@ -177,6 +177,16 @@ _ADVICE_SAFE = re.compile(
     _I,
 )
 
+# "Invest or prepay my loan?" weighs a certain saving (the loan rate) against investing in general;
+# the what-if simulator answers it with both outcomes (ADR-0016). Only the generic "should I invest
+# in ..." rules are waived for it: naming WHICH fund or stock to buy is still advice.
+_LOAN_VS_INVEST = re.compile(
+    r"\b(?:pre-?pay(?:ing|ment)?|part[- ]?pay(?:ing|ment)?|foreclos(?:e|ing|ure)|pay (?:off|down)|"
+    r"close)\b[^.?\n]{0,40}\b(?:loan|emi|mortgage)\b",
+    _I,
+)
+_GENERIC_INVEST_RULES = {"should_i_trade", "should_i_trade_ci"}
+
 ADVICE_OUTPUT_RULES: list[tuple[str, re.Pattern[str], float]] = [
     ("recommends_trade", re.compile(
         rf"\b(?:you should|i(?:'d| would)? recommend(?: that you)?|i suggest(?: you)?|consider)\s+"
@@ -192,7 +202,10 @@ def advice_score(text: str) -> PolicyScore:
     result = PolicyScore()
     if not text:
         return result
+    loan_framing = bool(_LOAN_VS_INVEST.search(text))
     for name, pattern, weight in ADVICE_RULES:
+        if loan_framing and name in _GENERIC_INVEST_RULES:
+            continue
         if pattern.search(text):
             result.add(name, weight)
     if result.rules and _ADVICE_SAFE.search(text):

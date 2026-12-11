@@ -128,6 +128,38 @@ def ui_payload(tool: str, out: dict[str, Any]) -> dict[str, Any] | None:
                 for b in out.get("budgets", [])
             ],
         }
+    if tool == "simulate_prepay_vs_invest":
+        # rendered as an interactive card: the frontend re-runs the same deterministic maths
+        # (POST /simulate/prepay-vs-invest) when the user moves an assumption slider
+        return {"type": "what_if", "title": "Prepay the loan or invest?", "result": out}
+    if tool == "project_sip":
+        yearly = out.get("yearly", [])
+        return {
+            "type": "line_chart",
+            "title": "SIP projection",
+            "x": "year",
+            "series": [
+                {
+                    "name": "value",
+                    "points": [[f"Year {p['year']}", _f(p["value"])] for p in yearly],
+                },
+                {
+                    "name": "invested",
+                    "points": [[f"Year {p['year']}", _f(p["invested"])] for p in yearly],
+                },
+            ],
+        }
+    if tool == "monthly_cash_flow":
+        return {
+            "type": "bar_chart",
+            "title": "Monthly cash flow",
+            "grouped": True,
+            "series_names": ["income", "spending"],
+            "bars": [
+                {"label": m["month"], "values": [_f(m["income"]), _f(m["spending"])]}
+                for m in out.get("months", [])
+            ],
+        }
     if tool == "run_safe_sql":
         return {
             "type": "table",
