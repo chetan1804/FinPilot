@@ -28,6 +28,7 @@ from app.api.routes import (
     health,
     insights,
     memories,
+    networth,
     portfolio,
     simulate,
     sql,
@@ -185,6 +186,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(simulate.router)
     app.include_router(portfolio.router)
     app.include_router(tax_saver.router)
+    app.include_router(networth.router)
     app.include_router(sql.router)
     app.include_router(chat.router)
     app.include_router(documents.router)
