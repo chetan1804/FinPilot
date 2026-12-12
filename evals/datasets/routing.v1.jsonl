@@ -69,3 +69,5 @@
 {"q": "How big a retirement corpus do I need?", "route": ["planner"]}
 {"q": "What payments are coming up this week?", "route": ["insights"]}
 {"q": "Which bills and EMIs are due before the end of the month?", "route": ["insights"]}
+{"q": "Is my term insurance cover enough for my family?", "route": ["planner"]}
+{"q": "How much health insurance do I have compared to what I need?", "route": ["planner"]}

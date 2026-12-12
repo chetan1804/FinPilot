@@ -67,7 +67,7 @@ const KIND: Record<Source["kind"], string> = { epf: "EPF", ppf: "PPF", nps: "NPS
 const fund = (n: string) => n.replace(/\s*\(synthetic\)/gi, "").replace(/\s*-\s*(Direct|Regular)(\s+Plan)?(\s*-\s*|\s+)Growth$/i, "");
 const num = (v: string | null | undefined) => (v === null || v === undefined ? "" : String(Number(v)));
 /** Big rupee figures for tiles: ₹9.60 Cr, ₹12.90 L. Exact figures stay in the text below. */
-const big = (v: string | number | null | undefined) => {
+export const big = (v: string | number | null | undefined) => {
   const n = Number(v ?? 0);
   if (Math.abs(n) >= 1e7) return `₹${(n / 1e7).toFixed(2)} Cr`;
   if (Math.abs(n) >= 1e5) return `₹${(n / 1e5).toFixed(2)} L`;

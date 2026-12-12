@@ -4,6 +4,7 @@ Sources:
 - recurring debits found in bank transactions (bills, subscriptions, EMIs);
 - active SIPs detected in the portfolio;
 - loan EMIs entered in net worth (with an EMI day);
+- insurance premiums with a due date (ADR-0025);
 - income tax dates.
 
 A SIP shows once, per fund. The bank debit that pays a SIP is dropped when SIPs are known. An
@@ -22,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.clock import today
 from app.core.money import format_inr
 from app.db.models import Transaction
+from app.repositories.insurance import InsuranceRepository
 from app.schedule.upcoming import Kind, Series, next_on_day, schedule, tax_dates
 from app.schemas.upcoming import DueOut, KindTotal, UpcomingOut, WeekTotal
 from app.services.insights import InsightsService
@@ -115,6 +117,25 @@ class UpcomingService:
                     next_date=next_on_day(ln.emi_day, on - timedelta(days=1)),
                     source="net worth",
                     remaining=ln.months_left,
+                    from_data=False,
+                )
+            )
+        # a premium already seen as a recurring insurance debit in the bank isn't added twice
+        bank = [s.amount for s in found if s.kind == "insurance" and s.amount]
+        for policy in await InsuranceRepository(self.s).policies(self.user_id):
+            premium = float(policy.premium)
+            if not premium or policy.next_due is None:
+                continue
+            if any(abs(b - premium) <= premium * float(SAME_AMOUNT) for b in bank):
+                continue
+            found.append(
+                Series(
+                    kind="insurance",
+                    name=policy.name,
+                    amount=premium,
+                    cadence=policy.frequency,
+                    next_date=policy.next_due,
+                    source="insurance",
                     from_data=False,
                 )
             )

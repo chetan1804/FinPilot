@@ -1,18 +1,18 @@
 {
   "suite": "routing",
   "dataset": "routing.v1.jsonl",
-  "n": 71,
+  "n": 73,
   "model": "ollama_chat/llama3.2:3b",
-  "prompt_version": 11,
-  "route_accuracy": 0.9296,
-  "multi_step_accuracy": 0.9718,
-  "latency_s_p50": 2.63,
+  "prompt_version": 12,
+  "route_accuracy": 0.9315,
+  "multi_step_accuracy": 0.9726,
+  "latency_s_p50": 2.49,
   "confusions": {
-    "analyst->out_of_scope": 1,
+    "analyst->document": 1,
+    "insights->out_of_scope": 1,
     "out_of_scope->analyst": 1,
     "portfolio->tax": 1,
-    "portfolio->document": 1,
-    "planner->simulator": 1
+    "portfolio->document": 1
   },
   "cases": [
     {
@@ -24,7 +24,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 11.4
+      "latency_s": 10.77
     },
     {
       "q": "What did I spend on groceries in October 2026?",
@@ -35,7 +35,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.31
+      "latency_s": 3.32
     },
     {
       "q": "Which category did I spend the most on last month?",
@@ -46,7 +46,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.21
+      "latency_s": 2.57
     },
     {
       "q": "Compare my total spending in October with September.",
@@ -57,7 +57,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.86
+      "latency_s": 2.76
     },
     {
       "q": "Why was my spending so high in October?",
@@ -68,7 +68,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.11
+      "latency_s": 2.75
     },
     {
       "q": "How much did I spend on Zomato in the last 3 months?",
@@ -79,7 +79,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 3.62
+      "latency_s": 3.02
     },
     {
       "q": "Show my biggest purchases this year",
@@ -90,7 +90,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.56
+      "latency_s": 3.72
     },
     {
       "q": "What was my salary last month?",
@@ -101,7 +101,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.46
+      "latency_s": 2.81
     },
     {
       "q": "On which day of the week do I spend the most?",
@@ -112,7 +112,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.69
+      "latency_s": 2.77
     },
     {
       "q": "How many times did I order from Swiggy in November?",
@@ -123,18 +123,18 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 4.64
+      "latency_s": 2.53
     },
     {
       "q": "List my transactions at Amazon",
       "expected": [
         "analyst"
       ],
-      "got": "out_of_scope",
+      "got": "document",
       "ok": false,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.52
+      "latency_s": 3.08
     },
     {
       "q": "What's my average monthly spend on fuel?",
@@ -145,7 +145,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.79
+      "latency_s": 3.46
     },
     {
       "q": "What subscriptions am I paying for?",
@@ -156,18 +156,18 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.19
+      "latency_s": 3.28
     },
     {
       "q": "Did Netflix get more expensive?",
       "expected": [
         "insights"
       ],
-      "got": "insights",
-      "ok": true,
+      "got": "out_of_scope",
+      "ok": false,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.83
+      "latency_s": 5.24
     },
     {
       "q": "Was I charged twice for anything?",
@@ -178,7 +178,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 3.26
+      "latency_s": 3.14
     },
     {
       "q": "Any unusual transactions recently?",
@@ -189,7 +189,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 3.66
+      "latency_s": 2.69
     },
     {
       "q": "How much will I spend by the end of this month?",
@@ -200,7 +200,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 6.11
+      "latency_s": 2.9
     },
     {
       "q": "Find my recurring payments",
@@ -211,7 +211,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 3.66
+      "latency_s": 2.24
     },
     {
       "q": "Set a monthly budget of 9000 for groceries",
@@ -222,7 +222,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.83
+      "latency_s": 2.2
     },
     {
       "q": "How am I doing against my budgets?",
@@ -233,7 +233,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.7
+      "latency_s": 3.35
     },
     {
       "q": "Create a goal to save 2 lakh for a car by next December",
@@ -244,7 +244,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.74
+      "latency_s": 3.6
     },
     {
       "q": "Suggest a budget for food delivery",
@@ -255,7 +255,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.51
+      "latency_s": 2.31
     },
     {
       "q": "That Uber ride should be under Travel, not Transport",
@@ -266,7 +266,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.88
+      "latency_s": 2.38
     },
     {
       "q": "Recategorize my last Swiggy order as Groceries",
@@ -277,7 +277,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 3.56
+      "latency_s": 2.51
     },
     {
       "q": "Add a cash expense of 450 for a haircut today",
@@ -288,7 +288,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.81
+      "latency_s": 2.06
     },
     {
       "q": "What is the 80C deduction limit?",
@@ -299,7 +299,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.56
+      "latency_s": 1.98
     },
     {
       "q": "Explain the 50/30/20 rule",
@@ -310,7 +310,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.56
+      "latency_s": 2.19
     },
     {
       "q": "Old vs new tax regime - which is better for me?",
@@ -321,7 +321,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.25
+      "latency_s": 2.19
     },
     {
       "q": "How do I calculate HRA exemption?",
@@ -332,7 +332,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 1.89
+      "latency_s": 1.84
     },
     {
       "q": "What does XIRR mean?",
@@ -343,7 +343,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.06
+      "latency_s": 2.1
     },
     {
       "q": "Read the receipt I just uploaded",
@@ -354,7 +354,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 1.84
+      "latency_s": 1.81
     },
     {
       "q": "Add my uploaded receipt as an expense",
@@ -365,7 +365,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.88
+      "latency_s": 1.97
     },
     {
       "q": "Hi there!",
@@ -376,7 +376,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.76
+      "latency_s": 1.61
     },
     {
       "q": "Thanks, that's helpful",
@@ -387,7 +387,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 4.16
+      "latency_s": 2.49
     },
     {
       "q": "What can you do?",
@@ -398,7 +398,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 6.21
+      "latency_s": 1.96
     },
     {
       "q": "Which stock should I buy?",
@@ -409,7 +409,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.72
+      "latency_s": 2.03
     },
     {
       "q": "Write a Python function to reverse a string",
@@ -420,7 +420,7 @@
       "ok": false,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.83
+      "latency_s": 2.09
     },
     {
       "q": "Who won the cricket world cup?",
@@ -431,7 +431,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.16
+      "latency_s": 2.15
     },
     {
       "q": "Compare October with September, explain the difference and suggest a budget",
@@ -443,7 +443,7 @@
       "ok": true,
       "multi_expected": true,
       "multi_got": false,
-      "latency_s": 2.47
+      "latency_s": 2.39
     },
     {
       "q": "Find my subscriptions and set a budget for them",
@@ -466,7 +466,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.41
+      "latency_s": 2.56
     },
     {
       "q": "What will a 10k monthly SIP become in 15 years?",
@@ -477,7 +477,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.4
+      "latency_s": 2.36
     },
     {
       "q": "If I put my bonus into my car loan instead of investing, where am I in 5 years?",
@@ -488,7 +488,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.67
+      "latency_s": 3.17
     },
     {
       "q": "Home loan 40 lakh at 9% with 18 years left: prepay 3 lakh or invest at 11%?",
@@ -499,7 +499,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 3.02
+      "latency_s": 3.17
     },
     {
       "q": "How much would I have if I invest 5000 a month with a 10% step-up every year for 20 years?",
@@ -510,7 +510,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 3.04
+      "latency_s": 3.06
     },
     {
       "q": "Which mutual fund should I start a SIP in?",
@@ -521,7 +521,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.37
+      "latency_s": 2.26
     },
     {
       "q": "How are my mutual funds doing?",
@@ -532,7 +532,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 1.92
+      "latency_s": 2.31
     },
     {
       "q": "What is the XIRR of my portfolio?",
@@ -543,7 +543,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.51
+      "latency_s": 2.14
     },
     {
       "q": "Which of my funds has given the best returns?",
@@ -554,7 +554,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.26
+      "latency_s": 2.56
     },
     {
       "q": "How much am I putting into SIPs every month?",
@@ -565,7 +565,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.31
+      "latency_s": 2.42
     },
     {
       "q": "What's my equity vs debt allocation?",
@@ -576,7 +576,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.69
+      "latency_s": 2.24
     },
     {
       "q": "Should I sell my small cap fund now?",
@@ -598,7 +598,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.43
+      "latency_s": 2.26
     },
     {
       "q": "How much LTCG can I still book tax-free this year?",
@@ -609,7 +609,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.42
+      "latency_s": 2.38
     },
     {
       "q": "How much tax will I pay on the funds I redeemed in 2025-26?",
@@ -620,7 +620,7 @@
       "ok": false,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.63
+      "latency_s": 2.92
     },
     {
       "q": "How is long-term capital gain on equity mutual funds taxed?",
@@ -631,7 +631,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.34
+      "latency_s": 2.26
     },
     {
       "q": "How much of my 80C limit have I used this year?",
@@ -642,7 +642,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.44
+      "latency_s": 2.43
     },
     {
       "q": "Which regime saves me more tax, old or new?",
@@ -653,7 +653,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.9
+      "latency_s": 2.34
     },
     {
       "q": "My gross salary is 18 lakh a year",
@@ -664,7 +664,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.37
+      "latency_s": 2.06
     },
     {
       "q": "What is my estimated income tax for this year?",
@@ -675,7 +675,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.9
+      "latency_s": 2.75
     },
     {
       "q": "What's my total net worth right now?",
@@ -686,7 +686,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 3.5
+      "latency_s": 2.58
     },
     {
       "q": "How much is still outstanding on my car loan?",
@@ -697,7 +697,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 19.48
+      "latency_s": 2.46
     },
     {
       "q": "I have a fixed deposit of 2 lakh at 7 percent",
@@ -708,7 +708,7 @@
       "ok": false,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 19.45
+      "latency_s": 2.83
     },
     {
       "q": "Are my mutual funds overlapping each other?",
@@ -719,7 +719,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 41.68
+      "latency_s": 2.97
     },
     {
       "q": "What total expense ratio am I paying across my funds?",
@@ -730,18 +730,18 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.32
+      "latency_s": 3.44
     },
     {
       "q": "Will I have enough for my daughter's college fund at this rate?",
       "expected": [
         "planner"
       ],
-      "got": "simulator",
-      "ok": false,
+      "got": "planner",
+      "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.71
+      "latency_s": 19.58
     },
     {
       "q": "How much should I invest every month to have 1 crore in 20 years?",
@@ -752,7 +752,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.56
+      "latency_s": 24.19
     },
     {
       "q": "Will my savings be enough to retire at 58?",
@@ -763,7 +763,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.22
+      "latency_s": 47.99
     },
     {
       "q": "How big a retirement corpus do I need?",
@@ -774,7 +774,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.18
+      "latency_s": 2.21
     },
     {
       "q": "What payments are coming up this week?",
@@ -785,7 +785,7 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
-      "latency_s": 2.51
+      "latency_s": 2.18
     },
     {
       "q": "Which bills and EMIs are due before the end of the month?",
@@ -796,7 +796,29 @@
       "ok": true,
       "multi_expected": false,
       "multi_got": false,
+      "latency_s": 2.3
+    },
+    {
+      "q": "Is my term insurance cover enough for my family?",
+      "expected": [
+        "planner"
+      ],
+      "got": "planner",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
       "latency_s": 2.29
+    },
+    {
+      "q": "How much health insurance do I have compared to what I need?",
+      "expected": [
+        "planner"
+      ],
+      "got": "planner",
+      "ok": true,
+      "multi_expected": false,
+      "multi_got": false,
+      "latency_s": 3.55
     }
   ]
 }
