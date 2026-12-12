@@ -16,9 +16,17 @@ Anthropic, OpenAI, Bedrock, Gemini/Vertex or Groq by changing one setting.
 ## What it does
 
 - **Chat over your money.** A LangGraph supervisor routes each request to a specialist:
-  analyst, insights, planner, categorizer, knowledge or document.
+  analyst, insights, planner, simulator, portfolio, categorizer, knowledge or document.
   - Answers stream over SSE with a live steps panel and charts generated from tool results.
   - A numeric-grounding check rejects any number that no tool produced.
+- **Mutual fund portfolio.** Import a CAMS/KFintech CAS PDF (password-protected) or a CSV.
+  - See value, invested amount, gain, XIRR, 1-day change, allocation by asset class and fund
+    house, and the SIPs detected from your transactions.
+  - Cost basis is FIFO and XIRR is computed in code; NAVs refresh daily from AMFI.
+  - Ask in chat: "how are my funds doing?", "which of my funds returned the most?"
+- **What-if simulator.** "Prepay 2 lakh on my home loan or invest it?" and SIP projections.
+  - Deterministic maths, with assumptions you can change in the UI.
+  - The answer shows both outcomes and the breakeven return, never a recommendation.
 - **Changes need confirmation.** Write tools only *propose*. The graph pauses on a LangGraph
   interrupt and the UI shows a confirmation card. Proposals survive reloads and expire.
 - **Safe Text-to-SQL.** For questions the typed tools can't answer:
@@ -154,24 +162,32 @@ Each significant choice has an ADR in [docs/adr](docs/adr):
 | [0013](docs/adr/0013-money-and-csv-import.md) | Decimal money; idempotent CSV import with bank mappers |
 | [0014](docs/adr/0014-frontend.md) | Next.js BFF with httpOnly cookies; generative UI from tool payloads |
 | [0015](docs/adr/0015-deployment.md) | Cloud Run, Cloud SQL and Terraform; AWS documented |
+| [0016](docs/adr/0016-what-if-simulator.md) | What-if simulator: deterministic projections, the LLM only explains |
+| [0017](docs/adr/0017-mutual-fund-portfolio.md) | Mutual fund portfolio: CAS import, AMFI NAVs, FIFO and XIRR in code |
 
 ## Repository layout
 
 ```
 backend/app/
-  api/          routes (thin): auth, finance, insights, chat SSE, documents, memories, admin
+  api/          routes (thin): auth, finance, insights, simulate, portfolio, chat SSE, documents,
+                memories, admin
   agents/       LangGraph graph, supervisor, specialists, critic, grounding, runner
-  tools/        typed tools (read, write-with-approval, Text-to-SQL, knowledge)
+  tools/        typed tools (read, write-with-approval, Text-to-SQL, knowledge, simulation,
+                portfolio)
   services/     business logic        repositories/  DB access
   llm/          LiteLLM gateway, budgets, semantic cache
   rag/          chunking, ingestion, hybrid retrieval, reranking, curated KB
   ml/           categorization, subscriptions, anomalies, forecast
+  sim/          what-if projections (EMI, prepay vs invest, SIP)
+  portfolio/    fund maths (FIFO lots, XIRR, SIP detection, asset class)
+  ingest/       parsers: bank CSVs, CAS statements, AMFI NAV file, fund CSV
   guardrails/   PII, policies, local and NeMo and Bedrock providers, pipeline
   memory/       long-term memory store and extraction
   mcp/          finpilot-mcp server
   observability/ logging, metrics, tracing
   prompts/      versioned Jinja templates (<agent>/<name>.vN.j2)
-web/            Next.js app (BFF route handlers, chat, dashboard, documents, memory, admin)
+web/            Next.js app (BFF route handlers, chat, dashboard, portfolio, what-if, documents,
+                memory, admin)
 evals/          datasets, suite runners, cassettes, baselines, thresholds, promptcheck suites
 infra/terraform GCP deployment
 docs/           architecture, ADRs, evals, deploy, MCP

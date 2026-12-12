@@ -305,6 +305,88 @@ class FxRate(Base):
     rate_to_base: Mapped[Decimal] = mapped_column(Numeric(18, 8), nullable=False)
 
 
+# ----------------------------------------------------------------------------- mutual funds
+
+
+class MfTxnType(StrEnum):
+    PURCHASE = "purchase"
+    SIP = "sip"
+    REDEMPTION = "redemption"
+    SWITCH_IN = "switch_in"
+    SWITCH_OUT = "switch_out"
+    DIVIDEND_REINVEST = "dividend_reinvest"
+    DIVIDEND_PAYOUT = "dividend_payout"
+
+
+class MfSource(StrEnum):
+    CAS = "cas"
+    CSV = "csv"
+    SEED = "seed"
+
+
+class MfScheme(Base):
+    """A mutual fund scheme, keyed by ISIN (what a CAS statement carries). Shared reference data
+    (no RLS), filled from the AMFI NAV file and from imported statements."""
+
+    __tablename__ = "mf_schemes"
+
+    isin: Mapped[str] = mapped_column(String(12), primary_key=True)
+    amfi_code: Mapped[str | None] = mapped_column(String(10), index=True)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    amc: Mapped[str | None] = mapped_column(String(120))
+    category: Mapped[str | None] = mapped_column(String(120))
+    #: equity | debt | hybrid | gold | other (derived from the AMFI category)
+    asset_class: Mapped[str] = mapped_column(String(10), nullable=False, default="other")
+    plan: Mapped[str | None] = mapped_column(String(10))  # direct | regular
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()"), nullable=False
+    )
+
+
+class MfNav(Base):
+    """Net asset value per unit on a date. Shared reference data (no RLS)."""
+
+    __tablename__ = "mf_navs"
+
+    isin: Mapped[str] = mapped_column(
+        ForeignKey("mf_schemes.isin", ondelete="CASCADE"), primary_key=True
+    )
+    nav_date: Mapped[date] = mapped_column(Date, primary_key=True)
+    nav: Mapped[Decimal] = mapped_column(Numeric(16, 4), nullable=False)
+    source: Mapped[str] = mapped_column(String(10), nullable=False, default="amfi")
+
+    __table_args__ = (CheckConstraint("nav > 0", name="positive_nav"),)
+
+
+class MfTransaction(UUIDPk, Timestamped, Base):
+    """One mutual fund transaction of a user. `units` is signed (+ in, - out); `amount` is the
+    money that moved, always positive."""
+
+    __tablename__ = "mf_transactions"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    isin: Mapped[str] = mapped_column(ForeignKey("mf_schemes.isin"), nullable=False)
+    folio: Mapped[str] = mapped_column(String(40), nullable=False)
+    txn_date: Mapped[date] = mapped_column(Date, nullable=False)
+    txn_type: Mapped[MfTxnType] = mapped_column(_enum(MfTxnType, "mf_txn_type"), nullable=False)
+    amount: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
+    units: Mapped[Decimal] = mapped_column(Numeric(18, 4), nullable=False)
+    nav: Mapped[Decimal] = mapped_column(Numeric(16, 4), nullable=False)
+    source: Mapped[MfSource] = mapped_column(_enum(MfSource, "mf_source"), nullable=False)
+    import_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+
+    scheme: Mapped[MfScheme] = relationship(lazy="joined")
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "import_hash", name="uq_mf_transactions_user_import_hash"),
+        Index("ix_mf_transactions_user_isin_date", "user_id", "isin", "txn_date"),
+        CheckConstraint("amount >= 0", name="nonnegative_amount"),
+        CheckConstraint("nav > 0", name="positive_nav"),
+    )
+
+
 # ----------------------------------------------------------------------------- documents / RAG
 
 
@@ -451,6 +533,7 @@ RLS_OWNED_TABLES = (
     "memories",
     "threads",
     "action_proposals",
+    "mf_transactions",
 )
 #: Tables whose `user_id IS NULL` rows are shared, read-only reference data.
 RLS_SHARED_TABLES = ("categories", "category_rules", "documents", "chunks")

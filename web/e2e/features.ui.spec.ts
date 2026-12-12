@@ -134,3 +134,90 @@ test("what-if simulator re-runs the projection when an assumption changes", asyn
   const runs = backend.requests.filter((r) => r.path === "/simulate/prepay-vs-invest");
   expect(runs.at(-1)?.body).toMatchObject({ expected_return_pct: 8, loan_outstanding: 3000000, remaining_years: 15 });
 });
+
+test("portfolio imports a statement, then shows holdings, SIPs and a fund", async ({ page, backend }) => {
+  const sip = {
+    isin: "INF0DEMO0002",
+    scheme_name: "Demo Flexi Cap Fund - Direct Growth (synthetic)",
+    amount: "5000",
+    day_of_month: 7,
+    start: "2023-11-07",
+    last: "2026-11-09",
+    instalments: 37,
+    active: true,
+  };
+  const holding = {
+    isin: "INF0DEMO0002",
+    scheme_name: sip.scheme_name,
+    amc: "Demo AMC (synthetic)",
+    category: "Equity Scheme - Flexi Cap Fund",
+    asset_class: "equity",
+    plan: "direct",
+    folios: ["91827364/52"],
+    units: "1969.9",
+    nav: "124.3871",
+    nav_date: "2026-11-30",
+    current_value: "245031",
+    invested: "185000",
+    unrealised_gain: "60031",
+    unrealised_gain_pct: "32.45",
+    realised_gain: "0",
+    xirr_pct: "18.80",
+    day_change: "-1200",
+    avg_holding_days: 540,
+    weight_pct: "100.0",
+    sip,
+  };
+  const empty = {
+    as_of: null, current_value: "0", invested: "0", unrealised_gain: "0", unrealised_gain_pct: null,
+    realised_gain: "0", xirr_pct: null, day_change: null, day_change_pct: null, holdings_count: 0,
+    allocation_by_asset: [], allocation_by_amc: [], holdings: [], sips: [], monthly_sip_total: "0", stale_navs: [], notes: [],
+  };
+  const full = {
+    ...empty,
+    as_of: "2026-11-30", current_value: "245031", invested: "185000", unrealised_gain: "60031",
+    unrealised_gain_pct: "32.45", xirr_pct: "18.80", day_change: "-1200", day_change_pct: "-0.49", holdings_count: 1,
+    allocation_by_asset: [{ key: "equity", value: "245031", pct: "100.00" }],
+    allocation_by_amc: [{ key: "Demo AMC (synthetic)", value: "245031", pct: "100.00" }],
+    holdings: [holding], sips: [sip], monthly_sip_total: "5000",
+  };
+  const points = [
+    { month: "2026-10", invested: "180000", value: "238000" },
+    { month: "2026-11", invested: "185000", value: "245031" },
+  ];
+  let imported = false;
+  backend.json.set("GET /portfolio", () => (imported ? full : empty));
+  backend.json.set("GET /portfolio/history", () => ({ points: imported ? points : [] }));
+  backend.json.set("POST /portfolio/import", () => {
+    imported = true;
+    return { kind: "csv", rows_total: 37, rows_imported: 37, rows_duplicate: 0, rows_invalid: 0, schemes_added: 1, errors: [] };
+  });
+  backend.json.set("GET /portfolio/holdings/INF0DEMO0002", {
+    holding,
+    transactions: [{ txn_date: "2026-11-09", txn_type: "sip", folio: "91827364/52", amount: "5000", units: "40.2", nav: "124.3871" }],
+    history: points,
+  });
+
+  await page.goto("/portfolio");
+  await expect(page.getByText("No mutual funds yet")).toBeVisible();
+  await page.getByLabel("Statement (PDF or CSV)").setInputFiles({
+    name: "funds.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("date,isin,scheme_name,folio,type,amount,units,nav\n"),
+  });
+  await expect(page.getByLabel("PDF password")).toHaveCount(0); // only asked for PDFs
+  await page.getByRole("button", { name: "Import" }).click();
+  await expect(page.getByText("Imported 37 transactions.")).toBeVisible();
+
+  await expect(page.getByText("₹2,45,031").first()).toBeVisible();
+  await expect(page.getByText("+18.80%")).toBeVisible();
+  await expect(page.getByText("a month in active SIPs")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Value vs invested" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Portfolio" })).toHaveAttribute("aria-current", "page");
+
+  await page.getByRole("link", { name: "Demo Flexi Cap Fund - Direct Growth" }).click();
+  await expect(page).toHaveURL(/\/portfolio\/INF0DEMO0002$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Demo Flexi Cap Fund");
+  await expect(page.getByText("91827364/52").first()).toBeVisible();
+  await expect(page.getByRole("cell", { name: "SIP" })).toBeVisible();
+});

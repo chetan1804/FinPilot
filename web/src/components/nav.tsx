@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowLeftRight, Brain, ChartColumn, FileText, LayoutDashboard, LogOut, Menu, MessageSquare, Scale, Target, X } from "lucide-react";
+import { ArrowLeftRight, Brain, ChartColumn, ChartPie, FileText, LayoutDashboard, LogOut, Menu, MessageSquare, Scale, Target, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Logo, cx } from "@/components/ui";
@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/chat", label: "Chat", icon: MessageSquare },
   { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
   { href: "/budgets", label: "Budgets & goals", icon: Target },
+  { href: "/portfolio", label: "Portfolio", icon: ChartPie },
   { href: "/what-if", label: "What-if", icon: Scale },
   { href: "/documents", label: "Documents", icon: FileText },
   { href: "/memories", label: "Memory", icon: Brain },
@@ -28,13 +29,28 @@ async function signOut() {
   window.location.href = "/login";
 }
 
-function NavLinks({ admin, onNavigate }: { admin: boolean; onNavigate?: () => void }) {
-  const path = usePathname();
+type NavLinksProps = { admin: boolean; onNavigate?: () => void };
+
+/** The current path is runtime data on dynamic routes (/portfolio/[isin]), so the highlighted
+ * links stream in under Suspense; the fallback is the same list with nothing highlighted. */
+function NavLinks(props: NavLinksProps) {
+  return (
+    <Suspense fallback={<LinkList {...props} path={null} />}>
+      <ActiveNavLinks {...props} />
+    </Suspense>
+  );
+}
+
+function ActiveNavLinks(props: NavLinksProps) {
+  return <LinkList {...props} path={usePathname()} />;
+}
+
+function LinkList({ admin, onNavigate, path }: NavLinksProps & { path: string | null }) {
   const links = admin ? [...LINKS, { href: "/admin", label: "Usage", icon: ChartColumn }] : LINKS;
   return (
     <ul className="flex flex-col gap-0.5">
       {links.map(({ href, label, icon: Icon }) => {
-        const active = href === "/" ? path === "/" : path.startsWith(href);
+        const active = path !== null && (href === "/" ? path === "/" : path.startsWith(href));
         return (
           <li key={href}>
             <Link
