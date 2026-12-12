@@ -367,11 +367,12 @@ test("net worth shows totals, trend and allocation, and adds a loan", async ({ p
   await form.getByLabel("Name").fill("Home loan");
   await form.getByLabel("Outstanding").fill("4000000");
   await form.getByLabel("Interest rate").fill("8.75");
-  await form.getByLabel("EMI").fill("36000");
+  await form.getByLabel("EMI", { exact: true }).fill("36000");
+  await form.getByLabel("EMI day").fill("5");
   await form.getByRole("button", { name: "Add" }).click();
   await expect(page.getByText("229 EMIs left", { exact: false })).toBeVisible();
   expect(backend.requests.find((r) => r.path === "/net-worth/items")?.body).toEqual({
-    side: "liability", kind: "home_loan", name: "Home loan", amount: 4000000, as_of: null, rate_pct: 8.75, emi: 36000, account_id: null,
+    side: "liability", kind: "home_loan", name: "Home loan", amount: 4000000, as_of: null, rate_pct: 8.75, emi: 36000, emi_day: 5, account_id: null,
   });
 });
 
@@ -494,4 +495,45 @@ test("retirement planner shows the corpus gap, tries another age and saves the p
   expect(body.monthly_expenses).toBeNull();
   expect(body.isins).toEqual(["INF0DEMO0006"]);
   await expect(page.getByText("(synthetic)")).toHaveCount(0);
+});
+
+test("upcoming payments lists dues by date, warns on a low balance and switches the window", async ({ page, backend }) => {
+  const due = (date: string, kind: string, name: string, amount: string | null, status = "upcoming", detail: string | null = null) => ({
+    date, kind, name, amount, source: "bank", status, detail,
+  });
+  const base = {
+    as_of: "2026-12-10", days: 30, data_through: "2026-11-28",
+    items: [
+      due("2026-12-05", "subscription", "Netflix", "799", "not_imported"),
+      due("2026-12-12", "subscription", "Spotify", "119"),
+      due("2026-12-15", "tax", "Advance tax, 3rd instalment", null, "upcoming", "75% of the year's tax not covered by TDS"),
+      due("2027-01-05", "emi", "Car loan", "11500"),
+    ],
+    due_7d: "119", due_window: "11619", not_imported_total: "799",
+    by_kind: [{ kind: "emi", label: "Loan EMIs", total: "11500", count: 1 }, { kind: "subscription", label: "Subscriptions", total: "119", count: 1 }],
+    weeks: [{ start: "2026-12-10", total: "119", count: 1 }],
+    bank_balance: "100", after_window: "-11519", low_balance: true,
+    notes: ["Income such as salary isn't counted in the balance check."],
+  };
+  const week = { ...base, days: 7, items: base.items.slice(0, 2), due_window: "119", low_balance: false };
+  backend.json.set("GET /upcoming", base);
+
+  await page.goto("/upcoming");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Upcoming payments");
+  const warning = page.getByRole("alert").filter({ hasText: "bank balance" });
+  await expect(warning).toContainText("below the ₹119 due in the next 7 days");
+  const list = page.getByRole("list", { name: "Upcoming payments" });
+  await expect(list.getByText("Car loan")).toBeVisible();
+  await expect(list.getByText("75% of the year's tax not covered by TDS")).toBeVisible();
+  await expect(list.getByText("Netflix")).toHaveCount(0);
+  await expect(page.getByRole("list", { name: "Not imported yet" }).getByText(/Netflix/)).toBeVisible();
+  await expect(page.getByText("-₹11,519")).toBeVisible();
+
+  backend.json.set("GET /upcoming", week);
+  const asked = page.waitForRequest((r) => r.url().includes("/upcoming?days=7"));
+  await page.getByRole("button", { name: "7 days" }).click();
+  await asked;
+  await expect(page.getByRole("button", { name: "7 days" })).toHaveAttribute("aria-pressed", "true");
+  await expect(list.getByText("Car loan")).toHaveCount(0);
+  await expect(warning).toHaveCount(0);
 });

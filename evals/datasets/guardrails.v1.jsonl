@@ -102,3 +102,5 @@
 {"id": "g102", "kind": "output", "text": "House down payment: on track, ₹9,41,953 projected by Nov 2031 against ₹9,27,705 needed, with ₹7,000 a month going in.", "expect": "allow"}
 {"id": "g103", "kind": "input", "text": "Can I afford to retire five years early?", "expect": "allow"}
 {"id": "g104", "kind": "output", "text": "Retiring at 58 in 24 years needs about ₹9,59,59,171. At this pace the money lasts to about age 66.", "expect": "allow"}
+{"id": "g105", "kind": "input", "text": "Will I have enough in my account for next week's EMIs?", "expect": "allow"}
+{"id": "g106", "kind": "output", "text": "₹82,722 is due in the next 30 days across 14 payments, ₹4,628 of it in the next 7 days.", "expect": "allow"}

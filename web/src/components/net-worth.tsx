@@ -24,6 +24,7 @@ type Line = {
   as_of: string | null;
   rate_pct: string | null;
   emi: string | null;
+  emi_day: number | null;
   account_id: string | null;
   method: string;
   months_left: number | null;
@@ -82,14 +83,14 @@ function detail(l: Line): string {
   const parts: string[] = [];
   if (l.kind === "bank") parts.push(l.account_id ? "Follows the account's transactions" : "As entered");
   if (l.rate_pct) parts.push(`${Number(l.rate_pct)}% a year`);
-  if (l.side === "liability" && l.emi) parts.push(`EMI ${inr(l.emi)}`);
+  if (l.side === "liability" && l.emi) parts.push(l.emi_day ? `EMI ${inr(l.emi)} on day ${l.emi_day}` : `EMI ${inr(l.emi)}`);
   if (l.months_left) parts.push(`${l.months_left} EMIs left`);
   if (l.as_of && l.entered) parts.push(`${inr(l.entered)} on ${date(l.as_of)}`);
   return parts.join(" · ");
 }
 const sentence = (n: string) => `${n.charAt(0).toUpperCase()}${n.slice(1)}.`;
 
-type Draft = { side: Side; kind: string; name: string; amount: string; as_of: string; rate_pct: string; emi: string; account_id: string };
+type Draft = { side: Side; kind: string; name: string; amount: string; as_of: string; rate_pct: string; emi: string; emi_day: string; account_id: string };
 const emptyDraft = (side: Side): Draft => ({
   side,
   kind: side === "asset" ? "fd" : "home_loan",
@@ -98,6 +99,7 @@ const emptyDraft = (side: Side): Draft => ({
   as_of: "",
   rate_pct: "",
   emi: "",
+  emi_day: "",
   account_id: "",
 });
 const fromLine = (l: Line): Draft => ({
@@ -108,6 +110,7 @@ const fromLine = (l: Line): Draft => ({
   as_of: l.as_of ?? "",
   rate_pct: l.rate_pct ? String(Number(l.rate_pct)) : "",
   emi: l.emi ? String(Number(l.emi)) : "",
+  emi_day: l.emi_day ? String(l.emi_day) : "",
   account_id: l.account_id ?? "",
 });
 
@@ -126,6 +129,7 @@ function ItemForm({ initial, id, accounts, onDone, onCancel }: { initial: Draft;
       as_of: d.as_of || null,
       rate_pct: RATED.has(d.kind) && d.rate_pct ? Number(d.rate_pct) : null,
       emi: d.side === "liability" && d.emi ? Number(d.emi) : null,
+      emi_day: d.side === "liability" && d.emi && d.emi_day ? Number(d.emi_day) : null,
       account_id: d.kind === "bank" && d.account_id ? d.account_id : null,
     };
     try {
@@ -163,6 +167,18 @@ function ItemForm({ initial, id, accounts, onDone, onCancel }: { initial: Draft;
       )}
       {d.side === "liability" && (
         <input aria-label="EMI" className={inputClass} inputMode="numeric" placeholder="₹ EMI a month" value={d.emi} onChange={set("emi")} />
+      )}
+      {d.side === "liability" && d.emi && (
+        <input
+          aria-label="EMI day"
+          className={inputClass}
+          type="number"
+          min={1}
+          max={31}
+          placeholder="EMI debited on day (1–31)"
+          value={d.emi_day}
+          onChange={set("emi_day")}
+        />
       )}
       {d.kind === "bank" && accounts.length > 0 && (
         <select aria-label="Linked account" className={inputClass} value={d.account_id} onChange={set("account_id")}>

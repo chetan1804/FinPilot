@@ -35,6 +35,7 @@ from app.api.routes import (
     simulate,
     sql,
     tax_saver,
+    upcoming,
 )
 from app.core.logging import configure_logging, get_logger
 from app.core.ratelimit import RateLimiter
@@ -191,6 +192,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(networth.router)
     app.include_router(goal_planner.router)
     app.include_router(retirement.router)
+    app.include_router(upcoming.router)
     app.include_router(sql.router)
     app.include_router(chat.router)
     app.include_router(documents.router)

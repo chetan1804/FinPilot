@@ -26,6 +26,7 @@ const ALLOWED = new Set([
   "budgets",
   "goals",
   "retirement",
+  "upcoming",
   "insights",
   "simulate",
   "portfolio",

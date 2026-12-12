@@ -547,6 +547,7 @@ class NetWorthItem(UUIDPk, Timestamped, Base):
     as_of: Mapped[date] = mapped_column(Date, nullable=False)
     rate_pct: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
     emi: Mapped[Decimal | None] = mapped_column(MONEY)
+    emi_day: Mapped[int | None] = mapped_column(Integer)  # day of month the EMI is debited
     account_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("accounts.id", ondelete="SET NULL")
     )
@@ -556,6 +557,7 @@ class NetWorthItem(UUIDPk, Timestamped, Base):
         CheckConstraint("amount >= 0", name="nonnegative_amount"),
         CheckConstraint("rate_pct IS NULL OR (rate_pct >= 0 AND rate_pct <= 50)", name="rate"),
         CheckConstraint("emi IS NULL OR emi > 0", name="positive_emi"),
+        CheckConstraint("emi_day IS NULL OR emi_day BETWEEN 1 AND 31", name="emi_day_range"),
     )
 
 

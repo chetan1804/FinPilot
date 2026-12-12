@@ -67,3 +67,5 @@
 {"q": "How much should I invest every month to have 1 crore in 20 years?", "route": ["planner"]}
 {"q": "Will my savings be enough to retire at 58?", "route": ["planner"]}
 {"q": "How big a retirement corpus do I need?", "route": ["planner"]}
+{"q": "What payments are coming up this week?", "route": ["insights"]}
+{"q": "Which bills and EMIs are due before the end of the month?", "route": ["insights"]}

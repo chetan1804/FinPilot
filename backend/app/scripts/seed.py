@@ -167,6 +167,8 @@ async def seed_tax(db: Database, persona: Persona, uid: uuid.UUID, end: date) ->
 
 #: persona -> (side, kind, name, amount, rate %, EMI, linked to the savings account).
 #: Synthetic figures, dated at the start of the seeded year so the trend can be back-filled.
+#: loan name -> day of the month its EMI is debited
+DEMO_EMI_DAYS = {"Car loan": 5, "Education loan": 10}
 DEMO_NET_WORTH: dict[str, list[tuple[str, str, str, int, float | None, int | None, bool]]] = {
     "asha": [
         ("asset", "bank", "HDFC Savings", 85_000, None, None, True),
@@ -264,7 +266,8 @@ async def seed_net_worth(db: Database, persona: Persona, uid: uuid.UUID, end: da
         for side, kind, name, amount, rate, emi, linked in rows:
             s.add(NetWorthItem(
                 user_id=uid, side=side, kind=kind, name=name, amount=amount, as_of=start,
-                rate_pct=rate, emi=emi, account_id=savings if linked else None,
+                rate_pct=rate, emi=emi, emi_day=DEMO_EMI_DAYS.get(name) if emi else None,
+                account_id=savings if linked else None,
             ))  # fmt: skip
         await s.flush()
         svc = NetWorthService(s, uid)
