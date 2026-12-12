@@ -215,10 +215,21 @@ def test_default_registry_specs_are_valid_function_schemas() -> None:
         "list_sips",
         "capital_gains",
         "tax_harvest",
+        "tax_saver_status",
+        "compare_regimes",
+        "set_tax_salary",
+        "add_tax_deduction",
     }
     assert set(reg.names()) == expected
     writes = {n for n in reg.names() if reg.get(n).requires_approval}
-    assert writes == {"create_budget", "recategorize", "add_transaction", "set_goal"}
+    assert writes == {
+        "create_budget",
+        "recategorize",
+        "add_transaction",
+        "set_goal",
+        "set_tax_salary",
+        "add_tax_deduction",
+    }
     for spec in reg.specs():
         fn = spec["function"]
         assert spec["type"] == "function" and fn["description"]

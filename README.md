@@ -16,7 +16,7 @@ Anthropic, OpenAI, Bedrock, Gemini/Vertex or Groq by changing one setting.
 ## What it does
 
 - **Chat over your money.** A LangGraph supervisor routes each request to a specialist:
-  analyst, insights, planner, simulator, portfolio, categorizer, knowledge or document.
+  analyst, insights, planner, simulator, portfolio, tax, categorizer, knowledge or document.
   - Answers stream over SSE with a live steps panel and charts generated from tool results.
   - A numeric-grounding check rejects any number that no tool produced.
 - **Mutual fund portfolio.** Import a CAMS/KFintech CAS PDF (password-protected) or a CSV.
@@ -30,6 +30,11 @@ Anthropic, OpenAI, Bedrock, Gemini/Vertex or Groq by changing one setting.
   - How much long-term gain you can still book tax-free this year, which units would book it,
     and when more units turn long term. ELSS units in their 3-year lock-in are left out.
   - Ask in chat: "what are my capital gains this year?", "how much LTCG can I harvest?"
+- **Tax saver.** 80C, 80D, NPS and 80TTA found in your own bank and fund transactions.
+  - See how much of each limit is used and left before 31 March. Add what FinPilot can't see
+    (EPF, home loan), and rule out a wrong match.
+  - Old vs new regime on your salary, with the break-even deductions; the rules are in code.
+  - Ask in chat: "how much of my 80C is left?", "old or new regime for me?"
 - **What-if simulator.** "Prepay 2 lakh on my home loan or invest it?" and SIP projections.
   - Deterministic maths, with assumptions you can change in the UI.
   - The answer shows both outcomes and the breakeven return, never a recommendation.
@@ -171,6 +176,7 @@ Each significant choice has an ADR in [docs/adr](docs/adr):
 | [0016](docs/adr/0016-what-if-simulator.md) | What-if simulator: deterministic projections, the LLM only explains |
 | [0017](docs/adr/0017-mutual-fund-portfolio.md) | Mutual fund portfolio: CAS import, AMFI NAVs, FIFO and XIRR in code |
 | [0018](docs/adr/0018-capital-gains-tax-harvesting.md) | Capital gains and tax harvesting: Indian tax rules in tested code |
+| [0019](docs/adr/0019-tax-saver.md) | Tax saver: deductions from your own records, old vs new regime in code |
 
 ## Repository layout
 
@@ -187,6 +193,7 @@ backend/app/
   ml/           categorization, subscriptions, anomalies, forecast
   sim/          what-if projections (EMI, prepay vs invest, SIP)
   portfolio/    fund maths (FIFO lots, XIRR, SIP detection, asset class) and capital gains tax
+  taxes/        income tax (old and new regime, 87A, section caps) and deduction detection
   ingest/       parsers: bank CSVs, CAS statements, AMFI NAV file, fund CSV
   guardrails/   PII, policies, local and NeMo and Bedrock providers, pipeline
   memory/       long-term memory store and extraction

@@ -13,6 +13,7 @@ Route = Literal[
     "planner",
     "simulator",
     "portfolio",
+    "tax",
     "categorizer",
     "knowledge",
     "document",

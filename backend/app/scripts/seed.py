@@ -21,10 +21,11 @@ from app.core.clock import today
 from app.core.logging import configure_logging, get_logger
 from app.core.settings import get_settings
 from app.core.text import normalize_merchant
-from app.db.models import CategorySource, MfSource, MfTransaction, TxnSource, User
+from app.db.models import CategorySource, MfSource, MfTransaction, TaxEntry, TxnSource, User
 from app.db.reference import system_category_id
 from app.db.session import Database
 from app.ingest.mf import MfRecord, ParsedStatement
+from app.portfolio.tax import fy_of
 from app.repositories.finance import TransactionRepository
 from app.repositories.portfolio import PortfolioRepository
 from app.repositories.users import UserRepository
@@ -87,6 +88,7 @@ async def seed_persona(db: Database, persona: Persona, end: date) -> int:
         inserted = await TransactionRepository(s).bulk_insert_ignore_duplicates(rows)
         await UserRepository(s).bump_data_version(user_id)
     await seed_portfolio(db, persona, user_id, end)
+    await seed_tax(db, persona, user_id, end)
     return len(inserted)
 
 
@@ -121,6 +123,25 @@ async def seed_portfolio(db: Database, persona: Persona, uid: uuid.UUID, end: da
     return summary.rows_imported
 
 
+#: Deductions a user would add by hand because bank transactions don't show them (ADR-0019).
+DEMO_TAX_ENTRIES = {"asha": [("80C", "EPF (employee share, from payslips)", 86_400)]}
+
+
+async def seed_tax(db: Database, persona: Persona, uid: uuid.UUID, end: date) -> int:
+    """Demo manual tax entries for the current financial year; skipped if the user has any."""
+    fy = fy_of(end)
+    rows = DEMO_TAX_ENTRIES.get(persona.key, [])
+    async with db.session(uid) as s:
+        if not rows or await s.scalar(
+            select(func.count()).select_from(TaxEntry).where(TaxEntry.user_id == uid)
+        ):
+            return 0
+        for section, label, amount in rows:
+            s.add(TaxEntry(user_id=uid, fy=fy, kind="manual", section=section, label=label,
+                           amount=amount))  # fmt: skip
+    return len(rows)
+
+
 async def run(if_empty: bool, reset: bool, end: date) -> None:
     db = Database(get_settings())
     try:
@@ -137,6 +158,8 @@ async def run(if_empty: bool, reset: bool, end: date) -> None:
                         n = await seed_portfolio(db, persona, user.id, end)
                         if n:
                             log.info("seed.portfolio_backfilled", email=persona.email, funds=n)
+                        if await seed_tax(db, persona, user.id, end):
+                            log.info("seed.tax_backfilled", email=persona.email)
                 log.info("seed.skipped", reason="demo users exist")
                 return
             raise SystemExit("demo users already exist; pass --reset or --if-empty")

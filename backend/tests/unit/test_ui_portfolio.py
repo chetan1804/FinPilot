@@ -77,3 +77,20 @@ def test_tax_tools_become_tax_cards() -> None:
     )
     assert harvest is not None and harvest["type"] == "tax_harvest"
     assert harvest["steps"] == [{"gain": "51000"}] and harvest["summary"]["room"] == "107000"
+
+
+def test_tax_saver_tools_become_a_tax_saver_card() -> None:
+    status = ui_payload(
+        "tax_saver_status",
+        {"headline": "80C: ...", "summary": {"fy": "2026-27", "used_80c": "86400"},
+         "sections": [], "comparison": {"better": "new"}},
+    )  # fmt: skip
+    assert status is not None and status["type"] == "tax_saver"
+    assert status["title"] == "Income tax, FY 2026-27" and status["headline"] == "80C: ..."
+    what_if = ui_payload(
+        "compare_regimes",
+        {"headline": "On a salary", "old_tax": "305323", "new_tax": "138773", "better": "new",
+         "saving": "166550"},
+    )  # fmt: skip
+    assert what_if is not None and what_if["comparison"]["old"] == {"tax": "305323"}
+    assert what_if["comparison"]["saving"] == "166550"
