@@ -69,7 +69,7 @@ class SynthTxn:
     account: str  # "savings" | "card"
 
 
-def _months(end: date, n: int = 12) -> list[tuple[int, int]]:
+def seed_months(end: date, n: int = 12) -> list[tuple[int, int]]:
     y, m = end.year, end.month
     out: list[tuple[int, int]] = []
     for _ in range(n):
@@ -97,7 +97,7 @@ def generate(persona: Persona, end: date, seed: int = 42) -> list[SynthTxn]:
     ) -> None:
         out.append(SynthTxn(day, Decimal(amount), desc, cat, acct))
 
-    months = _months(end)
+    months = seed_months(end)
     for idx, (y, m) in enumerate(months, start=1):
         mon = calendar.month_abbr[m].upper()
 

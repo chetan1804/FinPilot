@@ -94,3 +94,13 @@ def test_tax_saver_tools_become_a_tax_saver_card() -> None:
     )  # fmt: skip
     assert what_if is not None and what_if["comparison"]["old"] == {"tax": "305323"}
     assert what_if["comparison"]["saving"] == "166550"
+
+
+def test_net_worth_status_becomes_a_net_worth_card() -> None:
+    ui = ui_payload(
+        "net_worth_status",
+        {"headline": "Net worth: ₹10", "summary": {"net_worth": "10"},
+         "allocation": [{"label": "Debt"}], "trend": [{"month": "2026-12"}], "lines": []},
+    )  # fmt: skip
+    assert ui is not None and ui["type"] == "net_worth" and ui["headline"] == "Net worth: ₹10"
+    assert ui["trend"] == [{"month": "2026-12"}] and "lines" not in ui

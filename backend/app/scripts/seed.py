@@ -11,9 +11,11 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import calendar
 import hashlib
 import uuid
-from datetime import date
+from datetime import date, timedelta
+from decimal import Decimal
 
 from sqlalchemy import delete, func, select
 
@@ -21,12 +23,22 @@ from app.core.clock import today
 from app.core.logging import configure_logging, get_logger
 from app.core.settings import get_settings
 from app.core.text import normalize_merchant
-from app.db.models import CategorySource, MfSource, MfTransaction, TaxEntry, TxnSource, User
+from app.db.models import (
+    Account,
+    CategorySource,
+    MfSource,
+    MfTransaction,
+    NetWorthItem,
+    TaxEntry,
+    TxnSource,
+    User,
+)
 from app.db.reference import system_category_id
 from app.db.session import Database
 from app.ingest.mf import MfRecord, ParsedStatement
 from app.portfolio.tax import fy_of
 from app.repositories.finance import TransactionRepository
+from app.repositories.networth import NetWorthRepository
 from app.repositories.portfolio import PortfolioRepository
 from app.repositories.users import UserRepository
 from app.schemas.finance import AccountCreate
@@ -40,9 +52,11 @@ from app.scripts.synthetic import (
     generate,
     mf_nav_history,
     mf_transactions,
+    seed_months,
 )
 from app.services.auth import AuthService
 from app.services.finance import FinanceService
+from app.services.networth import NetWorthService
 from app.services.portfolio import PortfolioService
 
 log = get_logger(__name__)
@@ -89,6 +103,7 @@ async def seed_persona(db: Database, persona: Persona, end: date) -> int:
         await UserRepository(s).bump_data_version(user_id)
     await seed_portfolio(db, persona, user_id, end)
     await seed_tax(db, persona, user_id, end)
+    await seed_net_worth(db, persona, user_id, end)
     return len(inserted)
 
 
@@ -142,6 +157,58 @@ async def seed_tax(db: Database, persona: Persona, uid: uuid.UUID, end: date) ->
     return len(rows)
 
 
+#: persona -> (side, kind, name, amount, rate %, EMI, linked to the savings account).
+#: Synthetic figures, dated at the start of the seeded year so the trend can be back-filled.
+DEMO_NET_WORTH: dict[str, list[tuple[str, str, str, int, float | None, int | None, bool]]] = {
+    "asha": [
+        ("asset", "bank", "HDFC Savings", 85_000, None, None, True),
+        ("asset", "fd", "SBI fixed deposit", 300_000, 7.1, None, False),
+        ("asset", "ppf", "PPF account", 420_000, 7.1, None, False),
+        ("asset", "epf", "EPF balance", 610_000, 8.25, None, False),
+        ("asset", "gold", "Gold jewellery and coins", 180_000, None, None, False),
+        ("liability", "car_loan", "Car loan", 420_000, 9.5, 11_500, False),
+    ],
+    "rohan": [
+        ("asset", "bank", "HDFC Savings", 40_000, None, None, True),
+        ("asset", "fd", "Bank FD", 150_000, 6.8, None, False),
+        ("liability", "education_loan", "Education loan", 260_000, 10.5, 8_200, False),
+    ],
+}
+
+
+async def seed_net_worth(db: Database, persona: Persona, uid: uuid.UUID, end: date) -> int:
+    """Demo assets and loans, plus monthly snapshots back-filled from the portfolio history.
+    Skipped if the user already has items."""
+    rows = DEMO_NET_WORTH.get(persona.key, [])
+    y, m = seed_months(end)[0]
+    start = date(y, m, 1) - timedelta(days=1)
+    async with db.session(uid) as s:
+        if not rows or await s.scalar(
+            select(func.count()).select_from(NetWorthItem).where(NetWorthItem.user_id == uid)
+        ):
+            return 0
+        savings = await s.scalar(
+            select(Account.id).where(Account.user_id == uid, Account.name == "HDFC Savings")
+        )
+        for side, kind, name, amount, rate, emi, linked in rows:
+            s.add(NetWorthItem(
+                user_id=uid, side=side, kind=kind, name=name, amount=amount, as_of=start,
+                rate_pct=rate, emi=emi, account_id=savings if linked else None,
+            ))  # fmt: skip
+        await s.flush()
+        svc = NetWorthService(s, uid)
+        history = {p.month: p.value for p in (await PortfolioService(s, uid).history()).points}
+        current = today().isoformat()[:7]
+        for yy, mm in seed_months(end):
+            month = f"{yy:04d}-{mm:02d}"
+            if month == current:
+                continue
+            month_end = date(yy, mm, calendar.monthrange(yy, mm)[1])
+            assets, liabilities = await svc.totals_at(month_end, history.get(month, Decimal(0)))
+            await NetWorthRepository(s).save_snapshot(uid, month, assets, liabilities, "seed")
+    return len(rows)
+
+
 async def run(if_empty: bool, reset: bool, end: date) -> None:
     db = Database(get_settings())
     try:
@@ -160,6 +227,8 @@ async def run(if_empty: bool, reset: bool, end: date) -> None:
                             log.info("seed.portfolio_backfilled", email=persona.email, funds=n)
                         if await seed_tax(db, persona, user.id, end):
                             log.info("seed.tax_backfilled", email=persona.email)
+                        if await seed_net_worth(db, persona, user.id, end):
+                            log.info("seed.net_worth_backfilled", email=persona.email)
                 log.info("seed.skipped", reason="demo users exist")
                 return
             raise SystemExit("demo users already exist; pass --reset or --if-empty")

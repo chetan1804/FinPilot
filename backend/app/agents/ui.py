@@ -1,7 +1,8 @@
 """Generative-UI payloads and citations derived from tool outputs (ARCHITECTURE §12).
 
 The frontend renders ``ui`` payloads as components: bar_chart, line_chart, table, stat,
-what_if, portfolio, capital_gains, tax_harvest, tax_saver, proposal_card. Shapes are
+what_if, portfolio, capital_gains, tax_harvest, tax_saver, net_worth,
+proposal_card. Shapes are
 deliberately small and chart-library agnostic.
 """
 
@@ -231,6 +232,15 @@ def ui_payload(tool: str, out: dict[str, Any]) -> dict[str, Any] | None:
             "summary": out.get("summary", {}),
             "steps": out.get("steps", [])[:MAX_ROWS],
             "funds": out.get("funds", [])[:MAX_ROWS],
+        }
+    if tool == "net_worth_status":
+        return {
+            "type": "net_worth",
+            "title": "Net worth",
+            "headline": out.get("headline"),
+            "summary": out.get("summary", {}),
+            "allocation": out.get("allocation", []),
+            "trend": out.get("trend", []),
         }
     if tool == "tax_saver_status":
         return {

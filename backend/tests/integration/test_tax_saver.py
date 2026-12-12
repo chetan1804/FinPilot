@@ -50,7 +50,9 @@ async def taxpayer(client: httpx.AsyncClient) -> dict[str, str]:
     who = await register_and_login(client, "taxsaver")
     h = {"Authorization": who["Authorization"]}
     acc = (await _post(client, h, "/accounts", {"name": "Salary account"}))["id"]
-    rows = [(f"2026-{m:02d}-01", "120000", "NEFT CR-ACME-SALARY", SALARY) for m in range(4, 12)]
+    rows: list[tuple[str, str, str, str | None]] = [
+        (f"2026-{m:02d}-01", "120000", "NEFT CR-ACME-SALARY", SALARY) for m in range(4, 12)
+    ]
     rows += [
         ("2026-06-25", "-30000", "LIC PREMIUM 4455", None),
         ("2026-07-12", "-20000", "STAR HEALTH INSURANCE RENEWAL", None),
@@ -70,7 +72,10 @@ async def test_status_finds_deductions_and_compares(
     assert st["fy"] == "2026-27" and st["days_left"] == 111
     assert st["salary_source"] == "estimated" and Decimal(st["salary"]) == 1_440_000
     assert Decimal(st["salary_monthly_credit"]) == 120_000 and Decimal(st["other_income"]) == 1500
-    assert [(i["section"], i["label"], Decimal(i["amount"]), i["source"]) for i in st["items"]] == [
+    items = [
+        (i["section"], i["label"], int(Decimal(i["amount"])), i["source"]) for i in st["items"]
+    ]
+    assert items == [
         ("80C", "Life insurance premium", 30000, "bank"),
         ("80D_self", "Health insurance premium", 20000, "bank"),
     ]
@@ -131,7 +136,7 @@ async def test_profile_entries_and_exclusions(
     assert [Decimal(i["amount"]) for i in last["items"]] == [15000]
     assert last["salary_source"] == "none" and last["comparison"] is None and last["days_left"] == 0
 
-    bad = [
+    bad: list[tuple[str, str, dict[str, Any]]] = [
         ("GET", "/tax-saver", {"params": {"fy": "2023-24"}}),
         ("GET", "/tax-saver", {"params": {"fy": "26-27"}}),
         ("POST", "/tax-saver/entries", {"json": {"section": "80Z", "label": "x", "amount": 1}}),

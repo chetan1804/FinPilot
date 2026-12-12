@@ -438,6 +438,54 @@ class TaxEntry(UUIDPk, Timestamped, Base):
     )
 
 
+# ----------------------------------------------------------------------------- net worth
+
+
+class NetWorthItem(UUIDPk, Timestamped, Base):
+    """Something the user owns or owes outside mutual funds, valued as of a date (ADR-0020).
+    ``amount`` is the value on ``as_of``; app.networth.valuation brings it up to today."""
+
+    __tablename__ = "net_worth_items"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    side: Mapped[str] = mapped_column(String(10), nullable=False)
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    amount: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
+    as_of: Mapped[date] = mapped_column(Date, nullable=False)
+    rate_pct: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    emi: Mapped[Decimal | None] = mapped_column(MONEY)
+    account_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("accounts.id", ondelete="SET NULL")
+    )
+
+    __table_args__ = (
+        CheckConstraint("side IN ('asset', 'liability')", name="valid_side"),
+        CheckConstraint("amount >= 0", name="nonnegative_amount"),
+        CheckConstraint("rate_pct IS NULL OR (rate_pct >= 0 AND rate_pct <= 50)", name="rate"),
+        CheckConstraint("emi IS NULL OR emi > 0", name="positive_emi"),
+    )
+
+
+class NetWorthSnapshot(Base):
+    """Net worth at a month end (or today, for the current month), kept for the trend line."""
+
+    __tablename__ = "net_worth_snapshots"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    month: Mapped[str] = mapped_column(String(7), primary_key=True)
+    assets: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
+    liabilities: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
+    source: Mapped[str] = mapped_column(String(10), nullable=False, default="live")
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+
 # ----------------------------------------------------------------------------- documents / RAG
 
 
@@ -587,6 +635,8 @@ RLS_OWNED_TABLES = (
     "mf_transactions",
     "tax_profiles",
     "tax_entries",
+    "net_worth_items",
+    "net_worth_snapshots",
 )
 #: Tables whose `user_id IS NULL` rows are shared, read-only reference data.
 RLS_SHARED_TABLES = ("categories", "category_rules", "documents", "chunks")

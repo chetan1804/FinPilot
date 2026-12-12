@@ -30,6 +30,11 @@ Anthropic, OpenAI, Bedrock, Gemini/Vertex or Groq by changing one setting.
   - How much long-term gain you can still book tax-free this year, which units would book it,
     and when more units turn long term. ELSS units in their 3-year lock-in are left out.
   - Ask in chat: "what are my capital gains this year?", "how much LTCG can I harvest?"
+- **Net worth.** Mutual funds update from your portfolio. Add the rest once: bank balance
+  (it follows the account's transactions), FD, PPF, EPF, NPS, gold, property, and loans.
+  - FinPilot keeps each one current: interest on deposits, and one EMI a month off each loan.
+  - See the total, the 12-month change, monthly snapshots, the split by asset class and EMIs left.
+  - Ask in chat: "what's my net worth?", "how much do I still owe on my car loan?"
 - **Tax saver.** 80C, 80D, NPS and 80TTA found in your own bank and fund transactions.
   - See how much of each limit is used and left before 31 March. Add what FinPilot can't see
     (EPF, home loan), and rule out a wrong match.
@@ -177,6 +182,7 @@ Each significant choice has an ADR in [docs/adr](docs/adr):
 | [0017](docs/adr/0017-mutual-fund-portfolio.md) | Mutual fund portfolio: CAS import, AMFI NAVs, FIFO and XIRR in code |
 | [0018](docs/adr/0018-capital-gains-tax-harvesting.md) | Capital gains and tax harvesting: Indian tax rules in tested code |
 | [0019](docs/adr/0019-tax-saver.md) | Tax saver: deductions from your own records, old vs new regime in code |
+| [0020](docs/adr/0020-net-worth.md) | Net worth: items valued forward from a date, snapshots for the trend |
 
 ## Repository layout
 
@@ -194,6 +200,7 @@ backend/app/
   sim/          what-if projections (EMI, prepay vs invest, SIP)
   portfolio/    fund maths (FIFO lots, XIRR, SIP detection, asset class) and capital gains tax
   taxes/        income tax (old and new regime, 87A, section caps) and deduction detection
+  networth/     valuing assets and loans from a date to today (interest, EMIs, bank flows)
   ingest/       parsers: bank CSVs, CAS statements, AMFI NAV file, fund CSV
   guardrails/   PII, policies, local and NeMo and Bedrock providers, pipeline
   memory/       long-term memory store and extraction

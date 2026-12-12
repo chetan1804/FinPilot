@@ -58,3 +58,6 @@
 {"q": "Which regime saves me more tax, old or new?", "route": ["tax"]}
 {"q": "My gross salary is 18 lakh a year", "route": ["tax"]}
 {"q": "What is my estimated income tax for this year?", "route": ["tax"]}
+{"q": "What's my total net worth right now?", "route": ["portfolio"]}
+{"q": "How much is still outstanding on my car loan?", "route": ["portfolio"]}
+{"q": "I have a fixed deposit of 2 lakh at 7 percent", "route": ["portfolio"]}

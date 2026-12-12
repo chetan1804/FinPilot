@@ -320,3 +320,57 @@ test("tax saver shows 80C room and the regimes, and edits deductions", async ({ 
   await expect(page.getByText(/Salary estimated/)).toHaveCount(0);
   expect(backend.requests.find((r) => r.method === "PUT")?.body).toEqual({ fy: "2026-27", annual_salary: 1800000, parents_senior: false });
 });
+
+test("net worth shows totals, trend and allocation, and adds a loan", async ({ page, backend }) => {
+  const line = (o: Record<string, unknown>) => ({
+    id: "i1", side: "asset", kind: "fd", kind_label: "Fixed deposit", name: "SBI FD", asset_class: "debt", value: "322495",
+    entered: "300000", as_of: "2025-11-30", rate_pct: "7.10", emi: null, account_id: null, method: "", months_left: null, ...o,
+  });
+  const status = (withLoan: boolean) => ({
+    as_of: "2026-12-10", net_worth: withLoan ? "-2875000" : "1125420", assets: "1125420", liabilities: withLoan ? "4000420" : "0",
+    mutual_funds: "802925", change_12m: "326545", change_12m_pct: "40.9", debt_to_assets_pct: withLoan ? "355.5" : null,
+    monthly_emi: withLoan ? "36000" : "0",
+    lines: [
+      line({ id: null, kind: "mutual_funds", kind_label: "Mutual funds", name: "6 fund(s)", asset_class: null, value: "802925", entered: null, as_of: "2026-12-09", rate_pct: null }),
+      line({}),
+      ...(withLoan ? [line({ id: "i2", side: "liability", kind: "home_loan", kind_label: "Home loan", name: "Home loan", asset_class: null,
+                             value: "4000000", entered: "4000000", as_of: "2026-12-10", rate_pct: "8.75", emi: "36000", months_left: 229 })] : []),
+    ],
+    allocation: [
+      { key: "debt", label: "Debt", value: "622495", pct: "55.3" },
+      { key: "equity", label: "Equity", value: "502925", pct: "44.7" },
+    ],
+    trend: [
+      { month: "2025-12", assets: "798875", liabilities: "0", net_worth: "798875" },
+      { month: "2026-11", assets: "1120000", liabilities: "0", net_worth: "1120000" },
+      { month: "2026-12", assets: "1125420", liabilities: "0", net_worth: "1125420" },
+    ],
+    notes: ["mutual funds use the latest NAV stored; other items are valued from the amount and date you gave"],
+  });
+  backend.json.set("GET /net-worth", status(false));
+  backend.json.set("GET /accounts", [{ id: "a1", name: "HDFC Savings" }]);
+  backend.json.set("POST /net-worth/items", () => {
+    backend.json.set("GET /net-worth", status(true));
+    return status(true).lines[2];
+  });
+
+  await page.goto("/net-worth");
+  await expect(page.getByRole("link", { name: "Net worth" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByText("₹11,25,420").first()).toBeVisible();
+  await expect(page.getByText("+₹3,26,545")).toBeVisible();
+  await expect(page.getByText("7.1% a year · ₹3,00,000 on 30 Nov 2025")).toBeVisible();
+  await expect(page.getByText("Debt", { exact: true })).toBeVisible();
+  await expect(page.getByText("No loans recorded. Nice.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Add loan" }).click();
+  const form = page.getByRole("form", { name: "Add liability" });
+  await form.getByLabel("Name").fill("Home loan");
+  await form.getByLabel("Outstanding").fill("4000000");
+  await form.getByLabel("Interest rate").fill("8.75");
+  await form.getByLabel("EMI").fill("36000");
+  await form.getByRole("button", { name: "Add" }).click();
+  await expect(page.getByText("229 EMIs left", { exact: false })).toBeVisible();
+  expect(backend.requests.find((r) => r.path === "/net-worth/items")?.body).toEqual({
+    side: "liability", kind: "home_loan", name: "Home loan", amount: 4000000, as_of: null, rate_pct: 8.75, emi: 36000, account_id: null,
+  });
+});
