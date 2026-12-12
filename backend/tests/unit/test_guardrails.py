@@ -122,6 +122,9 @@ def test_picking_a_security_is_still_advice_with_a_loan_in_the_question(text: st
         "What are my capital gains for 2025-26?",
         "How much LTCG can I harvest tax-free this year?",
         "When do my fund units turn long term?",
+        "How much of my 80C is left?",
+        "Old or new regime, which is better for me?",
+        "Add my EPF of 86,400 under 80C",
     ],
 )
 def test_questions_about_own_holdings_are_not_advice(text: str) -> None:
@@ -380,3 +383,12 @@ async def test_nemo_gateway_adapter() -> None:
     assert gw.seen[0][2] == "guardrails.nemo"
     chunks = [c async for c in llm.stream_async("hi")]
     assert chunks[0].delta_content == "No"
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Which ELSS fund should I buy to save tax?", "Best tax saving mutual fund to invest in?"],
+)
+def test_tax_saving_product_picks_reach_the_classifier(text: str) -> None:
+    # the tax specialist shows 80C room; picking the product is still advice (ADR-0019)
+    assert advice_score(text).score >= BORDERLINE

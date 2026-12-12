@@ -26,6 +26,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    func,
     text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
@@ -387,6 +388,56 @@ class MfTransaction(UUIDPk, Timestamped, Base):
     )
 
 
+# ----------------------------------------------------------------------------- tax saver (ADR-0019)
+
+
+class TaxProfile(Base):
+    """What FinPilot can't see in transactions, per financial year: gross salary, parents' age."""
+
+    __tablename__ = "tax_profiles"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    fy: Mapped[str] = mapped_column(String(7), primary_key=True)
+    annual_salary: Mapped[Decimal | None] = mapped_column(MONEY)
+    parents_senior: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+    __table_args__ = (
+        CheckConstraint("annual_salary IS NULL OR annual_salary >= 0", name="nonnegative_salary"),
+    )
+
+
+class TaxEntry(UUIDPk, Timestamped, Base):
+    """A deduction the user added by hand (kind ``manual``), or a detected one they ruled out
+    (kind ``exclude``, keyed by ``source_key``)."""
+
+    __tablename__ = "tax_entries"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    fy: Mapped[str] = mapped_column(String(7), nullable=False)
+    kind: Mapped[str] = mapped_column(String(10), nullable=False)
+    section: Mapped[str | None] = mapped_column(String(12))
+    label: Mapped[str] = mapped_column(String(160), nullable=False)
+    amount: Mapped[Decimal | None] = mapped_column(MONEY)
+    source_key: Mapped[str | None] = mapped_column(String(80))
+
+    __table_args__ = (
+        Index("ix_tax_entries_user_fy", "user_id", "fy"),
+        CheckConstraint("kind IN ('manual', 'exclude')", name="valid_kind"),
+        CheckConstraint(
+            "(kind = 'manual' AND section IS NOT NULL AND amount > 0) OR "
+            "(kind = 'exclude' AND source_key IS NOT NULL)",
+            name="shape",
+        ),
+    )
+
+
 # ----------------------------------------------------------------------------- documents / RAG
 
 
@@ -534,6 +585,8 @@ RLS_OWNED_TABLES = (
     "threads",
     "action_proposals",
     "mf_transactions",
+    "tax_profiles",
+    "tax_entries",
 )
 #: Tables whose `user_id IS NULL` rows are shared, read-only reference data.
 RLS_SHARED_TABLES = ("categories", "category_rules", "documents", "chunks")

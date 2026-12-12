@@ -1,8 +1,8 @@
 """Generative-UI payloads and citations derived from tool outputs (ARCHITECTURE §12).
 
 The frontend renders ``ui`` payloads as components: bar_chart, line_chart, table, stat,
-what_if, portfolio, capital_gains, tax_harvest, proposal_card. Shapes are deliberately small
-and chart-library agnostic.
+what_if, portfolio, capital_gains, tax_harvest, tax_saver, proposal_card. Shapes are
+deliberately small and chart-library agnostic.
 """
 
 from __future__ import annotations
@@ -231,6 +231,29 @@ def ui_payload(tool: str, out: dict[str, Any]) -> dict[str, Any] | None:
             "summary": out.get("summary", {}),
             "steps": out.get("steps", [])[:MAX_ROWS],
             "funds": out.get("funds", [])[:MAX_ROWS],
+        }
+    if tool == "tax_saver_status":
+        return {
+            "type": "tax_saver",
+            "title": f"Income tax, FY {out.get('summary', {}).get('fy', '')}".strip(", "),
+            "headline": out.get("headline"),
+            "summary": out.get("summary", {}),
+            "sections": out.get("sections", []),
+            "comparison": out.get("comparison"),
+        }
+    if tool == "compare_regimes":
+        return {
+            "type": "tax_saver",
+            "title": "Old vs new regime (what-if)",
+            "headline": out.get("headline"),
+            "summary": {},
+            "sections": [],
+            "comparison": {
+                "old": {"tax": out.get("old_tax")},
+                "new": {"tax": out.get("new_tax")},
+                "better": out.get("better"),
+                "saving": out.get("saving"),
+            },
         }
     if tool == "run_safe_sql":
         return {

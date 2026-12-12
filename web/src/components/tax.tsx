@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { DataTable, StatTile } from "@/components/charts";
+import { TaxSaverSection } from "@/components/tax-saver";
 import { date, shortName, signedInr, tone } from "@/components/portfolio";
 import { Alert, Badge, Card, CardHeader, EmptyState, PageHeader, Progress, Skeleton, cx, inputClass } from "@/components/ui";
 import { ApiError, api, inr } from "@/lib/api";
@@ -268,7 +269,12 @@ export function TaxView() {
   const empty = harvest !== null && harvest.unrealised.length === 0 && (gains?.realised.length ?? 0) === 0;
   return (
     <div className="rise flex flex-col gap-6">
-      <PageHeader title="Tax" subtitle="Capital gains on your mutual funds and how much long-term gain you can still book tax-free. Ask in chat: “how much LTCG can I harvest?”" />
+      <PageHeader
+        title="Tax"
+        subtitle="Your income tax for the year: deductions, 80C left, old vs new regime, and capital gains on your funds. Ask in chat: “how much 80C do I have left?”"
+      />
+      <TaxSaverSection />
+      <h2 className="mt-2 text-lg font-semibold tracking-tight">Mutual fund capital gains</h2>
       {error && <Alert tone="critical">{error}</Alert>}
       {gains === null && !error && (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
