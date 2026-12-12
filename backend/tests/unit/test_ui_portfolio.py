@@ -104,3 +104,9 @@ def test_net_worth_status_becomes_a_net_worth_card() -> None:
     )  # fmt: skip
     assert ui is not None and ui["type"] == "net_worth" and ui["headline"] == "Net worth: ₹10"
     assert ui["trend"] == [{"month": "2026-12"}] and "lines" not in ui
+
+
+def test_portfolio_health_becomes_a_health_card() -> None:
+    findings = [{"title": str(i)} for i in range(8)]
+    ui = ui_payload("portfolio_health", {"headline": "Health", "summary": {}, "findings": findings})
+    assert ui is not None and ui["type"] == "portfolio_health" and len(ui["findings"]) == 6

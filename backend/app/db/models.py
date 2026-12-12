@@ -339,9 +339,27 @@ class MfScheme(Base):
     #: equity | debt | hybrid | gold | other (derived from the AMFI category)
     asset_class: Mapped[str] = mapped_column(String(10), nullable=False, default="other")
     plan: Mapped[str | None] = mapped_column(String(10))  # direct | regular
+    #: total expense ratio, % a year (ADR-0021); None until loaded
+    expense_ratio_pct: Mapped[Decimal | None] = mapped_column(Numeric(4, 2))
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()"), nullable=False
     )
+
+
+class MfSchemeHolding(Base):
+    """A scheme's disclosed top holding and its weight (ADR-0021). Shared reference data."""
+
+    __tablename__ = "mf_scheme_holdings"
+
+    isin: Mapped[str] = mapped_column(
+        ForeignKey("mf_schemes.isin", ondelete="CASCADE"), primary_key=True
+    )
+    holding: Mapped[str] = mapped_column(String(160), primary_key=True)
+    sector: Mapped[str | None] = mapped_column(String(80))
+    weight_pct: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False)
+    as_of: Mapped[date] = mapped_column(Date, nullable=False)
+
+    __table_args__ = (CheckConstraint("weight_pct > 0 AND weight_pct <= 100", name="weight_range"),)
 
 
 class MfNav(Base):

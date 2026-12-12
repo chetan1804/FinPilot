@@ -61,3 +61,5 @@
 {"q": "What's my total net worth right now?", "route": ["portfolio"]}
 {"q": "How much is still outstanding on my car loan?", "route": ["portfolio"]}
 {"q": "I have a fixed deposit of 2 lakh at 7 percent", "route": ["portfolio"]}
+{"q": "Are my mutual funds overlapping each other?", "route": ["portfolio"]}
+{"q": "What total expense ratio am I paying across my funds?", "route": ["portfolio"]}

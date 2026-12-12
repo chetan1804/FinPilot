@@ -374,3 +374,33 @@ test("net worth shows totals, trend and allocation, and adds a loan", async ({ p
     side: "liability", kind: "home_loan", name: "Home loan", amount: 4000000, as_of: null, rate_pct: 8.75, emi: 36000, account_id: null,
   });
 });
+
+test("portfolio health check shows findings, overlap, stock exposure and fund costs", async ({ page, backend }) => {
+  backend.json.set("GET /portfolio/health", {
+    as_of: "2026-12-10", funds_count: 5, value: "347595", weighted_ter_pct: "0.91", ter_coverage_pct: "100.0", annual_cost: "3163",
+    regular_extra_per_year: "1403", holdings_coverage_pct: "100.0",
+    findings: [
+      { kind: "regular_plan", severity: "warn", title: "Regular plan: Demo Mid Cap Fund", amount: "1403",
+        detail: "The direct plan of the same fund charges 1.05% a year less (0.60% vs 1.65%). Moving units across is a redemption: capital gains tax and any exit load apply." },
+      { kind: "overlap", severity: "info", title: "Demo Flexi Cap Fund and Demo Large Cap Index Fund overlap 35.5%", amount: null,
+        detail: "They hold 6 of the same companies among their disclosed top holdings." },
+    ],
+    direct_savings: [{ scheme_name: "Demo Mid Cap Fund - Regular Growth (synthetic)", direct_scheme_name: "Demo Mid Cap Fund - Direct Growth (synthetic)",
+      value: "133603", regular_ter_pct: "1.65", direct_ter_pct: "0.60", cost_per_year: "1403", horizon_years: 10, assumed_return_pct: "12.0", horizon_difference: "35536" }],
+    overlaps: [{ fund_a: "Demo Flexi Cap Fund - Direct Growth (synthetic)", fund_b: "Demo Large Cap Index Fund - Direct Growth (synthetic)", pct: "35.5", common: 6 }],
+    top_exposures: [{ holding: "Aster Bank Ltd (synthetic)", sector: "Financials", value: "19577", pct: "6.10", funds: 3 }],
+    sectors: [{ sector: "Financials", value: "40000", pct: "30.0" }],
+    costs: [{ scheme_name: "Demo Mid Cap Fund - Regular Growth (synthetic)", plan: "regular", value: "133603", expense_ratio_pct: "1.65", cost_per_year: "2205" }],
+    notes: ["facts about your funds, not advice: switching a fund is a sale with tax and exit loads to weigh"],
+  });
+
+  await page.goto("/portfolio/health");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Portfolio health check");
+  await expect(page.getByText("₹1,403/yr")).toBeVisible();
+  await expect(page.getByText("Regular plan: Demo Mid Cap Fund")).toBeVisible();
+  await expect(page.getByText("Demo Flexi Cap Fund & Demo Large Cap Index Fund", { exact: false })).toBeVisible();
+  await expect(page.getByRole("cell", { name: /Aster Bank Ltd/ })).toBeVisible();
+  await expect(page.getByText("₹35,536").first()).toBeVisible();
+  await expect(page.getByText("Moving across is a sale", { exact: false })).toBeVisible();
+  await expect(page.getByText("(synthetic)")).toHaveCount(0);
+});
