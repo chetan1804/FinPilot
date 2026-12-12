@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, Request, Response, UploadFile
+from fastapi import APIRouter, File, Form, Query, Request, Response, UploadFile
 
 from app.api.deps import SessionDep, UserIdDep, rate_limit
 from app.api.errors import ErrorResponse
@@ -12,12 +12,15 @@ from app.core.errors import ValidationFailedError
 from app.core.logging import get_logger
 from app.ingest.mf import CSV_TEMPLATE
 from app.schemas.portfolio import (
+    CapitalGainsReport,
+    HarvestPlan,
     HoldingDetail,
     MfImportSummary,
     PortfolioHistory,
     PortfolioSummary,
 )
 from app.services.portfolio import PortfolioService
+from app.services.tax import TaxService
 
 log = get_logger(__name__)
 
@@ -43,6 +46,29 @@ async def history(session: SessionDep, user_id: UserIdDep) -> PortfolioHistory:
 @router.get("/holdings/{isin}", response_model=HoldingDetail)
 async def holding(isin: str, session: SessionDep, user_id: UserIdDep) -> HoldingDetail:
     return await PortfolioService(session, user_id).holding_detail(isin.upper())
+
+
+@router.get(
+    "/capital-gains",
+    response_model=CapitalGainsReport,
+    summary="Realised capital gains and estimated tax for a financial year",
+)
+async def capital_gains(
+    session: SessionDep,
+    user_id: UserIdDep,
+    fy: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}$", examples=["2025-26"])] = None,
+    slab_rate_pct: Annotated[float | None, Query(ge=0, le=45)] = None,
+) -> CapitalGainsReport:
+    return await TaxService(session, user_id).capital_gains(fy, slab_rate_pct)
+
+
+@router.get(
+    "/tax-harvest",
+    response_model=HarvestPlan,
+    summary="Long-term equity gain still bookable tax-free this year, and which units book it",
+)
+async def tax_harvest(session: SessionDep, user_id: UserIdDep) -> HarvestPlan:
+    return await TaxService(session, user_id).harvest()
 
 
 @router.get("/template.csv", summary="CSV template for importing fund transactions")

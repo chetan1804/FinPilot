@@ -103,3 +103,89 @@ class MfImportSummary(BaseModel):
     rows_invalid: int
     schemes_added: int
     errors: list[dict[str, object]]
+
+
+# ------------------------------------------------------------------ capital gains (ADR-0018)
+
+TaxClass = Literal["equity", "debt", "other"]
+
+
+class RealisedGainOut(BaseModel):
+    isin: str
+    scheme_name: str
+    tax_class: TaxClass
+    bought_on: date | None = Field(description="None: no purchase on record for these units.")
+    sold_on: date
+    units: Decimal
+    cost: Decimal
+    proceeds: Decimal
+    gain: Decimal
+    term: Literal["short", "long"]
+    rate: str = Field(description='Tax rate, e.g. "12.5%", or "slab".')
+
+
+class TaxableBucket(BaseModel):
+    term: Literal["short", "long"]
+    group: Literal["equity", "non_equity"]
+    rate: str
+    amount: Decimal = Field(description="Taxable after set-off and the LTCG exemption, rupees.")
+
+
+class CapitalGainsReport(BaseModel):
+    fy: str = Field(description="Financial year, e.g. 2025-26.")
+    slab_rate_pct: Decimal
+    stcg_equity: Decimal
+    ltcg_equity: Decimal
+    stcg_slab: Decimal = Field(description="Short-term gains on non-equity funds (slab rate).")
+    ltcg_other: Decimal = Field(description="Long-term gains on non-equity funds.")
+    st_losses: Decimal
+    lt_losses: Decimal
+    ltcg_exemption: Decimal
+    exemption_used: Decimal
+    exemption_left: Decimal
+    taxable: list[TaxableBucket]
+    estimated_tax: Decimal = Field(description="Before surcharge and cess.")
+    realised: list[RealisedGainOut]
+    available_years: list[str]
+    notes: list[str]
+
+
+class UnrealisedFund(BaseModel):
+    isin: str
+    scheme_name: str
+    tax_class: TaxClass
+    value: Decimal
+    lt_value: Decimal
+    lt_gain: Decimal
+    st_value: Decimal
+    st_gain: Decimal
+    locked_value: Decimal = Field(description="ELSS units still in their 3-year lock-in.")
+    unlocks_on: date | None = Field(description="When the next locked ELSS units unlock.")
+    next_long_term_on: date | None = Field(
+        description="When the next short-term units turn long term; None if never or none left."
+    )
+    next_long_term_gain: Decimal | None
+
+
+class HarvestStepOut(BaseModel):
+    isin: str
+    scheme_name: str
+    units: Decimal
+    amount: Decimal = Field(description="Sale value at the latest NAV, rupees.")
+    gain: Decimal = Field(description="Long-term gain this sale books, rupees.")
+
+
+class HarvestPlan(BaseModel):
+    fy: str
+    as_of: date
+    ltcg_exemption: Decimal
+    realised_ltcg: Decimal = Field(description="Long-term equity gain already booked this FY.")
+    room: Decimal = Field(description="Exemption still unused, rupees.")
+    steps: list[HarvestStepOut]
+    total_gain: Decimal
+    tax_avoided: Decimal = Field(
+        description="12.5% of the gain booked: tax it would cost if realised in a later year "
+        "with no exemption left."
+    )
+    unrealised: list[UnrealisedFund]
+    notes: list[str]
