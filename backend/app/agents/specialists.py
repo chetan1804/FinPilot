@@ -65,6 +65,7 @@ SPECIALISTS: dict[str, Specialist] = {
             "project_sip",
             "net_worth_status",
             "add_net_worth_item",
+            "portfolio_health",
         ),
     ),
     "tax": Specialist(

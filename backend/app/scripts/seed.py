@@ -36,6 +36,7 @@ from app.db.models import (
 from app.db.reference import system_category_id
 from app.db.session import Database
 from app.ingest.mf import MfRecord, ParsedStatement
+from app.portfolio.analytics import asset_class, plan_of
 from app.portfolio.tax import fy_of
 from app.repositories.finance import TransactionRepository
 from app.repositories.networth import NetWorthRepository
@@ -45,6 +46,8 @@ from app.schemas.finance import AccountCreate
 from app.scripts.synthetic import (
     DEMO_PASSWORD,
     MF_AMC,
+    MF_EXPENSE_RATIOS,
+    MF_HOLDINGS,
     MF_SCHEMES,
     PERSONAS,
     Persona,
@@ -209,9 +212,31 @@ async def seed_net_worth(db: Database, persona: Persona, uid: uuid.UUID, end: da
     return len(rows)
 
 
+async def seed_fund_data(db: Database, end: date) -> None:
+    """Shared reference data for the demo schemes (ADR-0021): every scheme row, including ones
+    no persona holds (the direct twin of a regular plan), expense ratios and top holdings.
+    Idempotent, so it also back-fills databases seeded before this existed."""
+    async with db.session() as s:
+        repo = PortfolioRepository(s)
+        await repo.add_schemes([
+            {"isin": sc.isin, "name": sc.name, "amc": MF_AMC, "category": sc.category,
+             "asset_class": asset_class(sc.category, sc.name), "plan": plan_of(sc.name)}
+            for sc in MF_SCHEMES
+        ])  # fmt: skip
+        await repo.set_expense_ratios(
+            {isin: Decimal(str(ter)) for isin, ter in MF_EXPENSE_RATIOS.items()}
+        )
+        disclosed = date(end.year, end.month, 1) - timedelta(days=1)
+        for isin, rows in MF_HOLDINGS.items():
+            await repo.replace_holdings(
+                isin, disclosed, [(h, sector, Decimal(str(w))) for h, sector, w in rows]
+            )
+
+
 async def run(if_empty: bool, reset: bool, end: date) -> None:
     db = Database(get_settings())
     try:
+        await seed_fund_data(db, end)
         async with db.session() as s:
             users = UserRepository(s)
             existing = [await users.by_email(p.email) for p in PERSONAS]

@@ -15,7 +15,7 @@ from sqlalchemy import text
 
 from app.core.settings import Settings
 from app.db.session import Database
-from app.scripts.seed import seed_persona
+from app.scripts.seed import seed_fund_data, seed_persona
 from app.scripts.synthetic import PERSONAS
 
 os.environ.setdefault("FINPILOT_TODAY", "2026-12-10")
@@ -121,6 +121,7 @@ async def seeded(settings: Settings) -> dict[str, uuid.UUID]:
         async with db.session() as s:
             for p in PERSONAS:
                 await s.execute(text("DELETE FROM users WHERE email = :e"), {"e": p.email})
+        await seed_fund_data(db, date(2026, 11, 30))
         for p in PERSONAS:
             await seed_persona(db, p, date(2026, 11, 30))
         async with db.session() as s:
