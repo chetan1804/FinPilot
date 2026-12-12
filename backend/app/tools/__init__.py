@@ -15,6 +15,7 @@ from app.tools.simulation_tools import SIM_TOOLS
 from app.tools.sql_tool import SQL_TOOLS
 from app.tools.tax_saver_tools import TAX_SAVER_TOOLS
 from app.tools.tax_tools import TAX_TOOLS
+from app.tools.upcoming_tools import UPCOMING_TOOLS
 
 
 def default_registry() -> ToolRegistry:
@@ -31,6 +32,7 @@ def default_registry() -> ToolRegistry:
             *HEALTH_TOOLS,
             *GOAL_TOOLS,
             *RETIREMENT_TOOLS,
+            *UPCOMING_TOOLS,
             *ACTION_TOOLS,
         ]
     )

@@ -8,6 +8,7 @@ import { CapitalGainsCard, TaxHarvestCard } from "@/components/tax";
 import { GoalPlanCard, SipCalcCard } from "@/components/goal-planner";
 import { NetWorthCard } from "@/components/net-worth";
 import { RetirementCard } from "@/components/retirement";
+import { UpcomingCard } from "@/components/upcoming";
 import { PortfolioHealthCard } from "@/components/portfolio-health";
 import { TaxSaverCard } from "@/components/tax-saver";
 import { type PrepayResult, WhatIfCard } from "@/components/what-if";
@@ -405,6 +406,9 @@ export function UiBlock({ ui }: { ui: Record<string, unknown> }) {
   }
   if (type === "retirement") {
     return <RetirementCard ui={ui} />;
+  }
+  if (type === "upcoming") {
+    return <UpcomingCard ui={ui} />;
   }
   if (type === "sip_calc") {
     return <SipCalcCard ui={ui} />;

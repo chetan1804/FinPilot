@@ -122,3 +122,9 @@ def test_goal_tools_become_cards() -> None:
 def test_retirement_becomes_a_card() -> None:
     ui = ui_payload("retirement_status", {"headline": "R", "summary": {"status": "behind"}})
     assert ui is not None and ui["type"] == "retirement" and ui["summary"]["status"] == "behind"
+
+
+def test_upcoming_payments_become_a_card() -> None:
+    items = [{"date": "2026-12-10", "name": f"P{i}"} for i in range(12)]
+    ui = ui_payload("upcoming_payments", {"headline": "U", "summary": {"days": 30}, "items": items})
+    assert ui is not None and ui["type"] == "upcoming" and len(ui["items"]) == 8

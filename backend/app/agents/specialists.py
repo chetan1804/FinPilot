@@ -33,7 +33,13 @@ SPECIALISTS: dict[str, Specialist] = {
     "insights": Specialist(
         "insights",
         "insights/system",
-        ("find_subscriptions", "detect_anomalies", "forecast_month_end", "list_transactions"),
+        (
+            "find_subscriptions",
+            "detect_anomalies",
+            "forecast_month_end",
+            "list_transactions",
+            "upcoming_payments",
+        ),
     ),
     "planner": Specialist(
         "planner",

@@ -97,6 +97,7 @@ class NetWorthService:
                     as_of=it.as_of,
                     rate_pct=it.rate_pct,
                     emi=r0(it.emi) if it.emi is not None else None,
+                    emi_day=it.emi_day,
                     account_id=it.account_id,
                     method=v.method,
                     months_left=months_left,
@@ -234,6 +235,7 @@ class NetWorthService:
                 as_of=as_of,
                 rate_pct=body.rate_pct,
                 emi=body.emi,
+                emi_day=body.emi_day,
                 account_id=body.account_id,
             )
         )
@@ -247,6 +249,7 @@ class NetWorthService:
         item.as_of = await self._check(body)
         item.side, item.kind, item.name = body.side, body.kind, body.name.strip()
         item.amount, item.rate_pct, item.emi = body.amount, body.rate_pct, body.emi
+        item.emi_day = body.emi_day
         item.account_id = body.account_id
         await self.s.flush()
         return await self._line(item.id)

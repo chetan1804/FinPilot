@@ -31,6 +31,7 @@ class NetWorthLine(BaseModel):
     as_of: date | None
     rate_pct: Decimal | None = None
     emi: Decimal | None = None
+    emi_day: int | None = None
     account_id: uuid.UUID | None = None
     method: str
     months_left: int | None = Field(default=None, description="EMIs left, for loans with an EMI.")
@@ -74,6 +75,7 @@ class NetWorthItemIn(BaseModel):
     as_of: date | None = Field(default=None, description="Defaults to today.")
     rate_pct: Decimal | None = Field(default=None, ge=0, le=50)
     emi: Decimal | None = Field(default=None, gt=0)
+    emi_day: int | None = Field(default=None, ge=1, le=31, description="Day the EMI is debited.")
     account_id: uuid.UUID | None = None
 
     @model_validator(mode="after")
@@ -83,6 +85,8 @@ class NetWorthItemIn(BaseModel):
             raise ValueError(f"kind must be one of {', '.join(kinds)} for a {self.side}")
         if self.emi is not None and self.side == "asset":
             raise ValueError("emi applies to liabilities only")
+        if self.emi_day is not None and self.emi is None:
+            raise ValueError("emi_day needs an emi")
         if self.account_id is not None and self.kind != "bank":
             raise ValueError("only a bank balance can be linked to an account")
         return self

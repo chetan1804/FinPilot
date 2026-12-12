@@ -36,6 +36,12 @@ Anthropic, OpenAI, Bedrock, Gemini/Vertex or Groq by changing one setting.
   - Shows the monthly SIP needed and how long the money lasts.
   - Try retiring 5 years earlier or later.
   - Ask in chat: "can I retire at 55?"
+- **Upcoming payments.** Everything due in the next 7 to 90 days, by date.
+  - SIPs per fund, loan EMIs, rent and bills, subscriptions, and income tax dates.
+  - Totals for the next 7 days and the whole window, by type and by week.
+  - Checks the bank balance left after the payments, and warns when it runs low.
+  - Payments expected since your last import are shown as "not imported yet", not missed.
+  - Ask in chat: "what's due this week?"
 - **Goal planner.** For each savings goal: the monthly SIP it needs, and whether you are on
   track.
   - The target grows with inflation, and the SIP can step up every year.
@@ -205,6 +211,7 @@ Each significant choice has an ADR in [docs/adr](docs/adr):
 | [0021](docs/adr/0021-portfolio-health.md) | Portfolio health check: costs, regular vs direct, overlap, concentration |
 | [0022](docs/adr/0022-goal-planner.md) | Goal planner: required SIP from linked funds, with inflation and step-up |
 | [0023](docs/adr/0023-retirement-planner.md) | Retirement planner: corpus from today's spending, counting EPF, PPF, NPS and funds |
+| [0024](docs/adr/0024-upcoming-payments.md) | Upcoming payments: recurring debits, SIPs, loan EMIs and tax dates in one list |
 
 ## Repository layout
 
@@ -219,7 +226,9 @@ backend/app/
   llm/          LiteLLM gateway, budgets, semantic cache
   rag/          chunking, ingestion, hybrid retrieval, reranking, curated KB
   ml/           categorization, subscriptions, anomalies, forecast
-  sim/          what-if projections (EMI, prepay vs invest, SIP) goal planning (required SIP) and retirement
+  sim/          what-if projections (EMI, prepay vs invest, SIP), goal planning (required SIP)
+                and retirement (corpus needed, how long it lasts)
+  schedule/     upcoming payment dates from recurring series, and income tax dates
   portfolio/    fund maths (FIFO lots, XIRR, SIP detection, asset class), capital gains tax
                 and the health check (overlap, look-through exposure, regular vs direct cost)
   taxes/        income tax (old and new regime, 87A, section caps) and deduction detection
