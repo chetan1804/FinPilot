@@ -224,6 +224,7 @@ def test_default_registry_specs_are_valid_function_schemas() -> None:
         "portfolio_health",
         "goal_plan_status",
         "required_sip",
+        "retirement_status",
     }
     assert set(reg.names()) == expected
     writes = {n for n in reg.names() if reg.get(n).requires_approval}

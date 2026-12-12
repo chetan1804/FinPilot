@@ -30,6 +30,12 @@ Anthropic, OpenAI, Bedrock, Gemini/Vertex or Groq by changing one setting.
   - How much long-term gain you can still book tax-free this year, which units would book it,
     and when more units turn long term. ELSS units in their 3-year lock-in are left out.
   - Ask in chat: "what are my capital gains this year?", "how much LTCG can I harvest?"
+- **Retirement planner.** How big a corpus you need to retire, and whether you are on track.
+  - Living costs come from your spending (without EMIs) and grow with inflation.
+  - Counts EPF, PPF and NPS from net worth, plus the funds and SIPs you set aside.
+  - Shows the monthly SIP needed and how long the money lasts.
+  - Try retiring 5 years earlier or later.
+  - Ask in chat: "can I retire at 55?"
 - **Goal planner.** For each savings goal: the monthly SIP it needs, and whether you are on
   track.
   - The target grows with inflation, and the SIP can step up every year.
@@ -198,6 +204,7 @@ Each significant choice has an ADR in [docs/adr](docs/adr):
 | [0020](docs/adr/0020-net-worth.md) | Net worth: items valued forward from a date, snapshots for the trend |
 | [0021](docs/adr/0021-portfolio-health.md) | Portfolio health check: costs, regular vs direct, overlap, concentration |
 | [0022](docs/adr/0022-goal-planner.md) | Goal planner: required SIP from linked funds, with inflation and step-up |
+| [0023](docs/adr/0023-retirement-planner.md) | Retirement planner: corpus from today's spending, counting EPF, PPF, NPS and funds |
 
 ## Repository layout
 
@@ -212,7 +219,7 @@ backend/app/
   llm/          LiteLLM gateway, budgets, semantic cache
   rag/          chunking, ingestion, hybrid retrieval, reranking, curated KB
   ml/           categorization, subscriptions, anomalies, forecast
-  sim/          what-if projections (EMI, prepay vs invest, SIP) and goal planning (required SIP)
+  sim/          what-if projections (EMI, prepay vs invest, SIP) goal planning (required SIP) and retirement
   portfolio/    fund maths (FIFO lots, XIRR, SIP detection, asset class), capital gains tax
                 and the health check (overlap, look-through exposure, regular vs direct cost)
   taxes/        income tax (old and new regime, 87A, section caps) and deduction detection

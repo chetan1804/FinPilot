@@ -448,3 +448,50 @@ test("goal planner shows each goal's SIP gap, saves a plan and runs the calculat
   await expect(page.getByText("₹14,619")).toBeVisible();
   await expect(page.getByText("(synthetic)")).toHaveCount(0);
 });
+
+test("retirement planner shows the corpus gap, tries another age and saves the plan", async ({ page, backend }) => {
+  const plan = { birth_year: 1992, retire_age: 58, life_expectancy: 85, monthly_expenses: null, inflation_pct: "6.00", pre_return_pct: "12.00",
+    post_return_pct: "7.00", step_up_pct: "5.00", monthly_contribution: "9600.00", isins: ["INF0DEMO0006"] };
+  const base = {
+    as_of: "2026-12-12", status: "behind", age: 34, retire_age: 58, life_expectancy: 85, years_to_retire: 24, monthly_expenses: "82779", expenses_source: "spending",
+    expenses_at_retirement: "335167", corpus_needed: "95959171", corpus_today: "1289600", corpus_future: "9462804", monthly_sip: "9600", projected: "30194728",
+    required_sip: "40052", extra_sip: "30452", progress_pct: "31.5", lasts_until_age: "66.2", inflation_pct: "6.00", pre_return_pct: "12.00", post_return_pct: "7.00",
+    step_up_pct: "5.00", plan,
+    sources: [
+      { kind: "epf", name: "EPF balance", value: "661761", rate_pct: "8.25" },
+      { kind: "fund", name: "Demo ELSS Tax Saver Fund - Direct Growth (synthetic)", value: "177173", rate_pct: "12.00" },
+    ],
+    options: [
+      { retire_age: 53, corpus_needed: "83103372", projected: "1", required_sip: "69973", status: "behind" },
+      { retire_age: 58, corpus_needed: "95959171", projected: "1", required_sip: "40052", status: "behind" },
+      { retire_age: 63, corpus_needed: "107023458", projected: "1", required_sip: "22596", status: "behind" },
+    ],
+    notes: ["an illustration under the stated inflation and returns, not a forecast"],
+  };
+  backend.json.set("GET /retirement", base);
+  backend.json.set("GET /portfolio", { holdings: [{ isin: "INF0DEMO0006", scheme_name: "Demo ELSS Tax Saver Fund - Direct Growth (synthetic)", current_value: "177173" }] });
+  backend.json.set("GET /goals/plan", { goals: [] });
+  backend.json.set("PUT /retirement", { ...base, retire_age: 60 });
+
+  await page.goto("/retirement");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Retirement planner");
+  await expect(page.getByText("₹9.60 Cr")).toBeVisible();
+  await expect(page.getByText("age 66")).toBeVisible();
+  await expect(page.getByText("₹30,452 more")).toBeVisible();
+  await expect(page.getByText("Demo ELSS Tax Saver Fund").first()).toBeVisible();
+
+  const tried = page.waitForRequest((r) => r.url().includes("/retirement?retire_age=63"));
+  await page.getByRole("button", { name: /Retire at 63/ }).click();
+  await tried;
+
+  await page.getByRole("button", { name: "Edit retirement plan" }).click();
+  const form = page.getByRole("form", { name: "Retirement plan" });
+  await form.getByLabel("Retire at age").fill("60");
+  const put = page.waitForRequest((r) => r.url().endsWith("/retirement") && r.method() === "PUT");
+  await form.getByRole("button", { name: "Save plan" }).click();
+  const body = (await put).postDataJSON();
+  expect(body.retire_age).toBe(60);
+  expect(body.monthly_expenses).toBeNull();
+  expect(body.isins).toEqual(["INF0DEMO0006"]);
+  await expect(page.getByText("(synthetic)")).toHaveCount(0);
+});

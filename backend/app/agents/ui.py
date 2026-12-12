@@ -2,7 +2,7 @@
 
 The frontend renders ``ui`` payloads as components: bar_chart, line_chart, table, stat,
 what_if, portfolio, capital_gains, tax_harvest, tax_saver, net_worth, portfolio_health,
-goal_plan, sip_calc, proposal_card. Shapes are
+goal_plan, sip_calc, retirement, proposal_card. Shapes are
 deliberately small and chart-library agnostic.
 """
 
@@ -249,6 +249,14 @@ def ui_payload(tool: str, out: dict[str, Any]) -> dict[str, Any] | None:
             "goals": out.get("goals", [])[:MAX_ROWS],
             "total_required_sip": out.get("total_required_sip"),
             "total_current_sip": out.get("total_current_sip"),
+        }
+    if tool == "retirement_status":
+        return {
+            "type": "retirement",
+            "title": "Retirement plan",
+            "headline": out.get("headline"),
+            "summary": out.get("summary", {}),
+            "options": out.get("options", []),
         }
     if tool == "required_sip":
         keys = ("months", "target_today", "target_future", "required_sip")

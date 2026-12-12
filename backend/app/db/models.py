@@ -313,6 +313,44 @@ class Goal(UUIDPk, Timestamped, Base):
     )
 
 
+class RetirementPlan(Base):
+    """A user's retirement plan (ADR-0023): one per user. Funds in ``isins`` count toward it
+    (a fund already linked to a goal does not); EPF, PPF and NPS come from net worth."""
+
+    __tablename__ = "retirement_plans"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    birth_year: Mapped[int] = mapped_column(Integer, nullable=False)
+    retire_age: Mapped[int] = mapped_column(Integer, nullable=False, default=60)
+    life_expectancy: Mapped[int] = mapped_column(Integer, nullable=False, default=85)
+    monthly_expenses: Mapped[Decimal | None] = mapped_column(MONEY)  # None: from spending
+    inflation_pct: Mapped[Decimal] = mapped_column(Numeric(4, 2), nullable=False, default=6)
+    pre_return_pct: Mapped[Decimal] = mapped_column(Numeric(4, 2), nullable=False, default=12)
+    post_return_pct: Mapped[Decimal] = mapped_column(Numeric(4, 2), nullable=False, default=7)
+    step_up_pct: Mapped[Decimal] = mapped_column(Numeric(4, 2), nullable=False, default=0)
+    monthly_contribution: Mapped[Decimal] = mapped_column(MONEY, nullable=False, default=0)
+    isins: Mapped[list[str]] = mapped_column(ARRAY(String(12)), nullable=False, default=list)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+    __table_args__ = (
+        CheckConstraint("birth_year BETWEEN 1920 AND 2015", name="birth_year_range"),
+        CheckConstraint(
+            "retire_age BETWEEN 30 AND 80 AND life_expectancy BETWEEN retire_age + 1 AND 105",
+            name="ages",
+        ),
+        CheckConstraint(
+            "inflation_pct BETWEEN 0 AND 15 AND pre_return_pct BETWEEN 0 AND 30 "
+            "AND post_return_pct BETWEEN 0 AND 20 AND step_up_pct BETWEEN 0 AND 50",
+            name="rates",
+        ),
+        CheckConstraint("monthly_contribution >= 0", name="nonnegative_contribution"),
+    )
+
+
 class GoalFund(Base):
     """A fund the user has set aside for a goal (ADR-0022). Its value counts as the goal's
     corpus and its active SIP as the goal's monthly SIP. A fund belongs to one goal at most."""
@@ -690,6 +728,7 @@ RLS_OWNED_TABLES = (
     "net_worth_items",
     "net_worth_snapshots",
     "goal_funds",
+    "retirement_plans",
 )
 #: Tables whose `user_id IS NULL` rows are shared, read-only reference data.
 RLS_SHARED_TABLES = ("categories", "category_rules", "documents", "chunks")

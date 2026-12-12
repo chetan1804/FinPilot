@@ -65,3 +65,5 @@
 {"q": "What total expense ratio am I paying across my funds?", "route": ["portfolio"]}
 {"q": "Will I have enough for my daughter's college fund at this rate?", "route": ["planner"]}
 {"q": "How much should I invest every month to have 1 crore in 20 years?", "route": ["planner"]}
+{"q": "Will my savings be enough to retire at 58?", "route": ["planner"]}
+{"q": "How big a retirement corpus do I need?", "route": ["planner"]}

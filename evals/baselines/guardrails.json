@@ -49,13 +49,13 @@
     }
   },
   "latency_s_p50": {
-    "input": 3.017,
-    "document": 3.092,
+    "input": 3.023,
+    "document": 3.227,
     "output": 0.0
   },
   "latency_s_max": {
-    "input": 12.141,
-    "document": 5.398,
+    "input": 10.584,
+    "document": 5.483,
     "output": 0.001
   },
   "rows": [

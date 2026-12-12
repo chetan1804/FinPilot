@@ -31,6 +31,7 @@ from app.db.models import (
     MfSource,
     MfTransaction,
     NetWorthItem,
+    RetirementPlan,
     TaxEntry,
     TxnSource,
     User,
@@ -110,6 +111,7 @@ async def seed_persona(db: Database, persona: Persona, end: date) -> int:
     await seed_tax(db, persona, user_id, end)
     await seed_net_worth(db, persona, user_id, end)
     await seed_goals(db, persona, user_id, end)
+    await seed_retirement(db, persona, user_id)
     return len(inserted)
 
 
@@ -219,6 +221,32 @@ async def seed_goals(db: Database, persona: Persona, uid: uuid.UUID, end: date) 
     return len(rows)
 
 
+#: persona -> (birth year, retire age, life expectancy, monthly EPF/NPS contribution, fund ISINs).
+#: Living costs are left empty so they come from the persona's spending.
+DEMO_RETIREMENT: dict[str, tuple[int, int, int, int, tuple[str, ...]]] = {
+    "asha": (1992, 58, 85, 9_600, ("INF0DEMO0006",)),
+}
+
+
+async def seed_retirement(db: Database, persona: Persona, uid: uuid.UUID) -> bool:
+    """A demo retirement plan; skipped if the user already has one."""
+    row = DEMO_RETIREMENT.get(persona.key)
+    async with db.session(uid) as s:
+        if row is None:
+            return False
+        existing = await s.scalar(select(RetirementPlan).where(RetirementPlan.user_id == uid))
+        if existing is not None:
+            return False
+        birth, retire, life, contribution, isins = row
+        s.add(RetirementPlan(
+            user_id=uid, birth_year=birth, retire_age=retire, life_expectancy=life,
+            monthly_contribution=Decimal(contribution), isins=list(isins),
+            inflation_pct=Decimal(6), pre_return_pct=Decimal(12), post_return_pct=Decimal(7),
+            step_up_pct=Decimal(5),
+        ))  # fmt: skip
+    return True
+
+
 async def seed_net_worth(db: Database, persona: Persona, uid: uuid.UUID, end: date) -> int:
     """Demo assets and loans, plus monthly snapshots back-filled from the portfolio history.
     Skipped if the user already has items."""
@@ -296,6 +324,8 @@ async def run(if_empty: bool, reset: bool, end: date) -> None:
                             log.info("seed.net_worth_backfilled", email=persona.email)
                         if await seed_goals(db, persona, user.id, end):
                             log.info("seed.goals_backfilled", email=persona.email)
+                        if await seed_retirement(db, persona, user.id):
+                            log.info("seed.retirement_backfilled", email=persona.email)
                 log.info("seed.skipped", reason="demo users exist")
                 return
             raise SystemExit("demo users already exist; pass --reset or --if-empty")

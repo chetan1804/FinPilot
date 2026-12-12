@@ -10,6 +10,7 @@ from app.tools.health_tools import HEALTH_TOOLS
 from app.tools.knowledge_tools import KNOWLEDGE_TOOLS
 from app.tools.networth_tools import NETWORTH_TOOLS
 from app.tools.portfolio_tools import PORTFOLIO_TOOLS
+from app.tools.retirement_tools import RETIREMENT_TOOLS
 from app.tools.simulation_tools import SIM_TOOLS
 from app.tools.sql_tool import SQL_TOOLS
 from app.tools.tax_saver_tools import TAX_SAVER_TOOLS
@@ -29,6 +30,7 @@ def default_registry() -> ToolRegistry:
             *NETWORTH_TOOLS,
             *HEALTH_TOOLS,
             *GOAL_TOOLS,
+            *RETIREMENT_TOOLS,
             *ACTION_TOOLS,
         ]
     )

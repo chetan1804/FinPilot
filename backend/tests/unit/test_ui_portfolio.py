@@ -117,3 +117,8 @@ def test_goal_tools_become_cards() -> None:
     assert ui is not None and ui["type"] == "goal_plan" and ui["goals"] == [{"name": "Car"}]
     calc = ui_payload("required_sip", {"headline": "SIP", "required_sip": "14619", "months": 180})
     assert calc is not None and calc["type"] == "sip_calc" and calc["required_sip"] == "14619"
+
+
+def test_retirement_becomes_a_card() -> None:
+    ui = ui_payload("retirement_status", {"headline": "R", "summary": {"status": "behind"}})
+    assert ui is not None and ui["type"] == "retirement" and ui["summary"]["status"] == "behind"
