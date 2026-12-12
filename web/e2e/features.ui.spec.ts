@@ -537,3 +537,44 @@ test("upcoming payments lists dues by date, warns on a low balance and switches 
   await expect(list.getByText("Car loan")).toHaveCount(0);
   await expect(warning).toHaveCount(0);
 });
+
+test("insurance check shows the cover gap and adds a premium found in the bank", async ({ page, backend }) => {
+  const term = { id: "p1", kind: "term", name: "Demo Life Term Plan (synthetic)", cover: "10000000", premium: "1150", frequency: "monthly", next_due: "2027-01-09", employer: false, yearly_premium: "13800" };
+  const base = {
+    as_of: "2026-12-10",
+    profile: { annual_income: null, dependents: 2, income_multiple: 10, health_target: "1000000" },
+    income: "1740000", income_source: "estimated", policies: [term],
+    life: { status: "short", need: "14827523", income_part: "17400000", loans: "317514", savings: "2889991", have: "10000000", gap: "4827523", share_pct: "67.4" },
+    health: { status: "none", target: "1000000", personal: "0", employer: "0", gap: "1000000" },
+    yearly_premiums: "13800", premiums_pct_income: "0.8",
+    suggestions: [{ kind: "life", name: "LIC Premium", premium: "23560", last_paid: "2026-03-25", times: 1 }],
+    notes: ["Income is estimated from salary credits; enter it for accuracy."],
+  };
+  backend.json.set("GET /insurance", base);
+  backend.json.set("POST /insurance/policies", { ...term, id: "p2", kind: "life", name: "LIC Premium", cover: "500000", premium: "23560", frequency: "yearly", yearly_premium: "23560" });
+
+  await page.goto("/insurance");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Insurance check");
+  await expect(page.getByText("₹1.00 Cr", { exact: true })).toBeVisible();
+  await expect(page.getByText("₹48,27,523 more cover would close the gap.")).toBeVisible();
+  const how = page.getByRole("definition").filter({ hasText: "₹1,48,27,523" });
+  await expect(how).toBeVisible();
+  await expect(page.getByText("No cover", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Add LIC Premium" }).click();
+  const form = page.getByRole("form", { name: "Add policy" });
+  await expect(form.getByLabel("Name")).toHaveValue("LIC Premium");
+  await expect(form.getByLabel("Premium", { exact: true })).toHaveValue("23560");
+  await form.getByLabel("Cover").fill("500000");
+  const post = page.waitForRequest((r) => r.url().endsWith("/insurance/policies") && r.method() === "POST");
+  await form.getByRole("button", { name: "Add" }).click();
+  expect((await post).postDataJSON()).toEqual({ kind: "life", name: "LIC Premium", cover: 500000, premium: 23560, frequency: "yearly", next_due: null, employer: false });
+
+  await page.getByRole("button", { name: "Edit details" }).click();
+  const details = page.getByRole("form", { name: "Insurance details" });
+  await details.getByLabel("Dependents").fill("3");
+  backend.json.set("PUT /insurance/profile", base);
+  const put = page.waitForRequest((r) => r.url().endsWith("/insurance/profile") && r.method() === "PUT");
+  await details.getByRole("button", { name: "Save details" }).click();
+  expect((await put).postDataJSON()).toEqual({ annual_income: null, dependents: 3, income_multiple: 10, health_target: 1000000 });
+});

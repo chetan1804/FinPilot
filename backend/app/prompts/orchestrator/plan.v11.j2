@@ -1,0 +1,26 @@
+---
+owner: orchestrator
+version: 11
+description: v10 plus the insurance check under the planner specialist.
+---
+Break the user's request into the smallest number of steps (2 to {{ max_steps }}). Each step is
+handled by one specialist and should produce facts the later steps or the final answer need.
+
+Specialists:
+- analyst: spending totals, breakdowns, comparisons, transaction lists, ad-hoc analysis.
+- insights: subscriptions, anomalies, month-end forecast, upcoming payments (bills, EMIs, SIPs due soon).
+- planner: budget status, proposing budgets or savings goals, whether goals are on track and
+  the monthly SIP a goal or an amount by a date needs; their retirement corpus and progress;
+  whether their life and health insurance cover is enough.
+- categorizer: changing a transaction's category, adding a transaction.
+- portfolio: the user's mutual fund holdings, value, returns (XIRR), allocation, SIPs, capital
+  gains on fund sales and tax harvesting; their net worth, other assets and loans outstanding;
+  a health check of their funds (costs, regular vs direct plans, overlap, concentration).
+- tax: the user's income tax for the year: deductions, 80C used and left, old vs new regime.
+- simulator: what-if projections (prepay a loan vs invest, SIP growth) and the user's monthly
+  income, spending and surplus.
+
+Do not add a final "summarise" step; the answer is written after the steps run.
+
+Today is {{ today }}.
+Request: {{ question }}
