@@ -367,11 +367,12 @@ test("net worth shows totals, trend and allocation, and adds a loan", async ({ p
   await form.getByLabel("Name").fill("Home loan");
   await form.getByLabel("Outstanding").fill("4000000");
   await form.getByLabel("Interest rate").fill("8.75");
-  await form.getByLabel("EMI").fill("36000");
+  await form.getByLabel("EMI", { exact: true }).fill("36000");
+  await form.getByLabel("EMI day").fill("5");
   await form.getByRole("button", { name: "Add" }).click();
   await expect(page.getByText("229 EMIs left", { exact: false })).toBeVisible();
   expect(backend.requests.find((r) => r.path === "/net-worth/items")?.body).toEqual({
-    side: "liability", kind: "home_loan", name: "Home loan", amount: 4000000, as_of: null, rate_pct: 8.75, emi: 36000, account_id: null,
+    side: "liability", kind: "home_loan", name: "Home loan", amount: 4000000, as_of: null, rate_pct: 8.75, emi: 36000, emi_day: 5, account_id: null,
   });
 });
 
@@ -447,4 +448,133 @@ test("goal planner shows each goal's SIP gap, saves a plan and runs the calculat
   await page.getByRole("button", { name: "Calculate" }).click();
   await expect(page.getByText("₹14,619")).toBeVisible();
   await expect(page.getByText("(synthetic)")).toHaveCount(0);
+});
+
+test("retirement planner shows the corpus gap, tries another age and saves the plan", async ({ page, backend }) => {
+  const plan = { birth_year: 1992, retire_age: 58, life_expectancy: 85, monthly_expenses: null, inflation_pct: "6.00", pre_return_pct: "12.00",
+    post_return_pct: "7.00", step_up_pct: "5.00", monthly_contribution: "9600.00", isins: ["INF0DEMO0006"] };
+  const base = {
+    as_of: "2026-12-12", status: "behind", age: 34, retire_age: 58, life_expectancy: 85, years_to_retire: 24, monthly_expenses: "82779", expenses_source: "spending",
+    expenses_at_retirement: "335167", corpus_needed: "95959171", corpus_today: "1289600", corpus_future: "9462804", monthly_sip: "9600", projected: "30194728",
+    required_sip: "40052", extra_sip: "30452", progress_pct: "31.5", lasts_until_age: "66.2", inflation_pct: "6.00", pre_return_pct: "12.00", post_return_pct: "7.00",
+    step_up_pct: "5.00", plan,
+    sources: [
+      { kind: "epf", name: "EPF balance", value: "661761", rate_pct: "8.25" },
+      { kind: "fund", name: "Demo ELSS Tax Saver Fund - Direct Growth (synthetic)", value: "177173", rate_pct: "12.00" },
+    ],
+    options: [
+      { retire_age: 53, corpus_needed: "83103372", projected: "1", required_sip: "69973", status: "behind" },
+      { retire_age: 58, corpus_needed: "95959171", projected: "1", required_sip: "40052", status: "behind" },
+      { retire_age: 63, corpus_needed: "107023458", projected: "1", required_sip: "22596", status: "behind" },
+    ],
+    notes: ["an illustration under the stated inflation and returns, not a forecast"],
+  };
+  backend.json.set("GET /retirement", base);
+  backend.json.set("GET /portfolio", { holdings: [{ isin: "INF0DEMO0006", scheme_name: "Demo ELSS Tax Saver Fund - Direct Growth (synthetic)", current_value: "177173" }] });
+  backend.json.set("GET /goals/plan", { goals: [] });
+  backend.json.set("PUT /retirement", { ...base, retire_age: 60 });
+
+  await page.goto("/retirement");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Retirement planner");
+  await expect(page.getByText("₹9.60 Cr")).toBeVisible();
+  await expect(page.getByText("age 66")).toBeVisible();
+  await expect(page.getByText("₹30,452 more")).toBeVisible();
+  await expect(page.getByText("Demo ELSS Tax Saver Fund").first()).toBeVisible();
+
+  const tried = page.waitForRequest((r) => r.url().includes("/retirement?retire_age=63"));
+  await page.getByRole("button", { name: /Retire at 63/ }).click();
+  await tried;
+
+  await page.getByRole("button", { name: "Edit retirement plan" }).click();
+  const form = page.getByRole("form", { name: "Retirement plan" });
+  await form.getByLabel("Retire at age").fill("60");
+  const put = page.waitForRequest((r) => r.url().endsWith("/retirement") && r.method() === "PUT");
+  await form.getByRole("button", { name: "Save plan" }).click();
+  const body = (await put).postDataJSON();
+  expect(body.retire_age).toBe(60);
+  expect(body.monthly_expenses).toBeNull();
+  expect(body.isins).toEqual(["INF0DEMO0006"]);
+  await expect(page.getByText("(synthetic)")).toHaveCount(0);
+});
+
+test("upcoming payments lists dues by date, warns on a low balance and switches the window", async ({ page, backend }) => {
+  const due = (date: string, kind: string, name: string, amount: string | null, status = "upcoming", detail: string | null = null) => ({
+    date, kind, name, amount, source: "bank", status, detail,
+  });
+  const base = {
+    as_of: "2026-12-10", days: 30, data_through: "2026-11-28",
+    items: [
+      due("2026-12-05", "subscription", "Netflix", "799", "not_imported"),
+      due("2026-12-12", "subscription", "Spotify", "119"),
+      due("2026-12-15", "tax", "Advance tax, 3rd instalment", null, "upcoming", "75% of the year's tax not covered by TDS"),
+      due("2027-01-05", "emi", "Car loan", "11500"),
+    ],
+    due_7d: "119", due_window: "11619", not_imported_total: "799",
+    by_kind: [{ kind: "emi", label: "Loan EMIs", total: "11500", count: 1 }, { kind: "subscription", label: "Subscriptions", total: "119", count: 1 }],
+    weeks: [{ start: "2026-12-10", total: "119", count: 1 }],
+    bank_balance: "100", after_window: "-11519", low_balance: true,
+    notes: ["Income such as salary isn't counted in the balance check."],
+  };
+  const week = { ...base, days: 7, items: base.items.slice(0, 2), due_window: "119", low_balance: false };
+  backend.json.set("GET /upcoming", base);
+
+  await page.goto("/upcoming");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Upcoming payments");
+  const warning = page.getByRole("alert").filter({ hasText: "bank balance" });
+  await expect(warning).toContainText("below the ₹119 due in the next 7 days");
+  const list = page.getByRole("list", { name: "Upcoming payments" });
+  await expect(list.getByText("Car loan")).toBeVisible();
+  await expect(list.getByText("75% of the year's tax not covered by TDS")).toBeVisible();
+  await expect(list.getByText("Netflix")).toHaveCount(0);
+  await expect(page.getByRole("list", { name: "Not imported yet" }).getByText(/Netflix/)).toBeVisible();
+  await expect(page.getByText("-₹11,519")).toBeVisible();
+
+  backend.json.set("GET /upcoming", week);
+  const asked = page.waitForRequest((r) => r.url().includes("/upcoming?days=7"));
+  await page.getByRole("button", { name: "7 days" }).click();
+  await asked;
+  await expect(page.getByRole("button", { name: "7 days" })).toHaveAttribute("aria-pressed", "true");
+  await expect(list.getByText("Car loan")).toHaveCount(0);
+  await expect(warning).toHaveCount(0);
+});
+
+test("insurance check shows the cover gap and adds a premium found in the bank", async ({ page, backend }) => {
+  const term = { id: "p1", kind: "term", name: "Demo Life Term Plan (synthetic)", cover: "10000000", premium: "1150", frequency: "monthly", next_due: "2027-01-09", employer: false, yearly_premium: "13800" };
+  const base = {
+    as_of: "2026-12-10",
+    profile: { annual_income: null, dependents: 2, income_multiple: 10, health_target: "1000000" },
+    income: "1740000", income_source: "estimated", policies: [term],
+    life: { status: "short", need: "14827523", income_part: "17400000", loans: "317514", savings: "2889991", have: "10000000", gap: "4827523", share_pct: "67.4" },
+    health: { status: "none", target: "1000000", personal: "0", employer: "0", gap: "1000000" },
+    yearly_premiums: "13800", premiums_pct_income: "0.8",
+    suggestions: [{ kind: "life", name: "LIC Premium", premium: "23560", last_paid: "2026-03-25", times: 1 }],
+    notes: ["Income is estimated from salary credits; enter it for accuracy."],
+  };
+  backend.json.set("GET /insurance", base);
+  backend.json.set("POST /insurance/policies", { ...term, id: "p2", kind: "life", name: "LIC Premium", cover: "500000", premium: "23560", frequency: "yearly", yearly_premium: "23560" });
+
+  await page.goto("/insurance");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Insurance check");
+  await expect(page.getByText("₹1.00 Cr", { exact: true })).toBeVisible();
+  await expect(page.getByText("₹48,27,523 more cover would close the gap.")).toBeVisible();
+  const how = page.getByRole("definition").filter({ hasText: "₹1,48,27,523" });
+  await expect(how).toBeVisible();
+  await expect(page.getByText("No cover", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Add LIC Premium" }).click();
+  const form = page.getByRole("form", { name: "Add policy" });
+  await expect(form.getByLabel("Name")).toHaveValue("LIC Premium");
+  await expect(form.getByLabel("Premium", { exact: true })).toHaveValue("23560");
+  await form.getByLabel("Cover").fill("500000");
+  const post = page.waitForRequest((r) => r.url().endsWith("/insurance/policies") && r.method() === "POST");
+  await form.getByRole("button", { name: "Add" }).click();
+  expect((await post).postDataJSON()).toEqual({ kind: "life", name: "LIC Premium", cover: 500000, premium: 23560, frequency: "yearly", next_due: null, employer: false });
+
+  await page.getByRole("button", { name: "Edit details" }).click();
+  const details = page.getByRole("form", { name: "Insurance details" });
+  await details.getByLabel("Dependents").fill("3");
+  backend.json.set("PUT /insurance/profile", base);
+  const put = page.waitForRequest((r) => r.url().endsWith("/insurance/profile") && r.method() === "PUT");
+  await details.getByRole("button", { name: "Save details" }).click();
+  expect((await put).postDataJSON()).toEqual({ annual_income: null, dependents: 3, income_multiple: 10, health_target: 1000000 });
 });

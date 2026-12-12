@@ -28,9 +28,12 @@ from app.db.models import (
     CategorySource,
     Goal,
     GoalFund,
+    InsurancePolicy,
+    InsuranceProfile,
     MfSource,
     MfTransaction,
     NetWorthItem,
+    RetirementPlan,
     TaxEntry,
     TxnSource,
     User,
@@ -110,6 +113,8 @@ async def seed_persona(db: Database, persona: Persona, end: date) -> int:
     await seed_tax(db, persona, user_id, end)
     await seed_net_worth(db, persona, user_id, end)
     await seed_goals(db, persona, user_id, end)
+    await seed_retirement(db, persona, user_id)
+    await seed_insurance(db, persona, user_id, end)
     return len(inserted)
 
 
@@ -165,6 +170,8 @@ async def seed_tax(db: Database, persona: Persona, uid: uuid.UUID, end: date) ->
 
 #: persona -> (side, kind, name, amount, rate %, EMI, linked to the savings account).
 #: Synthetic figures, dated at the start of the seeded year so the trend can be back-filled.
+#: loan name -> day of the month its EMI is debited
+DEMO_EMI_DAYS = {"Car loan": 5, "Education loan": 10}
 DEMO_NET_WORTH: dict[str, list[tuple[str, str, str, int, float | None, int | None, bool]]] = {
     "asha": [
         ("asset", "bank", "HDFC Savings", 85_000, None, None, True),
@@ -219,6 +226,63 @@ async def seed_goals(db: Database, persona: Persona, uid: uuid.UUID, end: date) 
     return len(rows)
 
 
+#: persona -> (birth year, retire age, life expectancy, monthly EPF/NPS contribution, fund ISINs).
+#: Living costs are left empty so they come from the persona's spending.
+DEMO_RETIREMENT: dict[str, tuple[int, int, int, int, tuple[str, ...]]] = {
+    "asha": (1992, 58, 85, 9_600, ("INF0DEMO0006",)),
+}
+
+
+async def seed_retirement(db: Database, persona: Persona, uid: uuid.UUID) -> bool:
+    """A demo retirement plan; skipped if the user already has one."""
+    row = DEMO_RETIREMENT.get(persona.key)
+    async with db.session(uid) as s:
+        if row is None:
+            return False
+        existing = await s.scalar(select(RetirementPlan).where(RetirementPlan.user_id == uid))
+        if existing is not None:
+            return False
+        birth, retire, life, contribution, isins = row
+        s.add(RetirementPlan(
+            user_id=uid, birth_year=birth, retire_age=retire, life_expectancy=life,
+            monthly_contribution=Decimal(contribution), isins=list(isins),
+            inflation_pct=Decimal(6), pre_return_pct=Decimal(12), post_return_pct=Decimal(7),
+            step_up_pct=Decimal(5),
+        ))  # fmt: skip
+    return True
+
+
+#: persona -> (dependents, policies: kind, name, cover, premium, frequency, due in days, employer)
+DEMO_INSURANCE: dict[str, tuple[int, list[tuple[str, str, int, int, str, int | None, bool]]]] = {
+    "asha": (2, [
+        ("term", "Demo Life Term Plan (synthetic)", 10_000_000, 1_150, "monthly", 9, False),
+        ("health", "Employer group health (synthetic)", 500_000, 0, "yearly", None, True),
+    ]),
+}  # fmt: skip
+
+
+async def seed_insurance(db: Database, persona: Persona, uid: uuid.UUID, end: date) -> bool:
+    """Demo policies and an insurance profile; skipped if the user already has a profile.
+    The LIC premium in the demo bank data is left out on purpose, so it shows as found."""
+    row = DEMO_INSURANCE.get(persona.key)
+    async with db.session(uid) as s:
+        if row is None:
+            return False
+        existing = await s.scalar(select(InsuranceProfile).where(InsuranceProfile.user_id == uid))
+        if existing is not None:
+            return False
+        dependents, policies = row
+        s.add(InsuranceProfile(user_id=uid, dependents=dependents, income_multiple=10,
+                               health_target=Decimal(1_000_000)))  # fmt: skip
+        for kind, name, cover, premium, frequency, due_in, employer in policies:
+            s.add(InsurancePolicy(
+                user_id=uid, kind=kind, name=name, cover=Decimal(cover), premium=Decimal(premium),
+                frequency=frequency, employer=employer,
+                next_due=end + timedelta(days=due_in) if due_in is not None else None,
+            ))  # fmt: skip
+    return True
+
+
 async def seed_net_worth(db: Database, persona: Persona, uid: uuid.UUID, end: date) -> int:
     """Demo assets and loans, plus monthly snapshots back-filled from the portfolio history.
     Skipped if the user already has items."""
@@ -236,7 +300,8 @@ async def seed_net_worth(db: Database, persona: Persona, uid: uuid.UUID, end: da
         for side, kind, name, amount, rate, emi, linked in rows:
             s.add(NetWorthItem(
                 user_id=uid, side=side, kind=kind, name=name, amount=amount, as_of=start,
-                rate_pct=rate, emi=emi, account_id=savings if linked else None,
+                rate_pct=rate, emi=emi, emi_day=DEMO_EMI_DAYS.get(name) if emi else None,
+                account_id=savings if linked else None,
             ))  # fmt: skip
         await s.flush()
         svc = NetWorthService(s, uid)
@@ -296,6 +361,10 @@ async def run(if_empty: bool, reset: bool, end: date) -> None:
                             log.info("seed.net_worth_backfilled", email=persona.email)
                         if await seed_goals(db, persona, user.id, end):
                             log.info("seed.goals_backfilled", email=persona.email)
+                        if await seed_retirement(db, persona, user.id):
+                            log.info("seed.retirement_backfilled", email=persona.email)
+                        if await seed_insurance(db, persona, user.id, end):
+                            log.info("seed.insurance_backfilled", email=persona.email)
                 log.info("seed.skipped", reason="demo users exist")
                 return
             raise SystemExit("demo users already exist; pass --reset or --if-empty")

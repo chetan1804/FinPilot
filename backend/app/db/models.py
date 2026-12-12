@@ -313,6 +313,95 @@ class Goal(UUIDPk, Timestamped, Base):
     )
 
 
+class RetirementPlan(Base):
+    """A user's retirement plan (ADR-0023): one per user. Funds in ``isins`` count toward it
+    (a fund already linked to a goal does not); EPF, PPF and NPS come from net worth."""
+
+    __tablename__ = "retirement_plans"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    birth_year: Mapped[int] = mapped_column(Integer, nullable=False)
+    retire_age: Mapped[int] = mapped_column(Integer, nullable=False, default=60)
+    life_expectancy: Mapped[int] = mapped_column(Integer, nullable=False, default=85)
+    monthly_expenses: Mapped[Decimal | None] = mapped_column(MONEY)  # None: from spending
+    inflation_pct: Mapped[Decimal] = mapped_column(Numeric(4, 2), nullable=False, default=6)
+    pre_return_pct: Mapped[Decimal] = mapped_column(Numeric(4, 2), nullable=False, default=12)
+    post_return_pct: Mapped[Decimal] = mapped_column(Numeric(4, 2), nullable=False, default=7)
+    step_up_pct: Mapped[Decimal] = mapped_column(Numeric(4, 2), nullable=False, default=0)
+    monthly_contribution: Mapped[Decimal] = mapped_column(MONEY, nullable=False, default=0)
+    isins: Mapped[list[str]] = mapped_column(ARRAY(String(12)), nullable=False, default=list)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+    __table_args__ = (
+        CheckConstraint("birth_year BETWEEN 1920 AND 2015", name="birth_year_range"),
+        CheckConstraint(
+            "retire_age BETWEEN 30 AND 80 AND life_expectancy BETWEEN retire_age + 1 AND 105",
+            name="ages",
+        ),
+        CheckConstraint(
+            "inflation_pct BETWEEN 0 AND 15 AND pre_return_pct BETWEEN 0 AND 30 "
+            "AND post_return_pct BETWEEN 0 AND 20 AND step_up_pct BETWEEN 0 AND 50",
+            name="rates",
+        ),
+        CheckConstraint("monthly_contribution >= 0", name="nonnegative_contribution"),
+    )
+
+
+class InsurancePolicy(UUIDPk, Timestamped, Base):
+    """A policy the user holds (ADR-0025): term, health, other life cover or personal accident.
+    ``employer`` marks group cover through a job, which ends when the job does."""
+
+    __tablename__ = "insurance_policies"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    kind: Mapped[str] = mapped_column(String(10), nullable=False)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    cover: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
+    premium: Mapped[Decimal] = mapped_column(MONEY, nullable=False, default=0)
+    frequency: Mapped[str] = mapped_column(String(12), nullable=False, default="yearly")
+    next_due: Mapped[date | None] = mapped_column(Date)
+    employer: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+    __table_args__ = (
+        CheckConstraint("kind IN ('term', 'health', 'life', 'accident')", name="valid_kind"),
+        CheckConstraint(
+            "frequency IN ('monthly', 'quarterly', 'half_yearly', 'yearly')", name="valid_frequency"
+        ),
+        CheckConstraint("cover > 0 AND premium >= 0", name="amounts"),
+    )
+
+
+class InsuranceProfile(Base):
+    """What the insurance check needs besides the policies (ADR-0025): one row per user."""
+
+    __tablename__ = "insurance_profiles"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    annual_income: Mapped[Decimal | None] = mapped_column(MONEY)  # None: from the tax profile
+    dependents: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    income_multiple: Mapped[int] = mapped_column(Integer, nullable=False, default=10)
+    health_target: Mapped[Decimal] = mapped_column(MONEY, nullable=False, default=1_000_000)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "dependents BETWEEN 0 AND 20 AND income_multiple BETWEEN 1 AND 30 "
+            "AND health_target > 0 AND (annual_income IS NULL OR annual_income >= 0)",
+            name="ranges",
+        ),
+    )
+
+
 class GoalFund(Base):
     """A fund the user has set aside for a goal (ADR-0022). Its value counts as the goal's
     corpus and its active SIP as the goal's monthly SIP. A fund belongs to one goal at most."""
@@ -509,6 +598,7 @@ class NetWorthItem(UUIDPk, Timestamped, Base):
     as_of: Mapped[date] = mapped_column(Date, nullable=False)
     rate_pct: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
     emi: Mapped[Decimal | None] = mapped_column(MONEY)
+    emi_day: Mapped[int | None] = mapped_column(Integer)  # day of month the EMI is debited
     account_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("accounts.id", ondelete="SET NULL")
     )
@@ -518,6 +608,7 @@ class NetWorthItem(UUIDPk, Timestamped, Base):
         CheckConstraint("amount >= 0", name="nonnegative_amount"),
         CheckConstraint("rate_pct IS NULL OR (rate_pct >= 0 AND rate_pct <= 50)", name="rate"),
         CheckConstraint("emi IS NULL OR emi > 0", name="positive_emi"),
+        CheckConstraint("emi_day IS NULL OR emi_day BETWEEN 1 AND 31", name="emi_day_range"),
     )
 
 
@@ -690,6 +781,9 @@ RLS_OWNED_TABLES = (
     "net_worth_items",
     "net_worth_snapshots",
     "goal_funds",
+    "retirement_plans",
+    "insurance_policies",
+    "insurance_profiles",
 )
 #: Tables whose `user_id IS NULL` rows are shared, read-only reference data.
 RLS_SHARED_TABLES = ("categories", "category_rules", "documents", "chunks")

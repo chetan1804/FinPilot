@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Brain, ChartColumn, ChartPie, FileText, Goal, LayoutDashboard, Landmark, LogOut, Menu, MessageSquare, ReceiptIndianRupee, Scale, Target, X } from "lucide-react";
+import { ArrowLeftRight, Brain, CalendarClock, ChartColumn, ChartPie, FileText, Goal, LayoutDashboard, ShieldCheck, Landmark, LogOut, Menu, MessageSquare, ReceiptIndianRupee, Scale, Sunset, Target, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -15,6 +15,9 @@ const LINKS = [
   { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
   { href: "/budgets", label: "Budgets & goals", icon: Target },
   { href: "/goals", label: "Goal planner", icon: Goal },
+  { href: "/retirement", label: "Retirement", icon: Sunset },
+  { href: "/upcoming", label: "Upcoming payments", icon: CalendarClock },
+  { href: "/insurance", label: "Insurance", icon: ShieldCheck },
   { href: "/portfolio", label: "Portfolio", icon: ChartPie },
   { href: "/net-worth", label: "Net worth", icon: Landmark },
   { href: "/tax", label: "Tax", icon: ReceiptIndianRupee },
