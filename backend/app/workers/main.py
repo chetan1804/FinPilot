@@ -23,6 +23,7 @@ from app.memory.store import PgMemoryStore
 from app.observability.tracing import setup_tracing
 from app.rag.ingest import IngestService
 from app.services.categorization import CategorizationService
+from app.services.portfolio import NavRefreshService
 
 log = get_logger(__name__)
 
@@ -108,6 +109,29 @@ async def embed_documents(ctx: dict[str, Any], user_id: str) -> int:
     return n
 
 
+async def refresh_navs(ctx: dict[str, Any]) -> dict[str, int]:
+    """Download AMFI's daily NAV file and store today's NAV for every scheme a user holds."""
+    import httpx
+
+    from app.ingest.mf import parse_amfi_navs
+
+    settings = ctx["settings"]
+    if not settings.nav_refresh_enabled:
+        return {"schemes": 0, "navs": 0}
+    try:
+        async with httpx.AsyncClient(timeout=60, follow_redirects=True) as client:
+            response = await client.get(settings.amfi_nav_url)
+            response.raise_for_status()
+    except httpx.HTTPError as exc:
+        log.warning("worker.refresh_navs.failed", error=str(exc))
+        return {"schemes": 0, "navs": 0}
+    navs = parse_amfi_navs(response.text)
+    async with ctx["db"].session() as s:
+        result = await NavRefreshService(s).apply(navs)
+    log.info("worker.refresh_navs", parsed=len(navs), **result)
+    return result
+
+
 MEMORY_PROGRESS_TTL_S = 30 * 24 * 3600
 
 
@@ -149,10 +173,13 @@ FUNCTIONS: list[Any] = [
     # keep_result=0 so the per-thread job id can be reused as soon as the job has run
     func(extract_memories, keep_result=0, max_tries=2),
     purge_memories,
+    func(refresh_navs, keep_result=0, max_tries=2),
 ]
 CRON_JOBS: list[Any] = [
     cron(purge_refresh_tokens, hour={3}, minute={15}),
     cron(purge_memories, hour={3}, minute={30}),
+    # AMFI publishes by ~23:00 IST; 18:30 and 02:30 UTC catch the evening and a late file
+    cron(refresh_navs, hour={2, 18}, minute={30}),
 ]
 
 

@@ -44,3 +44,9 @@
 {"q": "Home loan 40 lakh at 9% with 18 years left: prepay 3 lakh or invest at 11%?", "route": ["simulator"]}
 {"q": "How much would I have if I invest 5000 a month with a 10% step-up every year for 20 years?", "route": ["simulator"]}
 {"q": "Which mutual fund should I start a SIP in?", "route": ["out_of_scope"]}
+{"q": "How are my mutual funds doing?", "route": ["portfolio"]}
+{"q": "What is the XIRR of my portfolio?", "route": ["portfolio"]}
+{"q": "Which of my funds has given the best returns?", "route": ["portfolio"]}
+{"q": "How much am I putting into SIPs every month?", "route": ["portfolio"]}
+{"q": "What's my equity vs debt allocation?", "route": ["portfolio"]}
+{"q": "Should I sell my small cap fund now?", "route": ["out_of_scope"]}

@@ -282,3 +282,136 @@ def generate(persona: Persona, end: date, seed: int = 42) -> list[SynthTxn]:
 def default_end(today: date) -> date:
     """Last day of the previous month."""
     return today.replace(day=1) - timedelta(days=1)
+
+
+# ----------------------------------------------------------------------------- mutual funds
+#
+# Synthetic schemes for the demo portfolio (ADR-0017). ISINs use a "DEMO" pattern no real ISIN has
+# and names say "(synthetic)", so they can never be mistaken for real funds; the AMFI refresh
+# never matches them. The SIP amounts add up to each persona's monthly "ZERODHA COIN SIP" debit.
+
+
+@dataclass(frozen=True)
+class SynthScheme:
+    isin: str
+    name: str
+    category: str
+    drift_pct: float  # expected annual growth of the NAV path
+    vol_pct: float  # annual volatility
+    start_nav: float
+
+
+MF_SCHEMES = (
+    SynthScheme("INF0DEMO0001", "Demo Large Cap Index Fund - Direct Growth (synthetic)",
+                "Equity Scheme - Large Cap Fund", 12, 15, 100),
+    SynthScheme("INF0DEMO0002", "Demo Flexi Cap Fund - Direct Growth (synthetic)",
+                "Equity Scheme - Flexi Cap Fund", 14, 17, 50),
+    SynthScheme("INF0DEMO0003", "Demo Small Cap Fund - Direct Growth (synthetic)",
+                "Equity Scheme - Small Cap Fund", 17, 24, 30),
+    SynthScheme("INF0DEMO0004", "Demo Short Duration Fund - Direct Growth (synthetic)",
+                "Debt Scheme - Short Duration Fund", 7, 1.5, 20),
+    SynthScheme("INF0DEMO0005", "Demo Gold Fund of Fund - Direct Growth (synthetic)",
+                "Other Scheme - FoF Domestic", 10, 13, 15),
+    SynthScheme("INF0DEMO0006", "Demo ELSS Tax Saver Fund - Direct Growth (synthetic)",
+                "Equity Scheme - ELSS", 13, 18, 40),
+)  # fmt: skip
+MF_AMC = "Demo AMC (synthetic)"
+MF_YEARS = 3
+
+
+def _business_days(start: date, end: date) -> list[date]:
+    days, d = [], start
+    while d <= end:
+        if d.weekday() < 5:
+            days.append(d)
+        d += timedelta(days=1)
+    return days
+
+
+def mf_nav_history(end: date, seed: int = 7) -> dict[str, list[tuple[date, Decimal]]]:
+    """A deterministic geometric-Brownian NAV path per scheme, business days only."""
+    import math
+
+    start = date(end.year - MF_YEARS, end.month, 1)
+    days = _business_days(start, end)
+    out: dict[str, list[tuple[date, Decimal]]] = {}
+    for i, s in enumerate(MF_SCHEMES):
+        rng = random.Random(seed * 100 + i)
+        mu, sigma, dt = s.drift_pct / 100, s.vol_pct / 100, 1 / 252
+        nav = s.start_nav
+        path = []
+        for d in days:
+            nav *= math.exp((mu - sigma**2 / 2) * dt + sigma * math.sqrt(dt) * rng.gauss(0, 1))
+            path.append((d, Decimal(str(round(nav, 4)))))
+        out[s.isin] = path
+    return out
+
+
+#: persona -> (isin, monthly SIP, months from the start the SIP begins, months it runs or None)
+_SIPS: dict[str, list[tuple[str, int, int, int | None]]] = {
+    "asha": [
+        ("INF0DEMO0001", 5_000, 0, None),
+        ("INF0DEMO0002", 5_000, 0, None),
+        ("INF0DEMO0003", 3_000, 6, None),
+        ("INF0DEMO0004", 2_000, 12, None),
+    ],
+    "rohan": [
+        ("INF0DEMO0001", 3_000, 12, None),
+        ("INF0DEMO0002", 3_000, 12, None),
+        ("INF0DEMO0006", 1_500, 0, 12),  # an ELSS SIP that was stopped
+    ],
+}
+#: persona -> (isin, months from the start, kind, amount)
+_ONE_OFFS: dict[str, list[tuple[str, int, str, int]]] = {
+    "asha": [
+        ("INF0DEMO0006", 1, "purchase", 50_000),
+        ("INF0DEMO0006", 13, "purchase", 50_000),
+        ("INF0DEMO0006", 25, "purchase", 50_000),
+        ("INF0DEMO0005", 9, "purchase", 25_000),
+        ("INF0DEMO0003", 22, "redemption", 40_000),
+    ],
+    "rohan": [
+        ("INF0DEMO0004", 4, "purchase", 30_000),
+        ("INF0DEMO0004", 28, "redemption", 10_000),
+    ],
+}
+
+
+def mf_transactions(
+    persona: Persona, navs: dict[str, list[tuple[date, Decimal]]], end: date
+) -> list[tuple[str, str, date, str, Decimal, Decimal, Decimal]]:
+    """(isin, folio, date, type, amount, units, nav) for a persona; units signed."""
+    start = date(end.year - MF_YEARS, end.month, 1)
+
+    def on_or_after(isin: str, d: date) -> tuple[date, Decimal] | None:
+        for day, nav in navs[isin]:
+            if day >= d:
+                return day, nav
+        return None
+
+    def month_start(offset: int) -> date:
+        m = start.year * 12 + start.month - 1 + offset
+        return date(m // 12, m % 12 + 1, 1)
+
+    folio = {"asha": "91827364/52", "rohan": "55501234/11"}[persona.key]
+    out = []
+    total_months = MF_YEARS * 12 + 1
+    for isin, amount, first, runs in _SIPS.get(persona.key, []):
+        last = total_months if runs is None else min(total_months, first + runs)
+        for k in range(first, last):
+            hit = on_or_after(isin, month_start(k).replace(day=7))
+            if hit is None or hit[0] > end:
+                continue
+            day, nav = hit
+            units = (Decimal(amount) / nav).quantize(Decimal("0.0001"))
+            out.append((isin, folio, day, "sip", Decimal(amount), units, nav))
+    for isin, k, kind, amount in _ONE_OFFS.get(persona.key, []):
+        hit = on_or_after(isin, month_start(k).replace(day=15))
+        if hit is None:
+            continue
+        day, nav = hit
+        units = (Decimal(amount) / nav).quantize(Decimal("0.0001"))
+        signed = -units if kind == "redemption" else units
+        out.append((isin, folio, day, kind, Decimal(amount), signed, nav))
+    out.sort(key=lambda t: (t[2], t[0]))
+    return out
