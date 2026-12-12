@@ -3,6 +3,7 @@
 import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
 
+import { PortfolioCard } from "@/components/portfolio";
 import { type PrepayResult, WhatIfCard } from "@/components/what-if";
 import { inr } from "@/lib/api";
 import { titleCase } from "@/lib/text";
@@ -213,7 +214,8 @@ export function LineChart({
           </g>
         ))}
         {xsLabels.map((p, i) =>
-          i % every === 0 || i === n - 1 ? (
+          // a regular tick too close to the last label would overlap it
+          (i % every === 0 && n - 1 - i >= every / 2) || i === n - 1 ? (
             <text key={p[0]} x={xs(i)} y={height - 6} textAnchor="middle" className="fill-[var(--muted)] text-[11px]">
               {p[0].slice(0, 7)}
             </text>
@@ -379,6 +381,9 @@ export function UiBlock({ ui }: { ui: Record<string, unknown> }) {
     ) : (
       <LineChart points={series[0]?.points ?? []} title={title} />
     );
+  }
+  if (type === "portfolio") {
+    return <PortfolioCard ui={ui} />;
   }
   if (type === "what_if") {
     return <WhatIfCard initial={ui.result as PrepayResult} />;

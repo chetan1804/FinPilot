@@ -94,6 +94,10 @@ class Settings(BaseSettings):
     langfuse_secret_key: SecretStr | None = None
     langfuse_host: str = "https://cloud.langfuse.com"
 
+    # Mutual fund NAVs (ADR-0017): AMFI publishes every scheme's NAV daily in one text file.
+    amfi_nav_url: str = "https://www.amfiindia.com/spages/NAVAll.txt"
+    nav_refresh_enabled: bool = True
+
     # Long-term memory (ARCHITECTURE §11)
     memory_enabled: bool = True
     memory_idle_seconds: int = 120  # extraction runs this long after a turn (thread idle)

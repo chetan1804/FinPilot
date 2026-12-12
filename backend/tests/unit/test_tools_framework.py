@@ -209,6 +209,10 @@ def test_default_registry_specs_are_valid_function_schemas() -> None:
         "simulate_prepay_vs_invest",
         "project_sip",
         "monthly_cash_flow",
+        "portfolio_summary",
+        "list_holdings",
+        "holding_details",
+        "list_sips",
     }
     assert set(reg.names()) == expected
     writes = {n for n in reg.names() if reg.get(n).requires_approval}

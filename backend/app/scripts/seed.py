@@ -1,4 +1,5 @@
-"""Seed two demo users with 12 months of synthetic transactions.
+"""Seed two demo users with 12 months of synthetic transactions and a synthetic mutual fund
+portfolio (three years of SIPs and NAVs).
 
     python -m app.scripts.seed [--if-empty] [--reset] [--end 2026-11-30]
 
@@ -11,23 +12,37 @@ from __future__ import annotations
 import argparse
 import asyncio
 import hashlib
+import uuid
 from datetime import date
 
-from sqlalchemy import delete
+from sqlalchemy import delete, func, select
 
 from app.core.clock import today
 from app.core.logging import configure_logging, get_logger
 from app.core.settings import get_settings
 from app.core.text import normalize_merchant
-from app.db.models import CategorySource, TxnSource, User
+from app.db.models import CategorySource, MfSource, MfTransaction, TxnSource, User
 from app.db.reference import system_category_id
 from app.db.session import Database
+from app.ingest.mf import MfRecord, ParsedStatement
 from app.repositories.finance import TransactionRepository
+from app.repositories.portfolio import PortfolioRepository
 from app.repositories.users import UserRepository
 from app.schemas.finance import AccountCreate
-from app.scripts.synthetic import DEMO_PASSWORD, PERSONAS, Persona, default_end, generate
+from app.scripts.synthetic import (
+    DEMO_PASSWORD,
+    MF_AMC,
+    MF_SCHEMES,
+    PERSONAS,
+    Persona,
+    default_end,
+    generate,
+    mf_nav_history,
+    mf_transactions,
+)
 from app.services.auth import AuthService
 from app.services.finance import FinanceService
+from app.services.portfolio import PortfolioService
 
 log = get_logger(__name__)
 
@@ -71,7 +86,39 @@ async def seed_persona(db: Database, persona: Persona, end: date) -> int:
             )
         inserted = await TransactionRepository(s).bulk_insert_ignore_duplicates(rows)
         await UserRepository(s).bump_data_version(user_id)
+    await seed_portfolio(db, persona, user_id, end)
     return len(inserted)
+
+
+async def seed_portfolio(db: Database, persona: Persona, uid: uuid.UUID, end: date) -> int:
+    """The persona's synthetic fund portfolio. Skipped if the user already has fund
+    transactions, so it can backfill demo users seeded before the portfolio existed."""
+    async with db.session(uid) as s:
+        existing = await s.scalar(
+            select(func.count()).select_from(MfTransaction).where(MfTransaction.user_id == uid)
+        )
+        if existing:
+            return 0
+        navs = mf_nav_history(end)
+        names = {sc.isin: sc.name for sc in MF_SCHEMES}
+        parsed = ParsedStatement(
+            "csv",
+            records=[
+                MfRecord(isin, names[isin], folio, d, kind, amount, units, nav)
+                for isin, folio, d, kind, amount, units, nav in mf_transactions(persona, navs, end)
+            ],
+            scheme_meta={sc.isin: {"amc": MF_AMC, "category": sc.category} for sc in MF_SCHEMES},
+        )
+        svc = PortfolioService(s, uid)
+        summary = await svc.store(parsed, MfSource.SEED)
+        await PortfolioRepository(s).add_navs(
+            [
+                {"isin": isin, "nav_date": d, "nav": nav, "source": "seed"}
+                for isin, path in navs.items()
+                for d, nav in path
+            ]
+        )
+    return summary.rows_imported
 
 
 async def run(if_empty: bool, reset: bool, end: date) -> None:
@@ -85,6 +132,11 @@ async def run(if_empty: bool, reset: bool, end: date) -> None:
                 existing = []
         if any(existing):
             if if_empty:
+                for persona, user in zip(PERSONAS, existing, strict=True):
+                    if user is not None:
+                        n = await seed_portfolio(db, persona, user.id, end)
+                        if n:
+                            log.info("seed.portfolio_backfilled", email=persona.email, funds=n)
                 log.info("seed.skipped", reason="demo users exist")
                 return
             raise SystemExit("demo users already exist; pass --reset or --if-empty")

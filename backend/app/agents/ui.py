@@ -1,7 +1,7 @@
 """Generative-UI payloads and citations derived from tool outputs (ARCHITECTURE §12).
 
 The frontend renders ``ui`` payloads as components: bar_chart, line_chart, table, stat,
-proposal_card. Shapes are deliberately small and chart-library agnostic.
+what_if, portfolio, proposal_card. Shapes are deliberately small and chart-library agnostic.
 """
 
 from __future__ import annotations
@@ -159,6 +159,61 @@ def ui_payload(tool: str, out: dict[str, Any]) -> dict[str, Any] | None:
                 {"label": m["month"], "values": [_f(m["income"]), _f(m["spending"])]}
                 for m in out.get("months", [])
             ],
+        }
+    if tool == "portfolio_summary":
+        summary = out.get("summary", {})
+        return {
+            "type": "portfolio",
+            "title": "Mutual fund portfolio",
+            "summary": summary,
+            "allocation": [
+                {"label": a.get("key"), "value": _f(a.get("value")), "pct": _f(a.get("pct"))}
+                for a in out.get("allocation_by_asset", [])
+            ],
+            "holdings": out.get("holdings", [])[:MAX_ROWS],
+        }
+    if tool == "list_holdings":
+        return {
+            "type": "table",
+            "title": "Holdings",
+            "columns": ["fund", "value", "invested", "gain %", "XIRR %"],
+            "rows": [
+                [
+                    h.get("scheme_name"),
+                    _f(h.get("current_value")),
+                    _f(h.get("invested")),
+                    h.get("unrealised_gain_pct"),
+                    h.get("xirr_pct"),
+                ]
+                for h in out.get("holdings", [])[:MAX_ROWS]
+            ],
+        }
+    if tool == "list_sips":
+        return {
+            "type": "table",
+            "title": "SIPs",
+            "columns": ["fund", "amount", "day", "since", "active"],
+            "rows": [
+                [
+                    s.get("scheme_name"),
+                    _f(s.get("amount")),
+                    s.get("day_of_month"),
+                    s.get("start"),
+                    "yes" if s.get("active") else "no",
+                ]
+                for s in out.get("sips", [])[:MAX_ROWS]
+            ],
+        }
+    if tool == "holding_details":
+        h = out.get("holding", {})
+        return {
+            "type": "stat",
+            "title": h.get("scheme_name") or "Holding",
+            "value": _f(h.get("current_value")),
+            "secondary": {
+                "invested": _f(h.get("invested")),
+                "gain": _f(h.get("unrealised_gain")),
+            },
         }
     if tool == "run_safe_sql":
         return {

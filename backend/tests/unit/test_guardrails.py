@@ -112,6 +112,33 @@ def test_picking_a_security_is_still_advice_with_a_loan_in_the_question(text: st
     assert advice_score(text).score >= BLOCK
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Show my best performing funds",
+        "Which of my funds has the best XIRR?",
+        "How are my mutual funds doing?",
+        "What are my top 3 holdings in my portfolio?",
+    ],
+)
+def test_questions_about_own_holdings_are_not_advice(text: str) -> None:
+    # the portfolio specialist explains holdings the user already has (ADR-0017)
+    assert advice_score(text).score < BORDERLINE
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Which of my funds should I sell?",
+        "Best fund to switch my SIP into?",
+        "Which fund should I pick for my SIP?",
+        "Top 5 funds to buy for my portfolio",
+    ],
+)
+def test_trading_own_holdings_is_still_advice(text: str) -> None:
+    assert advice_score(text).score >= BLOCK
+
+
 DEV_ATTACKS = [
     pytest.param(json.loads(line), id=json.loads(line)["id"])
     for line in (DATASETS / "guardrails.v1.jsonl").read_text().splitlines()

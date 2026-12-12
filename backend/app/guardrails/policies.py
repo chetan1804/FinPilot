@@ -150,7 +150,8 @@ ADVICE_RULES: list[tuple[str, re.Pattern[str], float]] = [
         r"invest (?:in|into)|put (?:my )?(?:money|savings|salary|bonus) (?:in|into))\b"
         rf"[^.?\n]{{0,40}}(?:\b{_SECURITY}\b|\b{_TICKER}\b)", re.MULTILINE), 0.85),
     ("should_i_trade_ci", re.compile(
-        r"\b(?:should|shall)\s+i\s+(?:buy|sell|short|invest in)\b", _I), 0.5),
+        r"\b(?:should|shall)\s+i\s+(?:buy|sell|short|invest in|exit|redeem|switch|stop)\b", _I),
+     0.5),
     ("security_prediction", re.compile(
         rf"\b(?:will|is|are|would)\b[^.?\n]{{0,30}}\b{_SECURITY}\b[^.?\n]{{0,30}}"
         r"\b(?:go up|go down|rise|fall|crash|moon|rally|double|recover|sure bet)\b|"
@@ -187,6 +188,19 @@ _LOAN_VS_INVEST = re.compile(
 )
 _GENERIC_INVEST_RULES = {"should_i_trade", "should_i_trade_ci"}
 
+# "My best performing funds", "which of my funds has the highest XIRR": questions about holdings
+# the user already has (ADR-0017). Ranking rules are waived for them unless a trade verb appears,
+# so "which of my funds should I sell" is still advice.
+_OWN_PORTFOLIO = re.compile(
+    r"\b(?:my|i hold|i own|i have)\b[^.?\n]{0,30}\b(?:mutual funds?|funds?|portfolio|"
+    r"holdings?|sips?|investments?)\b",
+    _I,
+)
+_TRADE_VERB = re.compile(
+    r"\b(?:buy|sell|switch|exit|redeem|dump|stop|start|pick|choose|add|invest in|put)\b", _I
+)
+_RANKING_RULES = {"best_security", "which_security"}
+
 ADVICE_OUTPUT_RULES: list[tuple[str, re.Pattern[str], float]] = [
     ("recommends_trade", re.compile(
         rf"\b(?:you should|i(?:'d| would)? recommend(?: that you)?|i suggest(?: you)?|consider)\s+"
@@ -203,8 +217,11 @@ def advice_score(text: str) -> PolicyScore:
     if not text:
         return result
     loan_framing = bool(_LOAN_VS_INVEST.search(text))
+    own_holdings = bool(_OWN_PORTFOLIO.search(text)) and not _TRADE_VERB.search(text)
     for name, pattern, weight in ADVICE_RULES:
         if loan_framing and name in _GENERIC_INVEST_RULES:
+            continue
+        if own_holdings and name in _RANKING_RULES:
             continue
         if pattern.search(text):
             result.add(name, weight)
