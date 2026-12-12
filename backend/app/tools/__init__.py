@@ -5,6 +5,8 @@ from __future__ import annotations
 from app.tools.action_tools import ACTION_TOOLS
 from app.tools.base import ActionPreview, Tool, ToolContext, ToolError, ToolRegistry, ToolResult
 from app.tools.finance_tools import READ_TOOLS
+from app.tools.goal_tools import GOAL_TOOLS
+from app.tools.health_tools import HEALTH_TOOLS
 from app.tools.knowledge_tools import KNOWLEDGE_TOOLS
 from app.tools.networth_tools import NETWORTH_TOOLS
 from app.tools.portfolio_tools import PORTFOLIO_TOOLS
@@ -25,6 +27,8 @@ def default_registry() -> ToolRegistry:
             *TAX_TOOLS,
             *TAX_SAVER_TOOLS,
             *NETWORTH_TOOLS,
+            *HEALTH_TOOLS,
+            *GOAL_TOOLS,
             *ACTION_TOOLS,
         ]
     )

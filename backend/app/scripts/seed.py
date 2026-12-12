@@ -26,6 +26,8 @@ from app.core.text import normalize_merchant
 from app.db.models import (
     Account,
     CategorySource,
+    Goal,
+    GoalFund,
     MfSource,
     MfTransaction,
     NetWorthItem,
@@ -36,6 +38,7 @@ from app.db.models import (
 from app.db.reference import system_category_id
 from app.db.session import Database
 from app.ingest.mf import MfRecord, ParsedStatement
+from app.portfolio.analytics import asset_class, plan_of
 from app.portfolio.tax import fy_of
 from app.repositories.finance import TransactionRepository
 from app.repositories.networth import NetWorthRepository
@@ -45,6 +48,8 @@ from app.schemas.finance import AccountCreate
 from app.scripts.synthetic import (
     DEMO_PASSWORD,
     MF_AMC,
+    MF_EXPENSE_RATIOS,
+    MF_HOLDINGS,
     MF_SCHEMES,
     PERSONAS,
     Persona,
@@ -104,6 +109,7 @@ async def seed_persona(db: Database, persona: Persona, end: date) -> int:
     await seed_portfolio(db, persona, user_id, end)
     await seed_tax(db, persona, user_id, end)
     await seed_net_worth(db, persona, user_id, end)
+    await seed_goals(db, persona, user_id, end)
     return len(inserted)
 
 
@@ -176,6 +182,43 @@ DEMO_NET_WORTH: dict[str, list[tuple[str, str, str, int, float | None, int | Non
 }
 
 
+#: persona -> (name, target in today's money, years from the seed end or None, saved,
+#: inflation %, expected return %, yearly step-up %, linked fund ISINs)
+DEMO_GOALS: dict[str, list[tuple[str, int, int | None, int, int, int, int, tuple[str, ...]]]] = {
+    "asha": [
+        ("Daughter's college", 2_500_000, 12, 0, 8, 12, 10, ("INF0DEMO0002", "INF0DEMO0003")),
+        ("House down payment", 700_000, 5, 0, 6, 10, 0, ("INF0DEMO0001", "INF0DEMO0004")),
+        ("Emergency fund", 300_000, None, 210_000, 6, 7, 0, ()),
+    ],
+    "rohan": [
+        ("New car", 800_000, 3, 50_000, 5, 10, 0, ("INF0DEMO0001", "INF0DEMO0002")),
+    ],
+}
+
+
+async def seed_goals(db: Database, persona: Persona, uid: uuid.UUID, end: date) -> int:
+    """Demo savings goals with plan assumptions and linked funds. Skipped if the user already
+    has goals."""
+    rows = DEMO_GOALS.get(persona.key, [])
+    async with db.session(uid) as s:
+        if not rows or await s.scalar(
+            select(func.count()).select_from(Goal).where(Goal.user_id == uid)
+        ):
+            return 0
+        for name, target, years, saved, inflation, ret, step, isins in rows:
+            goal = Goal(
+                user_id=uid, name=name, target_amount=Decimal(target), saved_amount=Decimal(saved),
+                target_date=date(end.year + years, end.month, 1) if years else None,
+                inflation_pct=Decimal(inflation), expected_return_pct=Decimal(ret),
+                step_up_pct=Decimal(step),
+            )  # fmt: skip
+            s.add(goal)
+            await s.flush()
+            s.add_all(GoalFund(goal_id=goal.id, isin=i, user_id=uid) for i in isins)
+        await UserRepository(s).bump_data_version(uid)
+    return len(rows)
+
+
 async def seed_net_worth(db: Database, persona: Persona, uid: uuid.UUID, end: date) -> int:
     """Demo assets and loans, plus monthly snapshots back-filled from the portfolio history.
     Skipped if the user already has items."""
@@ -209,9 +252,31 @@ async def seed_net_worth(db: Database, persona: Persona, uid: uuid.UUID, end: da
     return len(rows)
 
 
+async def seed_fund_data(db: Database, end: date) -> None:
+    """Shared reference data for the demo schemes (ADR-0021): every scheme row, including ones
+    no persona holds (the direct twin of a regular plan), expense ratios and top holdings.
+    Idempotent, so it also back-fills databases seeded before this existed."""
+    async with db.session() as s:
+        repo = PortfolioRepository(s)
+        await repo.add_schemes([
+            {"isin": sc.isin, "name": sc.name, "amc": MF_AMC, "category": sc.category,
+             "asset_class": asset_class(sc.category, sc.name), "plan": plan_of(sc.name)}
+            for sc in MF_SCHEMES
+        ])  # fmt: skip
+        await repo.set_expense_ratios(
+            {isin: Decimal(str(ter)) for isin, ter in MF_EXPENSE_RATIOS.items()}
+        )
+        disclosed = date(end.year, end.month, 1) - timedelta(days=1)
+        for isin, rows in MF_HOLDINGS.items():
+            await repo.replace_holdings(
+                isin, disclosed, [(h, sector, Decimal(str(w))) for h, sector, w in rows]
+            )
+
+
 async def run(if_empty: bool, reset: bool, end: date) -> None:
     db = Database(get_settings())
     try:
+        await seed_fund_data(db, end)
         async with db.session() as s:
             users = UserRepository(s)
             existing = [await users.by_email(p.email) for p in PERSONAS]
@@ -229,6 +294,8 @@ async def run(if_empty: bool, reset: bool, end: date) -> None:
                             log.info("seed.tax_backfilled", email=persona.email)
                         if await seed_net_worth(db, persona, user.id, end):
                             log.info("seed.net_worth_backfilled", email=persona.email)
+                        if await seed_goals(db, persona, user.id, end):
+                            log.info("seed.goals_backfilled", email=persona.email)
                 log.info("seed.skipped", reason="demo users exist")
                 return
             raise SystemExit("demo users already exist; pass --reset or --if-empty")

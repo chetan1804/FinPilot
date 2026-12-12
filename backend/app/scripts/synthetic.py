@@ -314,7 +314,78 @@ MF_SCHEMES = (
                 "Other Scheme - FoF Domestic", 10, 13, 15),
     SynthScheme("INF0DEMO0006", "Demo ELSS Tax Saver Fund - Direct Growth (synthetic)",
                 "Equity Scheme - ELSS", 13, 18, 40),
+    # the same mid cap fund in both plans, so the health check can show what a regular plan costs
+    SynthScheme("INF0DEMO0007", "Demo Mid Cap Fund - Direct Growth (synthetic)",
+                "Equity Scheme - Mid Cap Fund", 15, 20, 60),
+    SynthScheme("INF0DEMO0008", "Demo Mid Cap Fund - Regular Growth (synthetic)",
+                "Equity Scheme - Mid Cap Fund", 13.95, 20, 58),
 )  # fmt: skip
+
+#: Total expense ratio, % a year (ADR-0021). The regular plan carries the distributor commission.
+MF_EXPENSE_RATIOS = {
+    "INF0DEMO0001": 0.20, "INF0DEMO0002": 0.65, "INF0DEMO0003": 0.55, "INF0DEMO0004": 0.35,
+    "INF0DEMO0005": 0.15, "INF0DEMO0006": 0.70, "INF0DEMO0007": 0.60, "INF0DEMO0008": 1.65,
+}  # fmt: skip
+
+_LARGE = [
+    ("Aster Bank Ltd (synthetic)", "Financials"),
+    ("Borealis Infotech Ltd (synthetic)", "IT"),
+    ("Cobalt Refineries Ltd (synthetic)", "Energy"),
+    ("Delta Consumer Ltd (synthetic)", "FMCG"),
+    ("Ember Telecom Ltd (synthetic)", "Telecom"),
+    ("Fjord Motors Ltd (synthetic)", "Auto"),
+    ("Granite Cement Ltd (synthetic)", "Materials"),
+    ("Harbor Finance Ltd (synthetic)", "Financials"),
+    ("Indigo Pharma Ltd (synthetic)", "Healthcare"),
+    ("Juniper Power Ltd (synthetic)", "Utilities"),
+]
+_MID = [
+    ("Kestrel Logistics Ltd (synthetic)", "Industrials"),
+    ("Lumen Hospitals Ltd (synthetic)", "Healthcare"),
+    ("Marlin Chemicals Ltd (synthetic)", "Materials"),
+    ("Nimbus Retail Ltd (synthetic)", "Consumer"),
+    ("Onyx Capital Ltd (synthetic)", "Financials"),
+    ("Pioneer Engineering Ltd (synthetic)", "Industrials"),
+    ("Quartz Software Ltd (synthetic)", "IT"),
+    ("Rivet Auto Parts Ltd (synthetic)", "Auto"),
+]
+_SMALL = [
+    ("Saffron Foods Ltd (synthetic)", "FMCG"),
+    ("Tundra Textiles Ltd (synthetic)", "Consumer"),
+    ("Umber Ceramics Ltd (synthetic)", "Materials"),
+    ("Vega Diagnostics Ltd (synthetic)", "Healthcare"),
+    ("Willow Microfinance Ltd (synthetic)", "Financials"),
+    ("Xenon Electronics Ltd (synthetic)", "IT"),
+    ("Yarrow Agro Ltd (synthetic)", "Materials"),
+    ("Zephyr Travel Ltd (synthetic)", "Consumer"),
+]
+
+
+def _w(names: list[tuple[str, str]], weights: list[float]) -> list[tuple[str, str, float]]:
+    return [(n, sector, w) for (n, sector), w in zip(names, weights, strict=True)]
+
+
+#: Top holdings per demo scheme: (holding, sector, % of the fund). Large cap names recur across
+#: the index, flexi cap and ELSS funds on purpose, so their overlap shows up.
+MF_HOLDINGS: dict[str, list[tuple[str, str, float]]] = {
+    "INF0DEMO0001": _w(_LARGE, [12.5, 9.8, 8.6, 7.2, 6.1, 5.4, 4.9, 4.6, 4.1, 3.8]),
+    "INF0DEMO0002": (
+        _w(_LARGE[:6], [9.0, 7.5, 6.0, 5.5, 4.0, 3.5]) + _w(_MID[:4], [4.5, 4.0, 3.5, 3.0])
+    ),
+    "INF0DEMO0003": _w(_SMALL, [3.8, 3.5, 3.2, 3.0, 2.9, 2.7, 2.5, 2.4]),
+    "INF0DEMO0004": [
+        ("7.18% GOI 2033 (synthetic)", "Government bonds", 22.0),
+        ("7.10% GOI 2029 (synthetic)", "Government bonds", 18.0),
+        ("Aster Bank NCD 2027 (synthetic)", "Corporate bonds", 9.5),
+        ("Harbor Finance CP 2026 (synthetic)", "Corporate bonds", 7.0),
+    ],
+    "INF0DEMO0005": [("Demo Gold ETF (synthetic)", "Gold", 99.2)],
+    "INF0DEMO0006": (
+        _w(_LARGE[:7], [8.5, 8.0, 6.5, 5.0, 4.5, 4.0, 3.5]) + _w(_MID[2:5], [3.5, 3.0, 2.5])
+    ),
+    "INF0DEMO0007": _w(_MID, [4.2, 4.0, 3.8, 3.6, 3.4, 3.2, 3.0, 2.8]),
+    "INF0DEMO0008": _w(_MID, [4.2, 4.0, 3.8, 3.6, 3.4, 3.2, 3.0, 2.8]),
+}
 MF_AMC = "Demo AMC (synthetic)"
 MF_YEARS = 3
 
@@ -373,6 +444,8 @@ _ONE_OFFS: dict[str, list[tuple[str, int, str, int]]] = {
     "rohan": [
         ("INF0DEMO0004", 4, "purchase", 30_000),
         ("INF0DEMO0004", 28, "redemption", 10_000),
+        ("INF0DEMO0008", 6, "purchase", 60_000),  # a regular plan, bought through a distributor
+        ("INF0DEMO0008", 18, "purchase", 40_000),
     ],
 }
 

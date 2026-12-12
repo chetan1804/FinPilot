@@ -10,6 +10,7 @@ import {
   Landmark,
   Percent,
   PiggyBank,
+  Stethoscope,
   TrendingUp,
   Wallet,
 } from "lucide-react";
@@ -17,7 +18,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { DataTable, LineChart, StatTile } from "@/components/charts";
-import { Alert, Badge, Button, Card, CardHeader, EmptyState, PageHeader, Skeleton, cx, inputClass } from "@/components/ui";
+import { Alert, Badge, Button, Card, CardHeader, EmptyState, PageHeader, Skeleton, buttonClass, cx, inputClass } from "@/components/ui";
 import { ApiError, api, inr } from "@/lib/api";
 
 /** Mutual fund portfolio (ADR-0017): imported holdings, returns, allocation and SIPs. */
@@ -390,9 +391,14 @@ export function PortfolioView() {
         }
         action={
           !empty && summary ? (
-            <Button variant="secondary" onClick={() => setShowImport((v) => !v)}>
-              <FileUp className="h-4 w-4" aria-hidden /> Import statement
-            </Button>
+            <div className="flex gap-2">
+              <Link href="/portfolio/health" className={buttonClass("secondary")}>
+                <Stethoscope className="h-4 w-4" aria-hidden /> Health check
+              </Link>
+              <Button variant="secondary" onClick={() => setShowImport((v) => !v)}>
+                <FileUp className="h-4 w-4" aria-hidden /> Import statement
+              </Button>
+            </div>
           ) : undefined
         }
       />

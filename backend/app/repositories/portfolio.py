@@ -8,11 +8,11 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import MfNav, MfScheme, MfTransaction
+from app.db.models import MfNav, MfScheme, MfSchemeHolding, MfTransaction
 
 CHUNK = 1000  # rows per INSERT, well under asyncpg's 32k bind-parameter limit
 
@@ -50,6 +50,50 @@ class PortfolioRepository:
         await self.s.execute(
             update(MfScheme).where(MfScheme.isin == isin).values(**values, updated_at=func.now())
         )
+
+    async def schemes_named(self, names: Iterable[str]) -> dict[str, MfScheme]:
+        """Schemes by exact name, case ignored (to find a regular plan's direct twin)."""
+        wanted = {n.lower() for n in names}
+        if not wanted:
+            return {}
+        rows = await self.s.scalars(select(MfScheme).where(func.lower(MfScheme.name).in_(wanted)))
+        return {r.name.lower(): r for r in rows}
+
+    async def set_expense_ratios(self, ratios: dict[str, Decimal]) -> int:
+        n = 0
+        for isin, ter in ratios.items():
+            result = await self.s.execute(
+                update(MfScheme).where(MfScheme.isin == isin).values(expense_ratio_pct=ter)
+            )
+            n += result.rowcount  # type: ignore[attr-defined]
+        return n
+
+    # -------------------------------------------------------------- holdings (ADR-0021)
+
+    async def holdings(self, isins: Iterable[str]) -> dict[str, list[MfSchemeHolding]]:
+        wanted = list(set(isins))
+        out: dict[str, list[MfSchemeHolding]] = {}
+        if not wanted:
+            return out
+        stmt = (
+            select(MfSchemeHolding)
+            .where(MfSchemeHolding.isin.in_(wanted))
+            .order_by(MfSchemeHolding.isin, MfSchemeHolding.weight_pct.desc())
+        )
+        for row in await self.s.scalars(stmt):
+            out.setdefault(row.isin, []).append(row)
+        return out
+
+    async def replace_holdings(
+        self, isin: str, as_of: date, rows: Sequence[tuple[str, str | None, Decimal]]
+    ) -> int:
+        """Replace a scheme's disclosed holdings with a new disclosure."""
+        await self.s.execute(delete(MfSchemeHolding).where(MfSchemeHolding.isin == isin))
+        for holding, sector, weight in rows:
+            self.s.add(MfSchemeHolding(isin=isin, holding=holding, sector=sector,
+                                       weight_pct=weight, as_of=as_of))  # fmt: skip
+        await self.s.flush()
+        return len(rows)
 
     # -------------------------------------------------------------- NAVs
 

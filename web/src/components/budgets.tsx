@@ -1,6 +1,7 @@
 "use client";
 
 import { CalendarClock, PiggyBank, Plus, Target, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { Alert, Button, Card, CardHeader, EmptyState, PageHeader, Progress, Skeleton, inputClass } from "@/components/ui";
@@ -175,11 +176,17 @@ export function Budgets() {
       <Card>
         <CardHeader
           title="Savings goals"
+          subtitle="Plan what each goal needs every month in the goal planner"
           icon={PiggyBank}
           action={
-            <Button size="sm" variant="secondary" onClick={() => setShowGoalForm((v) => !v)}>
-              <Plus className="h-3.5 w-3.5" aria-hidden /> New goal
-            </Button>
+            <div className="flex items-center gap-2">
+              <Link href="/goals" className="text-xs font-medium text-brand hover:underline">
+                Goal planner →
+              </Link>
+              <Button size="sm" variant="secondary" onClick={() => setShowGoalForm((v) => !v)}>
+                <Plus className="h-3.5 w-3.5" aria-hidden /> New goal
+              </Button>
+            </div>
           }
         />
         {showGoalForm && (
