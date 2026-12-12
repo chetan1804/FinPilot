@@ -221,3 +221,47 @@ test("portfolio imports a statement, then shows holdings, SIPs and a fund", asyn
   await expect(page.getByText("91827364/52").first()).toBeVisible();
   await expect(page.getByRole("cell", { name: "SIP" })).toBeVisible();
 });
+
+test("tax page shows harvesting room, capital gains by year and locked ELSS units", async ({ page, backend }) => {
+  const gains = (fy: string) => ({
+    fy, slab_rate_pct: "30", stcg_equity: fy === "2025-26" ? "2085" : "0", ltcg_equity: fy === "2025-26" ? "70" : "0",
+    stcg_slab: "0", ltcg_other: "0", st_losses: "0", lt_losses: "0", ltcg_exemption: "125000",
+    exemption_used: fy === "2025-26" ? "70" : "0", exemption_left: "125000", taxable: [],
+    estimated_tax: fy === "2025-26" ? "417" : "0",
+    realised: fy === "2025-26"
+      ? [{ scheme_name: "Demo Small Cap Fund - Direct Growth (synthetic)", tax_class: "equity", bought_on: "2024-05-07",
+           sold_on: "2025-09-15", units: "120.5", cost: "3000", proceeds: "5085", gain: "2085", term: "short", rate: "20%" }]
+      : [],
+    available_years: ["2026-27", "2025-26"],
+    notes: ["estimate before surcharge and 4% cess; slab-rate gains use the slab rate given"],
+  });
+  let calls = 0;
+  backend.json.set("GET /portfolio/capital-gains", () => gains(calls++ === 0 ? "2026-27" : "2025-26"));
+  backend.json.set("GET /portfolio/tax-harvest", {
+    fy: "2026-27", as_of: "2026-12-10", ltcg_exemption: "125000", realised_ltcg: "0", room: "125000",
+    steps: [{ scheme_name: "Demo Flexi Cap Fund - Direct Growth (synthetic)", units: "1501.676", amount: "186791", gain: "56791" }],
+    total_gain: "56791", tax_avoided: "7099",
+    unrealised: [
+      { scheme_name: "Demo ELSS Tax Saver Fund - Direct Growth (synthetic)", tax_class: "equity", value: "177173",
+        lt_value: "122723", lt_gain: "22723", st_value: "54450", st_gain: "4450", locked_value: "177173",
+        unlocks_on: "2026-12-15", next_long_term_on: "2026-12-16", next_long_term_gain: "4450" },
+      { scheme_name: "Demo Short Duration Fund - Direct Growth (synthetic)", tax_class: "debt", value: "54439",
+        lt_value: "0", lt_gain: "0", st_value: "54439", st_gain: "4439", locked_value: "0", unlocks_on: null,
+        next_long_term_on: null, next_long_term_gain: null },
+    ],
+    notes: ["ELSS units are locked in for 3 years from each purchase and are left out until then"],
+  });
+
+  await page.goto("/tax");
+  await expect(page.getByRole("link", { name: "Tax" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByText("₹56,791").first()).toBeVisible();
+  await expect(page.getByText("₹7,099")).toBeVisible();
+  await expect(page.getByText("1,501.676")).toBeVisible();
+  await expect(page.getByText(/₹1,77,173 locked/)).toBeVisible();
+  await expect(page.getByText("taxed at slab")).toBeVisible();
+  await expect(page.getByText("No fund sales in FY 2026-27.")).toBeVisible();
+
+  await page.getByLabel("Financial year").selectOption("2025-26");
+  await expect(page.getByText("₹417")).toBeVisible();
+  await expect(page.getByRole("cell", { name: "20%" })).toBeVisible();
+});

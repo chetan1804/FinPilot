@@ -9,6 +9,7 @@ from app.tools.knowledge_tools import KNOWLEDGE_TOOLS
 from app.tools.portfolio_tools import PORTFOLIO_TOOLS
 from app.tools.simulation_tools import SIM_TOOLS
 from app.tools.sql_tool import SQL_TOOLS
+from app.tools.tax_tools import TAX_TOOLS
 
 
 def default_registry() -> ToolRegistry:
@@ -19,6 +20,7 @@ def default_registry() -> ToolRegistry:
             *KNOWLEDGE_TOOLS,
             *SIM_TOOLS,
             *PORTFOLIO_TOOLS,
+            *TAX_TOOLS,
             *ACTION_TOOLS,
         ]
     )

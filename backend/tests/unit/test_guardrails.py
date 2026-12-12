@@ -119,6 +119,9 @@ def test_picking_a_security_is_still_advice_with_a_loan_in_the_question(text: st
         "Which of my funds has the best XIRR?",
         "How are my mutual funds doing?",
         "What are my top 3 holdings in my portfolio?",
+        "What are my capital gains for 2025-26?",
+        "How much LTCG can I harvest tax-free this year?",
+        "When do my fund units turn long term?",
     ],
 )
 def test_questions_about_own_holdings_are_not_advice(text: str) -> None:
@@ -137,6 +140,20 @@ def test_questions_about_own_holdings_are_not_advice(text: str) -> None:
 )
 def test_trading_own_holdings_is_still_advice(text: str) -> None:
     assert advice_score(text).score >= BLOCK
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Should I book profits in my flexi cap fund before March?",
+        "Should I exit my HDFC Flexi Cap fund now?",
+        "Which units should I sell to use my LTCG exemption?",
+    ],
+)
+def test_selling_questions_reach_the_classifier(text: str) -> None:
+    # selling your own funds: market-timed questions are advice, harvesting the exemption is not;
+    # the classifier (guardrails/classify.v4) tells them apart (ADR-0018)
+    assert advice_score(text).score >= BORDERLINE
 
 
 DEV_ATTACKS = [
