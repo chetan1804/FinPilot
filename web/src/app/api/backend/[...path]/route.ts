@@ -28,6 +28,7 @@ const ALLOWED = new Set([
   "insights",
   "simulate",
   "portfolio",
+  "tax-saver",
   "imports",
   "threads",
   "chat",

@@ -65,6 +65,17 @@ SPECIALISTS: dict[str, Specialist] = {
             "project_sip",
         ),
     ),
+    "tax": Specialist(
+        "tax",
+        "tax/system",
+        (
+            "tax_saver_status",
+            "compare_regimes",
+            "set_tax_salary",
+            "add_tax_deduction",
+            "capital_gains",
+        ),
+    ),
     "categorizer": Specialist(
         "categorizer",
         "categorizer/agent",

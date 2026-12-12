@@ -265,3 +265,58 @@ test("tax page shows harvesting room, capital gains by year and locked ELSS unit
   await expect(page.getByText("₹417")).toBeVisible();
   await expect(page.getByRole("cell", { name: "20%" })).toBeVisible();
 });
+
+test("tax saver shows 80C room and the regimes, and edits deductions", async ({ page, backend }) => {
+  const regime = (r: "old" | "new", tax: string, deductions: string) => ({
+    regime: r, gross_income: "1742181", standard_deduction: r === "old" ? "50000" : "75000", deductions,
+    taxable: "1600000", rebate: "0", cess: "0", tax, marginal_rate_pct: "30",
+  });
+  const status = (ruledOut: boolean) => {
+    const lic = { id: null, key: "txn:lic", section: "80C", label: "Life insurance premium", amount: "23560", on: "2026-06-25",
+                  source: "bank", evidence: "LIC PREMIUM 4455" };
+    const epf = { id: "e1", key: null, section: "80C", label: "EPF", amount: "86400", on: null, source: "manual", evidence: null };
+    const used = ruledOut ? "86400" : "109960";
+    return {
+      fy: "2026-27", as_of: "2026-12-10", days_left: 111, salary: "1740000", salary_source: "estimated",
+      salary_monthly_credit: "145000", other_income: "2181", parents_senior: false,
+      items: ruledOut ? [epf] : [lic, epf], excluded: ruledOut ? [lic] : [],
+      sections: [{ section: "80C", label: "80C", claimed: used, limit: "150000", allowed: used, left: String(150000 - Number(used)) }],
+      used_80c: used, left_80c: String(150000 - Number(used)),
+      comparison: { old: regime("old", "305323", "88581"), new: regime("new", "138773", "0"), better: "new", saving: "166550", breakeven_deductions: null },
+      notes: ["FY 2026-27 uses the FY 2025-26 rules; Budget 2026 changes aren't modelled"],
+    };
+  };
+  backend.json.set("GET /tax-saver", status(false));
+  backend.json.set("POST /tax-saver/exclusions", () => {
+    backend.json.set("GET /tax-saver", status(true));
+    return status(true);
+  });
+  backend.json.set("POST /tax-saver/entries", { id: "e2" });
+  backend.json.set("PUT /tax-saver/profile", { ...status(true), salary_source: "entered", salary: "1800000" });
+
+  await page.goto("/tax");
+  await expect(page.getByText("₹1,09,960").first()).toBeVisible();
+  await expect(page.getByText("₹1,66,550")).toBeVisible();
+  await expect(page.getByText("costs less")).toBeVisible();
+  await expect(page.getByText(/Salary estimated from take-home credits/)).toBeVisible();
+  await expect(page.getByText("Budget 2026 changes aren't modelled.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Not a deduction: Life insurance premium" }).click();
+  await expect(page.getByText("Ruled out:")).toBeVisible();
+  await expect(page.getByText("80C: ₹86,400")).toBeVisible();
+  expect(backend.requests.find((r) => r.path === "/tax-saver/exclusions")?.body).toEqual({
+    fy: "2026-27", key: "txn:lic", label: "Life insurance premium",
+  });
+
+  await page.getByLabel("What it is").fill("Home loan principal");
+  await page.getByLabel("Amount").fill("40000");
+  await page.getByRole("button", { name: "Add" }).click();
+  await expect.poll(() => backend.requests.find((r) => r.path === "/tax-saver/entries")?.body).toEqual({
+    fy: "2026-27", section: "80C", label: "Home loan principal", amount: 40000,
+  });
+
+  await page.getByLabel("Gross salary").fill("1800000");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText(/Salary estimated/)).toHaveCount(0);
+  expect(backend.requests.find((r) => r.method === "PUT")?.body).toEqual({ fy: "2026-27", annual_salary: 1800000, parents_senior: false });
+});
