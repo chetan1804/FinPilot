@@ -6,6 +6,7 @@ from app.tools.action_tools import ACTION_TOOLS
 from app.tools.base import ActionPreview, Tool, ToolContext, ToolError, ToolRegistry, ToolResult
 from app.tools.finance_tools import READ_TOOLS
 from app.tools.knowledge_tools import KNOWLEDGE_TOOLS
+from app.tools.networth_tools import NETWORTH_TOOLS
 from app.tools.portfolio_tools import PORTFOLIO_TOOLS
 from app.tools.simulation_tools import SIM_TOOLS
 from app.tools.sql_tool import SQL_TOOLS
@@ -23,6 +24,7 @@ def default_registry() -> ToolRegistry:
             *PORTFOLIO_TOOLS,
             *TAX_TOOLS,
             *TAX_SAVER_TOOLS,
+            *NETWORTH_TOOLS,
             *ACTION_TOOLS,
         ]
     )
