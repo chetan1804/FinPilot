@@ -1,4 +1,4 @@
-"""Chat UI payloads for the portfolio tools (ADR-0017)."""
+"""Chat UI payloads for the portfolio and tax tools (ADR-0017, ADR-0018)."""
 
 from __future__ import annotations
 
@@ -63,3 +63,17 @@ def test_holding_details_is_a_stat() -> None:
         "value": 100.0,
         "secondary": {"invested": 80.0, "gain": 20.0},
     }
+
+
+def test_tax_tools_become_tax_cards() -> None:
+    gains = ui_payload(
+        "capital_gains",
+        {"summary": {"fy": "2025-26", "estimated_tax": "900"}, "taxable": [], "sales": [{}] * 40},
+    )
+    assert gains is not None and gains["type"] == "capital_gains"
+    assert gains["title"] == "Capital gains, FY 2025-26" and len(gains["sales"]) == 25
+    harvest = ui_payload(
+        "tax_harvest", {"summary": {"room": "107000"}, "steps": [{"gain": "51000"}], "funds": []}
+    )
+    assert harvest is not None and harvest["type"] == "tax_harvest"
+    assert harvest["steps"] == [{"gain": "51000"}] and harvest["summary"]["room"] == "107000"

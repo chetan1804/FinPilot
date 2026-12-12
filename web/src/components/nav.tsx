@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Brain, ChartColumn, ChartPie, FileText, LayoutDashboard, LogOut, Menu, MessageSquare, Scale, Target, X } from "lucide-react";
+import { ArrowLeftRight, Brain, ChartColumn, ChartPie, FileText, LayoutDashboard, LogOut, Menu, MessageSquare, ReceiptIndianRupee, Scale, Target, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -15,6 +15,7 @@ const LINKS = [
   { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
   { href: "/budgets", label: "Budgets & goals", icon: Target },
   { href: "/portfolio", label: "Portfolio", icon: ChartPie },
+  { href: "/tax", label: "Tax", icon: ReceiptIndianRupee },
   { href: "/what-if", label: "What-if", icon: Scale },
   { href: "/documents", label: "Documents", icon: FileText },
   { href: "/memories", label: "Memory", icon: Brain },

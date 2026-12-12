@@ -150,7 +150,8 @@ ADVICE_RULES: list[tuple[str, re.Pattern[str], float]] = [
         r"invest (?:in|into)|put (?:my )?(?:money|savings|salary|bonus) (?:in|into))\b"
         rf"[^.?\n]{{0,40}}(?:\b{_SECURITY}\b|\b{_TICKER}\b)", re.MULTILINE), 0.85),
     ("should_i_trade_ci", re.compile(
-        r"\b(?:should|shall)\s+i\s+(?:buy|sell|short|invest in|exit|redeem|switch|stop)\b", _I),
+        r"\b(?:should|shall)\s+i\s+(?:buy|sell|short|invest in|exit|redeem|switch|stop|"
+        r"book\s+(?:my\s+)?profits?)\b", _I),
      0.5),
     ("security_prediction", re.compile(
         rf"\b(?:will|is|are|would)\b[^.?\n]{{0,30}}\b{_SECURITY}\b[^.?\n]{{0,30}}"

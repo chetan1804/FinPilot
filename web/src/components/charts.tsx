@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
 
 import { PortfolioCard } from "@/components/portfolio";
+import { CapitalGainsCard, TaxHarvestCard } from "@/components/tax";
 import { type PrepayResult, WhatIfCard } from "@/components/what-if";
 import { inr } from "@/lib/api";
 import { titleCase } from "@/lib/text";
@@ -384,6 +385,12 @@ export function UiBlock({ ui }: { ui: Record<string, unknown> }) {
   }
   if (type === "portfolio") {
     return <PortfolioCard ui={ui} />;
+  }
+  if (type === "capital_gains") {
+    return <CapitalGainsCard ui={ui} />;
+  }
+  if (type === "tax_harvest") {
+    return <TaxHarvestCard ui={ui} />;
   }
   if (type === "what_if") {
     return <WhatIfCard initial={ui.result as PrepayResult} />;

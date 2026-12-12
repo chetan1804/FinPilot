@@ -105,15 +105,15 @@ export const pct = (v: string | number | null | undefined, signed = true) => {
   const n = Number(v);
   return `${signed && n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toFixed(2)}%`;
 };
-const signedInr = (v: string | number | null | undefined) => {
+export const signedInr = (v: string | number | null | undefined) => {
   if (v === null || v === undefined || v === "") return "—";
   const n = Number(v);
   return `${n > 0 ? "+" : n < 0 ? "−" : ""}${inr(Math.abs(n))}`;
 };
-const tone = (v: string | number | null | undefined) =>
+export const tone = (v: string | number | null | undefined) =>
   v === null || v === undefined || Number(v) === 0 ? undefined : Number(v) > 0 ? "good" : "critical";
-const shortName = (name: string) => name.replace(/\s*\(synthetic\)\s*$/i, "").replace(/ - (Direct|Regular) (Plan )?- ?/i, " · ");
-const date = (iso: string | null) =>
+export const shortName = (name: string) => name.replace(/\s*\(synthetic\)\s*$/i, "").replace(/ - (Direct|Regular) (Plan )?- ?/i, " · ");
+export const date = (iso: string | null) =>
   iso ? new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—";
 
 function GainText({ value, pctValue }: { value: string | null; pctValue?: string | null }) {
@@ -453,7 +453,7 @@ export function PortfolioView() {
           </Card>
           <p className="text-xs text-muted">
             Values use the latest NAV stored for each fund. Invested is the cost of units still held (first in, first out). XIRR is
-            annualised and includes past redemptions. Past returns do not predict future returns; taxes and exit loads are not modelled.
+            annualised and includes past redemptions. Past returns do not predict future returns; exit loads are not modelled; see Tax for capital gains.
           </p>
         </>
       )}

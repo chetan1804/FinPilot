@@ -213,6 +213,8 @@ def test_default_registry_specs_are_valid_function_schemas() -> None:
         "list_holdings",
         "holding_details",
         "list_sips",
+        "capital_gains",
+        "tax_harvest",
     }
     assert set(reg.names()) == expected
     writes = {n for n in reg.names() if reg.get(n).requires_approval}

@@ -24,6 +24,12 @@ Anthropic, OpenAI, Bedrock, Gemini/Vertex or Groq by changing one setting.
     house, and the SIPs detected from your transactions.
   - Cost basis is FIFO and XIRR is computed in code; NAVs refresh daily from AMFI.
   - Ask in chat: "how are my funds doing?", "which of my funds returned the most?"
+- **Capital gains and tax harvesting.** Realised gains per financial year from your fund sales.
+  - Short and long term by fund type under the post-Budget-2024 rules, with set-off of losses,
+    the ₹1.25 lakh equity LTCG exemption and an estimated tax at your slab.
+  - How much long-term gain you can still book tax-free this year, which units would book it,
+    and when more units turn long term. ELSS units in their 3-year lock-in are left out.
+  - Ask in chat: "what are my capital gains this year?", "how much LTCG can I harvest?"
 - **What-if simulator.** "Prepay 2 lakh on my home loan or invest it?" and SIP projections.
   - Deterministic maths, with assumptions you can change in the UI.
   - The answer shows both outcomes and the breakeven return, never a recommendation.
@@ -164,6 +170,7 @@ Each significant choice has an ADR in [docs/adr](docs/adr):
 | [0015](docs/adr/0015-deployment.md) | Cloud Run, Cloud SQL and Terraform; AWS documented |
 | [0016](docs/adr/0016-what-if-simulator.md) | What-if simulator: deterministic projections, the LLM only explains |
 | [0017](docs/adr/0017-mutual-fund-portfolio.md) | Mutual fund portfolio: CAS import, AMFI NAVs, FIFO and XIRR in code |
+| [0018](docs/adr/0018-capital-gains-tax-harvesting.md) | Capital gains and tax harvesting: Indian tax rules in tested code |
 
 ## Repository layout
 
@@ -179,14 +186,14 @@ backend/app/
   rag/          chunking, ingestion, hybrid retrieval, reranking, curated KB
   ml/           categorization, subscriptions, anomalies, forecast
   sim/          what-if projections (EMI, prepay vs invest, SIP)
-  portfolio/    fund maths (FIFO lots, XIRR, SIP detection, asset class)
+  portfolio/    fund maths (FIFO lots, XIRR, SIP detection, asset class) and capital gains tax
   ingest/       parsers: bank CSVs, CAS statements, AMFI NAV file, fund CSV
   guardrails/   PII, policies, local and NeMo and Bedrock providers, pipeline
   memory/       long-term memory store and extraction
   mcp/          finpilot-mcp server
   observability/ logging, metrics, tracing
   prompts/      versioned Jinja templates (<agent>/<name>.vN.j2)
-web/            Next.js app (BFF route handlers, chat, dashboard, portfolio, what-if, documents,
+web/            Next.js app (BFF route handlers, chat, dashboard, portfolio, tax, what-if, documents,
                 memory, admin)
 evals/          datasets, suite runners, cassettes, baselines, thresholds, promptcheck suites
 infra/terraform GCP deployment

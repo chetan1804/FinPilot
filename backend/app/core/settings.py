@@ -97,6 +97,8 @@ class Settings(BaseSettings):
     # Mutual fund NAVs (ADR-0017): AMFI publishes every scheme's NAV daily in one text file.
     amfi_nav_url: str = "https://www.amfiindia.com/spages/NAVAll.txt"
     nav_refresh_enabled: bool = True
+    # Default slab rate for short-term gains on non-equity funds when the user gives none (ADR-0018)
+    tax_slab_rate_pct: float = Field(default=30.0, ge=0, le=45)
 
     # Long-term memory (ARCHITECTURE §11)
     memory_enabled: bool = True
