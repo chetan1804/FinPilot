@@ -222,6 +222,8 @@ def test_default_registry_specs_are_valid_function_schemas() -> None:
         "net_worth_status",
         "add_net_worth_item",
         "portfolio_health",
+        "goal_plan_status",
+        "required_sip",
     }
     assert set(reg.names()) == expected
     writes = {n for n in reg.names() if reg.get(n).requires_approval}

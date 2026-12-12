@@ -292,8 +292,42 @@ class Goal(UUIDPk, Timestamped, Base):
     target_amount: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
     saved_amount: Mapped[Decimal] = mapped_column(MONEY, nullable=False, default=Decimal("0"))
     target_date: Mapped[date | None] = mapped_column(Date)
+    # Goal plan (ADR-0022): the target is in today's money and grows with inflation.
+    inflation_pct: Mapped[Decimal] = mapped_column(
+        Numeric(4, 2), nullable=False, default=Decimal("6"), server_default="6"
+    )
+    expected_return_pct: Mapped[Decimal] = mapped_column(
+        Numeric(4, 2), nullable=False, default=Decimal("12"), server_default="12"
+    )
+    step_up_pct: Mapped[Decimal] = mapped_column(
+        Numeric(4, 2), nullable=False, default=Decimal("0"), server_default="0"
+    )
 
-    __table_args__ = (CheckConstraint("target_amount > 0", name="positive_target"),)
+    __table_args__ = (
+        CheckConstraint("target_amount > 0", name="positive_target"),
+        CheckConstraint("inflation_pct >= 0 AND inflation_pct <= 15", name="inflation_range"),
+        CheckConstraint(
+            "expected_return_pct >= 0 AND expected_return_pct <= 30", name="return_range"
+        ),
+        CheckConstraint("step_up_pct >= 0 AND step_up_pct <= 50", name="step_up_range"),
+    )
+
+
+class GoalFund(Base):
+    """A fund the user has set aside for a goal (ADR-0022). Its value counts as the goal's
+    corpus and its active SIP as the goal's monthly SIP. A fund belongs to one goal at most."""
+
+    __tablename__ = "goal_funds"
+
+    goal_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("goals.id", ondelete="CASCADE"), primary_key=True
+    )
+    isin: Mapped[str] = mapped_column(String(12), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    __table_args__ = (UniqueConstraint("user_id", "isin", name="uq_goal_funds_user_isin"),)
 
 
 class FxRate(Base):
@@ -655,6 +689,7 @@ RLS_OWNED_TABLES = (
     "tax_entries",
     "net_worth_items",
     "net_worth_snapshots",
+    "goal_funds",
 )
 #: Tables whose `user_id IS NULL` rows are shared, read-only reference data.
 RLS_SHARED_TABLES = ("categories", "category_rules", "documents", "chunks")

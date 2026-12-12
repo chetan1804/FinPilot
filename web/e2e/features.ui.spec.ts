@@ -404,3 +404,47 @@ test("portfolio health check shows findings, overlap, stock exposure and fund co
   await expect(page.getByText("Moving across is a sale", { exact: false })).toBeVisible();
   await expect(page.getByText("(synthetic)")).toHaveCount(0);
 });
+
+test("goal planner shows each goal's SIP gap, saves a plan and runs the calculator", async ({ page, backend }) => {
+  const goal = {
+    id: "g1", name: "House down payment", target_amount: "700000", target_date: "2031-11-01", saved_amount: "0",
+    funds_value: "270202", corpus: "270202", monthly_sip: "7000", inflation_pct: "6.00", expected_return_pct: "10.00", step_up_pct: "0.00",
+    months_left: 58, target_future: "927705", projected: "941953", required_sip: "6806", extra_sip: "0", progress_pct: "101.5", funded_pct: "38.6",
+    status: "on_track", reach_date: "2031-09-10",
+    linked_funds: [{ isin: "INF0DEMO0001", scheme_name: "Demo Large Cap Index Fund - Direct Growth (synthetic)", value: "215763", monthly_sip: "5000" }],
+  };
+  const college = { ...goal, id: "g2", name: "Daughter's college", status: "behind", target_future: "6215191", projected: "4917972", progress_pct: "79.1",
+    required_sip: "10793", extra_sip: "2793", monthly_sip: "8000", reach_date: "2041-06-10", linked_funds: [] };
+  backend.json.set("GET /goals/plan", {
+    as_of: "2026-12-12", goals: [college, goal], total_required_sip: "17599", total_current_sip: "15000", total_extra_sip: "2793",
+    unlinked_sips: [{ isin: "INF0DEMO0006", scheme_name: "Demo ELSS Tax Saver Fund - Direct Growth (synthetic)", amount: "1500" }], unlinked_value: "177173",
+    notes: ["an illustration under the stated return, inflation and step-up, not a forecast"],
+  });
+  backend.json.set("GET /portfolio", { holdings: [{ isin: "INF0DEMO0001", scheme_name: "Demo Large Cap Index Fund - Direct Growth (synthetic)", current_value: "215763" }] });
+  backend.json.set("PUT /goals/g2/plan", { ...college, step_up_pct: "10.00" });
+  backend.json.set("POST /goals/plan/calculate", { months: 180, target_today: "5000000", target_future: "11982791", required_sip: "14619",
+    required_sip_no_step_up: "25416", last_year_sip: "55514", total_invested: "5573637", step_up_pct: "10" });
+
+  await page.goto("/goals");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Goal planner");
+  await expect(page.getByText("₹17,599")).toBeVisible();
+  await expect(page.getByText("₹2,793/mo")).toBeVisible();
+  await expect(page.getByText("on track", { exact: true })).toBeVisible();
+  await expect(page.getByText("Demo Large Cap Index Fund · ₹2,15,763")).toBeVisible();
+  await expect(page.getByText("SIPs not linked to a goal")).toBeVisible();
+
+  await page.getByRole("button", { name: "Edit plan for Daughter's college" }).click();
+  const form = page.getByRole("form", { name: "Plan for Daughter's college" });
+  await form.getByLabel("Raise SIP every year by %").fill("10");
+  await form.getByLabel("Demo Large Cap Index Fund").check();
+  await expect(form.getByText("(now in House down payment)")).toBeVisible();
+  const put = page.waitForRequest((r) => r.url().includes("/goals/g2/plan") && r.method() === "PUT");
+  await form.getByRole("button", { name: "Save plan" }).click();
+  const body = (await put).postDataJSON();
+  expect(body.step_up_pct).toBe(10);
+  expect(body.isins).toEqual(["INF0DEMO0001"]);
+
+  await page.getByRole("button", { name: "Calculate" }).click();
+  await expect(page.getByText("₹14,619")).toBeVisible();
+  await expect(page.getByText("(synthetic)")).toHaveCount(0);
+});
