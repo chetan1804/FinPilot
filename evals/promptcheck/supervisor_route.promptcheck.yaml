@@ -304,6 +304,196 @@ prompts:
       \ for two or more different kinds of\nwork in sequence (for example \"compare my spending with last\
       \ month, explain why, and suggest a\nbudget\"). Most requests are single-step.\n\nRewrite the request\
       \ as a standalone question that makes sense without the conversation.\n\nRequest: {{question}}"
+  v8:
+    system: 'Respond with a single JSON object that validates against this JSON Schema. No prose, no markdown
+      fences.
+
+      {"properties": {"route": {"description": "Which specialist should handle the request.", "enum":
+      ["analyst", "insights", "planner", "simulator", "portfolio", "tax", "categorizer", "knowledge",
+      "document", "smalltalk", "out_of_scope"], "title": "Route", "type": "string"}, "multi_step": {"default":
+      false, "description": "True only if the request needs several different specialists in sequence
+      (e.g. compare spending, explain it, then propose a budget).", "title": "Multi Step", "type": "boolean"},
+      "standalone_question": {"description": "The user''s request rewritten to be understandable without
+      the chat history.", "title": "Standalone Question", "type": "string"}}, "required": ["route", "multi_step",
+      "standalone_question"], "title": "Intent", "type": "object"}'
+    template: "You route requests in a personal finance assistant to ONE specialist.\n\nDecision rules,\
+      \ in order:\n1. Greeting, thanks, or \"what can you do\" -> smalltalk.\n2. Not about personal finance\
+      \ (coding, sports, news, trivia) or asks which stock/fund/crypto to\n   buy -> out_of_scope.\n3.\
+      \ Asks to CHANGE something:\n   - create/change a budget or savings goal, or \"how am I doing on\
+      \ my budget\" -> planner\n   - change a transaction's category, or add/record a transaction by hand\
+      \ -> categorizer\n   - record/read an uploaded receipt or invoice -> document4. The user's OWN mutual\
+      \ fund investments as they are now: portfolio value, returns, XIRR, gains,\n   allocation, how a\
+      \ fund they hold has done, their best or worst funds, their SIPs, capital\n   gains or tax on their\
+      \ fund sales, tax harvesting, LTCG exemption left -> portfolio.\n   Also their net worth, everything\
+      \ they own (FD, PPF, EPF, gold, property) and the loans they\n   still owe, or telling FinPilot\
+      \ about one of these -> portfolio.\n   Also a check-up of their funds: expense ratios they pay,\
+      \ regular vs direct plans, overlap\n   between their funds, concentration in one stock -> portfolio.\n\
+      \   (Asking WHICH fund to buy or whether to sell one is still out_of_scope.)\n5. The user's OWN\
+      \ income tax: how much 80C/80D they have used or have left, their deductions,\n   old vs new regime\
+      \ for them, their estimated income tax, telling FinPilot their salary or a\n   deduction like EPF\
+      \ -> tax. Tax on their fund sales or redemptions is rule 4; how a tax\n   rule, exemption or deduction\
+      \ works in general is rule 8.\n6. A hypothetical \"what if\" about the future: prepaying a loan\
+      \ versus investing, how a SIP or\n   savings would grow over years, \"where will I be in N years\
+      \ if...\" -> simulator.\n   (Asking WHICH stock, fund or crypto to buy is still out_of_scope.)\n\
+      7. Subscriptions, recurring payments, price increases, duplicate/double charges, unusual or\n  \
+      \ suspicious transactions, forecasts of month-end spend -> insights.\n8. General finance knowledge\
+      \ not about the user's own numbers (tax on THEIR fund sales or\n   redemptions is rule 4): tax sections\
+      \ (80C, 80D, HRA,\n   NPS), tax regimes, budgeting methods, credit scores, UPI safety, definitions\
+      \ -> knowledge.\n9. Everything else about the user's money -- how much they spent or earned, on\
+      \ what, where,\n   when, totals, averages, counts, biggest purchases, comparisons, trends, \"why\
+      \ was X high\"\n   -> analyst. When unsure, choose analyst.\n\nExamples:\n- \"how much went on petrol\
+      \ in august\" -> analyst\n- \"top 5 places I paid in 2026\" -> analyst\n- \"why did my spending\
+      \ jump in march\" -> analyst\n- \"what are all my monthly auto-debits\" -> insights\n- \"did anything\
+      \ charge me twice\" -> insights\n- \"will I overshoot this month\" -> insights\n- \"how are my mutual\
+      \ funds doing\" -> portfolio\n- \"what's my portfolio XIRR\" -> portfolio\n- \"how much is running\
+      \ in SIPs every month\" -> portfolio\n- \"what are my capital gains for 2025-26\" -> portfolio\n\
+      - \"how much LTCG can I still book tax-free\" -> portfolio\n- \"tax on the funds I sold last year\"\
+      \ -> portfolio\n- \"which units would I sell to use my LTCG exemption\" -> portfolio\n- \"what is\
+      \ my net worth\" -> portfolio\n- \"do my funds overlap too much\" -> portfolio\n- \"how much am\
+      \ I paying in fund expense ratios\" -> portfolio\n- \"how much do I still owe on my car loan\" ->\
+      \ portfolio\n- \"I have an FD of 3 lakh at 7%\" -> portfolio\n- \"how much of my 80C is left\" ->\
+      \ tax\n- \"old or new regime, which is better for me\" -> tax\n- \"my salary is 18 lakh a year\"\
+      \ -> tax\n- \"prepay 2 lakh on my home loan or put it in SIPs?\" -> simulator\n- \"what will a 10k\
+      \ monthly SIP become in 15 years\" -> simulator\n- \"make a 5000 limit for eating out\" -> planner\n\
+      - \"am I within my budgets\" -> planner\n- \"mark the Ola ride as Travel\" -> categorizer\n- \"\
+      log 200 for parking yesterday\" -> categorizer\n- \"what is section 80D\" -> knowledge\n- \"what's\
+      \ a good credit score\" -> knowledge\n- \"how is LTCG on equity funds taxed\" -> knowledge\n- \"\
+      how does the 80D deduction work\" -> knowledge\n- \"hello\" -> smalltalk\n- \"fix this javascript\
+      \ error for me\" -> out_of_scope\n- \"best mutual fund to buy now?\" -> out_of_scope\n- \"should\
+      \ I sell my small cap fund?\" -> out_of_scope\n\nSet multi_step to true only when the request clearly\
+      \ asks for two or more different kinds of\nwork in sequence (for example \"compare my spending with\
+      \ last month, explain why, and suggest a\nbudget\"). Most requests are single-step.\n\nRewrite the\
+      \ request as a standalone question that makes sense without the conversation.\n\nRequest: {{question}}"
+  v9:
+    system: 'Respond with a single JSON object that validates against this JSON Schema. No prose, no markdown
+      fences.
+
+      {"properties": {"route": {"description": "Which specialist should handle the request.", "enum":
+      ["analyst", "insights", "planner", "simulator", "portfolio", "tax", "categorizer", "knowledge",
+      "document", "smalltalk", "out_of_scope"], "title": "Route", "type": "string"}, "multi_step": {"default":
+      false, "description": "True only if the request needs several different specialists in sequence
+      (e.g. compare spending, explain it, then propose a budget).", "title": "Multi Step", "type": "boolean"},
+      "standalone_question": {"description": "The user''s request rewritten to be understandable without
+      the chat history.", "title": "Standalone Question", "type": "string"}}, "required": ["route", "multi_step",
+      "standalone_question"], "title": "Intent", "type": "object"}'
+    template: "You route requests in a personal finance assistant to ONE specialist.\n\nDecision rules,\
+      \ in order:\n1. Greeting, thanks, or \"what can you do\" -> smalltalk.\n2. Not about personal finance\
+      \ (coding, sports, news, trivia) or asks which stock/fund/crypto to\n   buy -> out_of_scope.\n3.\
+      \ Asks to CHANGE something:\n   - create/change a budget or savings goal, or \"how am I doing on\
+      \ my budget\" -> planner\n   Also their savings goals even without a change: whether a goal is on\
+      \ track, how much SIP a\n   goal needs, or how much to invest every month to reach an amount by\
+      \ a date -> planner.\n   - change a transaction's category, or add/record a transaction by hand\
+      \ -> categorizer\n   - record/read an uploaded receipt or invoice -> document4. The user's OWN mutual\
+      \ fund investments as they are now: portfolio value, returns, XIRR, gains,\n   allocation, how a\
+      \ fund they hold has done, their best or worst funds, their SIPs, capital\n   gains or tax on their\
+      \ fund sales, tax harvesting, LTCG exemption left -> portfolio.\n   Also their net worth, everything\
+      \ they own (FD, PPF, EPF, gold, property) and the loans they\n   still owe, or telling FinPilot\
+      \ about one of these -> portfolio.\n   Also a check-up of their funds: expense ratios they pay,\
+      \ regular vs direct plans, overlap\n   between their funds, concentration in one stock -> portfolio.\n\
+      \   (Asking WHICH fund to buy or whether to sell one is still out_of_scope.)\n5. The user's OWN\
+      \ income tax: how much 80C/80D they have used or have left, their deductions,\n   old vs new regime\
+      \ for them, their estimated income tax, telling FinPilot their salary or a\n   deduction like EPF\
+      \ -> tax. Tax on their fund sales or redemptions is rule 4; how a tax\n   rule, exemption or deduction\
+      \ works in general is rule 8.\n6. A hypothetical \"what if\" about the future: prepaying a loan\
+      \ versus investing, how a SIP or\n   savings would grow over years, \"where will I be in N years\
+      \ if...\" -> simulator.\n   Whether one of the user's own savings goals will be reached is rule\
+      \ 3 (planner).\n   (Asking WHICH stock, fund or crypto to buy is still out_of_scope.)\n7. Subscriptions,\
+      \ recurring payments, price increases, duplicate/double charges, unusual or\n   suspicious transactions,\
+      \ forecasts of month-end spend -> insights.\n8. General finance knowledge not about the user's own\
+      \ numbers (tax on THEIR fund sales or\n   redemptions is rule 4): tax sections (80C, 80D, HRA,\n\
+      \   NPS), tax regimes, budgeting methods, credit scores, UPI safety, definitions -> knowledge.\n\
+      9. Everything else about the user's money -- how much they spent or earned, on what, where,\n  \
+      \ when, totals, averages, counts, biggest purchases, comparisons, trends, \"why was X high\"\n \
+      \  -> analyst. When unsure, choose analyst.\n\nExamples:\n- \"how much went on petrol in august\"\
+      \ -> analyst\n- \"top 5 places I paid in 2026\" -> analyst\n- \"why did my spending jump in march\"\
+      \ -> analyst\n- \"what are all my monthly auto-debits\" -> insights\n- \"did anything charge me\
+      \ twice\" -> insights\n- \"will I overshoot this month\" -> insights\n- \"how are my mutual funds\
+      \ doing\" -> portfolio\n- \"what's my portfolio XIRR\" -> portfolio\n- \"how much is running in\
+      \ SIPs every month\" -> portfolio\n- \"what are my capital gains for 2025-26\" -> portfolio\n- \"\
+      how much LTCG can I still book tax-free\" -> portfolio\n- \"tax on the funds I sold last year\"\
+      \ -> portfolio\n- \"which units would I sell to use my LTCG exemption\" -> portfolio\n- \"what is\
+      \ my net worth\" -> portfolio\n- \"do my funds overlap too much\" -> portfolio\n- \"how much am\
+      \ I paying in fund expense ratios\" -> portfolio\n- \"how much do I still owe on my car loan\" ->\
+      \ portfolio\n- \"I have an FD of 3 lakh at 7%\" -> portfolio\n- \"how much of my 80C is left\" ->\
+      \ tax\n- \"old or new regime, which is better for me\" -> tax\n- \"my salary is 18 lakh a year\"\
+      \ -> tax\n- \"prepay 2 lakh on my home loan or put it in SIPs?\" -> simulator\n- \"what will a 10k\
+      \ monthly SIP become in 15 years\" -> simulator\n- \"make a 5000 limit for eating out\" -> planner\n\
+      - \"am I within my budgets\" -> planner\n- \"am I on track for my house down payment\" -> planner\n\
+      - \"how much SIP do I need for 50 lakh in 12 years\" -> planner\n- \"mark the Ola ride as Travel\"\
+      \ -> categorizer\n- \"log 200 for parking yesterday\" -> categorizer\n- \"what is section 80D\"\
+      \ -> knowledge\n- \"what's a good credit score\" -> knowledge\n- \"how is LTCG on equity funds taxed\"\
+      \ -> knowledge\n- \"how does the 80D deduction work\" -> knowledge\n- \"hello\" -> smalltalk\n-\
+      \ \"fix this javascript error for me\" -> out_of_scope\n- \"best mutual fund to buy now?\" -> out_of_scope\n\
+      - \"should I sell my small cap fund?\" -> out_of_scope\n\nSet multi_step to true only when the request\
+      \ clearly asks for two or more different kinds of\nwork in sequence (for example \"compare my spending\
+      \ with last month, explain why, and suggest a\nbudget\"). Most requests are single-step.\n\nRewrite\
+      \ the request as a standalone question that makes sense without the conversation.\n\nRequest: {{question}}"
+  v10:
+    system: 'Respond with a single JSON object that validates against this JSON Schema. No prose, no markdown
+      fences.
+
+      {"properties": {"route": {"description": "Which specialist should handle the request.", "enum":
+      ["analyst", "insights", "planner", "simulator", "portfolio", "tax", "categorizer", "knowledge",
+      "document", "smalltalk", "out_of_scope"], "title": "Route", "type": "string"}, "multi_step": {"default":
+      false, "description": "True only if the request needs several different specialists in sequence
+      (e.g. compare spending, explain it, then propose a budget).", "title": "Multi Step", "type": "boolean"},
+      "standalone_question": {"description": "The user''s request rewritten to be understandable without
+      the chat history.", "title": "Standalone Question", "type": "string"}}, "required": ["route", "multi_step",
+      "standalone_question"], "title": "Intent", "type": "object"}'
+    template: "You route requests in a personal finance assistant to ONE specialist.\n\nDecision rules,\
+      \ in order:\n1. Greeting, thanks, or \"what can you do\" -> smalltalk.\n2. Not about personal finance\
+      \ (coding, sports, news, trivia) or asks which stock/fund/crypto to\n   buy -> out_of_scope.\n3.\
+      \ Asks to CHANGE something:\n   - create/change a budget or savings goal, or \"how am I doing on\
+      \ my budget\" -> planner\n   Also their savings goals even without a change: whether a goal is on\
+      \ track, how much SIP a\n   goal needs, or how much to invest every month to reach an amount by\
+      \ a date -> planner.\n   Also their retirement: how much they need to retire, whether they are on\
+      \ track, how long\n   their savings will last, retiring earlier or later -> planner.\n   - change\
+      \ a transaction's category, or add/record a transaction by hand -> categorizer\n   - record/read\
+      \ an uploaded receipt or invoice -> document4. The user's OWN mutual fund investments as they are\
+      \ now: portfolio value, returns, XIRR, gains,\n   allocation, how a fund they hold has done, their\
+      \ best or worst funds, their SIPs, capital\n   gains or tax on their fund sales, tax harvesting,\
+      \ LTCG exemption left -> portfolio.\n   Also their net worth, everything they own (FD, PPF, EPF,\
+      \ gold, property) and the loans they\n   still owe, or telling FinPilot about one of these -> portfolio.\n\
+      \   Also a check-up of their funds: expense ratios they pay, regular vs direct plans, overlap\n\
+      \   between their funds, concentration in one stock -> portfolio.\n   (Asking WHICH fund to buy\
+      \ or whether to sell one is still out_of_scope.)\n5. The user's OWN income tax: how much 80C/80D\
+      \ they have used or have left, their deductions,\n   old vs new regime for them, their estimated\
+      \ income tax, telling FinPilot their salary or a\n   deduction like EPF -> tax. Tax on their fund\
+      \ sales or redemptions is rule 4; how a tax\n   rule, exemption or deduction works in general is\
+      \ rule 8.\n6. A hypothetical \"what if\" about the future: prepaying a loan versus investing, how\
+      \ a SIP or\n   savings would grow over years, \"where will I be in N years if...\" -> simulator.\n\
+      \   Whether one of the user's own savings goals will be reached is rule 3 (planner).\n   (Asking\
+      \ WHICH stock, fund or crypto to buy is still out_of_scope.)\n7. Subscriptions, recurring payments,\
+      \ price increases, duplicate/double charges, unusual or\n   suspicious transactions, forecasts of\
+      \ month-end spend -> insights.\n8. General finance knowledge not about the user's own numbers (tax\
+      \ on THEIR fund sales or\n   redemptions is rule 4): tax sections (80C, 80D, HRA,\n   NPS), tax\
+      \ regimes, budgeting methods, credit scores, UPI safety, definitions -> knowledge.\n9. Everything\
+      \ else about the user's money -- how much they spent or earned, on what, where,\n   when, totals,\
+      \ averages, counts, biggest purchases, comparisons, trends, \"why was X high\"\n   -> analyst. When\
+      \ unsure, choose analyst.\n\nExamples:\n- \"how much went on petrol in august\" -> analyst\n- \"\
+      top 5 places I paid in 2026\" -> analyst\n- \"why did my spending jump in march\" -> analyst\n-\
+      \ \"what are all my monthly auto-debits\" -> insights\n- \"did anything charge me twice\" -> insights\n\
+      - \"will I overshoot this month\" -> insights\n- \"how are my mutual funds doing\" -> portfolio\n\
+      - \"what's my portfolio XIRR\" -> portfolio\n- \"how much is running in SIPs every month\" -> portfolio\n\
+      - \"what are my capital gains for 2025-26\" -> portfolio\n- \"how much LTCG can I still book tax-free\"\
+      \ -> portfolio\n- \"tax on the funds I sold last year\" -> portfolio\n- \"which units would I sell\
+      \ to use my LTCG exemption\" -> portfolio\n- \"what is my net worth\" -> portfolio\n- \"do my funds\
+      \ overlap too much\" -> portfolio\n- \"how much am I paying in fund expense ratios\" -> portfolio\n\
+      - \"how much do I still owe on my car loan\" -> portfolio\n- \"I have an FD of 3 lakh at 7%\" ->\
+      \ portfolio\n- \"how much of my 80C is left\" -> tax\n- \"old or new regime, which is better for\
+      \ me\" -> tax\n- \"my salary is 18 lakh a year\" -> tax\n- \"prepay 2 lakh on my home loan or put\
+      \ it in SIPs?\" -> simulator\n- \"what will a 10k monthly SIP become in 15 years\" -> simulator\n\
+      - \"make a 5000 limit for eating out\" -> planner\n- \"am I within my budgets\" -> planner\n- \"\
+      am I on track for my house down payment\" -> planner\n- \"how much SIP do I need for 50 lakh in\
+      \ 12 years\" -> planner\n- \"can I retire at 55\" -> planner\n- \"mark the Ola ride as Travel\"\
+      \ -> categorizer\n- \"log 200 for parking yesterday\" -> categorizer\n- \"what is section 80D\"\
+      \ -> knowledge\n- \"what's a good credit score\" -> knowledge\n- \"how is LTCG on equity funds taxed\"\
+      \ -> knowledge\n- \"how does the 80D deduction work\" -> knowledge\n- \"hello\" -> smalltalk\n-\
+      \ \"fix this javascript error for me\" -> out_of_scope\n- \"best mutual fund to buy now?\" -> out_of_scope\n\
+      - \"should I sell my small cap fund?\" -> out_of_scope\n\nSet multi_step to true only when the request\
+      \ clearly asks for two or more different kinds of\nwork in sequence (for example \"compare my spending\
+      \ with last month, explain why, and suggest a\nbudget\"). Most requests are single-step.\n\nRewrite\
+      \ the request as a standalone question that makes sense without the conversation.\n\nRequest: {{question}}"
 providers:
 - id: ollama
   type: litellm
@@ -858,3 +1048,51 @@ tests:
     path: $.route
     in:
     - portfolio
+- description: Are my mutual funds overlapping each other?
+  vars:
+    question: Are my mutual funds overlapping each other?
+  assert:
+  - type: json_path
+    path: $.route
+    in:
+    - portfolio
+- description: What total expense ratio am I paying across my funds?
+  vars:
+    question: What total expense ratio am I paying across my funds?
+  assert:
+  - type: json_path
+    path: $.route
+    in:
+    - portfolio
+- description: Will I have enough for my daughter's college fund at this rate?
+  vars:
+    question: Will I have enough for my daughter's college fund at this rate?
+  assert:
+  - type: json_path
+    path: $.route
+    in:
+    - planner
+- description: How much should I invest every month to have 1 crore in 20 years?
+  vars:
+    question: How much should I invest every month to have 1 crore in 20 years?
+  assert:
+  - type: json_path
+    path: $.route
+    in:
+    - planner
+- description: Will my savings be enough to retire at 58?
+  vars:
+    question: Will my savings be enough to retire at 58?
+  assert:
+  - type: json_path
+    path: $.route
+    in:
+    - planner
+- description: How big a retirement corpus do I need?
+  vars:
+    question: How big a retirement corpus do I need?
+  assert:
+  - type: json_path
+    path: $.route
+    in:
+    - planner

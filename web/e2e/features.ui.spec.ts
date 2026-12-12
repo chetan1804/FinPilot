@@ -374,3 +374,124 @@ test("net worth shows totals, trend and allocation, and adds a loan", async ({ p
     side: "liability", kind: "home_loan", name: "Home loan", amount: 4000000, as_of: null, rate_pct: 8.75, emi: 36000, account_id: null,
   });
 });
+
+test("portfolio health check shows findings, overlap, stock exposure and fund costs", async ({ page, backend }) => {
+  backend.json.set("GET /portfolio/health", {
+    as_of: "2026-12-10", funds_count: 5, value: "347595", weighted_ter_pct: "0.91", ter_coverage_pct: "100.0", annual_cost: "3163",
+    regular_extra_per_year: "1403", holdings_coverage_pct: "100.0",
+    findings: [
+      { kind: "regular_plan", severity: "warn", title: "Regular plan: Demo Mid Cap Fund", amount: "1403",
+        detail: "The direct plan of the same fund charges 1.05% a year less (0.60% vs 1.65%). Moving units across is a redemption: capital gains tax and any exit load apply." },
+      { kind: "overlap", severity: "info", title: "Demo Flexi Cap Fund and Demo Large Cap Index Fund overlap 35.5%", amount: null,
+        detail: "They hold 6 of the same companies among their disclosed top holdings." },
+    ],
+    direct_savings: [{ scheme_name: "Demo Mid Cap Fund - Regular Growth (synthetic)", direct_scheme_name: "Demo Mid Cap Fund - Direct Growth (synthetic)",
+      value: "133603", regular_ter_pct: "1.65", direct_ter_pct: "0.60", cost_per_year: "1403", horizon_years: 10, assumed_return_pct: "12.0", horizon_difference: "35536" }],
+    overlaps: [{ fund_a: "Demo Flexi Cap Fund - Direct Growth (synthetic)", fund_b: "Demo Large Cap Index Fund - Direct Growth (synthetic)", pct: "35.5", common: 6 }],
+    top_exposures: [{ holding: "Aster Bank Ltd (synthetic)", sector: "Financials", value: "19577", pct: "6.10", funds: 3 }],
+    sectors: [{ sector: "Financials", value: "40000", pct: "30.0" }],
+    costs: [{ scheme_name: "Demo Mid Cap Fund - Regular Growth (synthetic)", plan: "regular", value: "133603", expense_ratio_pct: "1.65", cost_per_year: "2205" }],
+    notes: ["facts about your funds, not advice: switching a fund is a sale with tax and exit loads to weigh"],
+  });
+
+  await page.goto("/portfolio/health");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Portfolio health check");
+  await expect(page.getByText("₹1,403/yr")).toBeVisible();
+  await expect(page.getByText("Regular plan: Demo Mid Cap Fund")).toBeVisible();
+  await expect(page.getByText("Demo Flexi Cap Fund & Demo Large Cap Index Fund", { exact: false })).toBeVisible();
+  await expect(page.getByRole("cell", { name: /Aster Bank Ltd/ })).toBeVisible();
+  await expect(page.getByText("₹35,536").first()).toBeVisible();
+  await expect(page.getByText("Moving across is a sale", { exact: false })).toBeVisible();
+  await expect(page.getByText("(synthetic)")).toHaveCount(0);
+});
+
+test("goal planner shows each goal's SIP gap, saves a plan and runs the calculator", async ({ page, backend }) => {
+  const goal = {
+    id: "g1", name: "House down payment", target_amount: "700000", target_date: "2031-11-01", saved_amount: "0",
+    funds_value: "270202", corpus: "270202", monthly_sip: "7000", inflation_pct: "6.00", expected_return_pct: "10.00", step_up_pct: "0.00",
+    months_left: 58, target_future: "927705", projected: "941953", required_sip: "6806", extra_sip: "0", progress_pct: "101.5", funded_pct: "38.6",
+    status: "on_track", reach_date: "2031-09-10",
+    linked_funds: [{ isin: "INF0DEMO0001", scheme_name: "Demo Large Cap Index Fund - Direct Growth (synthetic)", value: "215763", monthly_sip: "5000" }],
+  };
+  const college = { ...goal, id: "g2", name: "Daughter's college", status: "behind", target_future: "6215191", projected: "4917972", progress_pct: "79.1",
+    required_sip: "10793", extra_sip: "2793", monthly_sip: "8000", reach_date: "2041-06-10", linked_funds: [] };
+  backend.json.set("GET /goals/plan", {
+    as_of: "2026-12-12", goals: [college, goal], total_required_sip: "17599", total_current_sip: "15000", total_extra_sip: "2793",
+    unlinked_sips: [{ isin: "INF0DEMO0006", scheme_name: "Demo ELSS Tax Saver Fund - Direct Growth (synthetic)", amount: "1500" }], unlinked_value: "177173",
+    notes: ["an illustration under the stated return, inflation and step-up, not a forecast"],
+  });
+  backend.json.set("GET /portfolio", { holdings: [{ isin: "INF0DEMO0001", scheme_name: "Demo Large Cap Index Fund - Direct Growth (synthetic)", current_value: "215763" }] });
+  backend.json.set("PUT /goals/g2/plan", { ...college, step_up_pct: "10.00" });
+  backend.json.set("POST /goals/plan/calculate", { months: 180, target_today: "5000000", target_future: "11982791", required_sip: "14619",
+    required_sip_no_step_up: "25416", last_year_sip: "55514", total_invested: "5573637", step_up_pct: "10" });
+
+  await page.goto("/goals");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Goal planner");
+  await expect(page.getByText("₹17,599")).toBeVisible();
+  await expect(page.getByText("₹2,793/mo")).toBeVisible();
+  await expect(page.getByText("on track", { exact: true })).toBeVisible();
+  await expect(page.getByText("Demo Large Cap Index Fund · ₹2,15,763")).toBeVisible();
+  await expect(page.getByText("SIPs not linked to a goal")).toBeVisible();
+
+  await page.getByRole("button", { name: "Edit plan for Daughter's college" }).click();
+  const form = page.getByRole("form", { name: "Plan for Daughter's college" });
+  await form.getByLabel("Raise SIP every year by %").fill("10");
+  await form.getByLabel("Demo Large Cap Index Fund").check();
+  await expect(form.getByText("(now in House down payment)")).toBeVisible();
+  const put = page.waitForRequest((r) => r.url().includes("/goals/g2/plan") && r.method() === "PUT");
+  await form.getByRole("button", { name: "Save plan" }).click();
+  const body = (await put).postDataJSON();
+  expect(body.step_up_pct).toBe(10);
+  expect(body.isins).toEqual(["INF0DEMO0001"]);
+
+  await page.getByRole("button", { name: "Calculate" }).click();
+  await expect(page.getByText("₹14,619")).toBeVisible();
+  await expect(page.getByText("(synthetic)")).toHaveCount(0);
+});
+
+test("retirement planner shows the corpus gap, tries another age and saves the plan", async ({ page, backend }) => {
+  const plan = { birth_year: 1992, retire_age: 58, life_expectancy: 85, monthly_expenses: null, inflation_pct: "6.00", pre_return_pct: "12.00",
+    post_return_pct: "7.00", step_up_pct: "5.00", monthly_contribution: "9600.00", isins: ["INF0DEMO0006"] };
+  const base = {
+    as_of: "2026-12-12", status: "behind", age: 34, retire_age: 58, life_expectancy: 85, years_to_retire: 24, monthly_expenses: "82779", expenses_source: "spending",
+    expenses_at_retirement: "335167", corpus_needed: "95959171", corpus_today: "1289600", corpus_future: "9462804", monthly_sip: "9600", projected: "30194728",
+    required_sip: "40052", extra_sip: "30452", progress_pct: "31.5", lasts_until_age: "66.2", inflation_pct: "6.00", pre_return_pct: "12.00", post_return_pct: "7.00",
+    step_up_pct: "5.00", plan,
+    sources: [
+      { kind: "epf", name: "EPF balance", value: "661761", rate_pct: "8.25" },
+      { kind: "fund", name: "Demo ELSS Tax Saver Fund - Direct Growth (synthetic)", value: "177173", rate_pct: "12.00" },
+    ],
+    options: [
+      { retire_age: 53, corpus_needed: "83103372", projected: "1", required_sip: "69973", status: "behind" },
+      { retire_age: 58, corpus_needed: "95959171", projected: "1", required_sip: "40052", status: "behind" },
+      { retire_age: 63, corpus_needed: "107023458", projected: "1", required_sip: "22596", status: "behind" },
+    ],
+    notes: ["an illustration under the stated inflation and returns, not a forecast"],
+  };
+  backend.json.set("GET /retirement", base);
+  backend.json.set("GET /portfolio", { holdings: [{ isin: "INF0DEMO0006", scheme_name: "Demo ELSS Tax Saver Fund - Direct Growth (synthetic)", current_value: "177173" }] });
+  backend.json.set("GET /goals/plan", { goals: [] });
+  backend.json.set("PUT /retirement", { ...base, retire_age: 60 });
+
+  await page.goto("/retirement");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Retirement planner");
+  await expect(page.getByText("₹9.60 Cr")).toBeVisible();
+  await expect(page.getByText("age 66")).toBeVisible();
+  await expect(page.getByText("₹30,452 more")).toBeVisible();
+  await expect(page.getByText("Demo ELSS Tax Saver Fund").first()).toBeVisible();
+
+  const tried = page.waitForRequest((r) => r.url().includes("/retirement?retire_age=63"));
+  await page.getByRole("button", { name: /Retire at 63/ }).click();
+  await tried;
+
+  await page.getByRole("button", { name: "Edit retirement plan" }).click();
+  const form = page.getByRole("form", { name: "Retirement plan" });
+  await form.getByLabel("Retire at age").fill("60");
+  const put = page.waitForRequest((r) => r.url().endsWith("/retirement") && r.method() === "PUT");
+  await form.getByRole("button", { name: "Save plan" }).click();
+  const body = (await put).postDataJSON();
+  expect(body.retire_age).toBe(60);
+  expect(body.monthly_expenses).toBeNull();
+  expect(body.isins).toEqual(["INF0DEMO0006"]);
+  await expect(page.getByText("(synthetic)")).toHaveCount(0);
+});

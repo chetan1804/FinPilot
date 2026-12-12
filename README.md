@@ -30,6 +30,25 @@ Anthropic, OpenAI, Bedrock, Gemini/Vertex or Groq by changing one setting.
   - How much long-term gain you can still book tax-free this year, which units would book it,
     and when more units turn long term. ELSS units in their 3-year lock-in are left out.
   - Ask in chat: "what are my capital gains this year?", "how much LTCG can I harvest?"
+- **Retirement planner.** How big a corpus you need to retire, and whether you are on track.
+  - Living costs come from your spending (without EMIs) and grow with inflation.
+  - Counts EPF, PPF and NPS from net worth, plus the funds and SIPs you set aside.
+  - Shows the monthly SIP needed and how long the money lasts.
+  - Try retiring 5 years earlier or later.
+  - Ask in chat: "can I retire at 55?"
+- **Goal planner.** For each savings goal: the monthly SIP it needs, and whether you are on
+  track.
+  - The target grows with inflation, and the SIP can step up every year.
+  - Counts the funds and running SIPs you set aside for the goal.
+  - Includes a "how much SIP do I need?" calculator.
+  - Ask in chat: "am I on track for my goals?", "SIP for 1 crore in 20 years?"
+- **Portfolio health check.** What your funds cost in expense ratios, and what a regular plan
+  costs against the same fund's direct plan, over a year and over 10 years.
+  - Also shows overlap between funds, the biggest stocks across all funds, and several funds in
+    one category.
+  - These are facts, not advice. Expense ratios and holdings load from CSV with
+    `python -m app.scripts.load_fund_data`.
+  - Ask in chat: "do my funds overlap?", "how much am I paying in expense ratios?"
 - **Net worth.** Mutual funds update from your portfolio. Add the rest once: bank balance
   (it follows the account's transactions), FD, PPF, EPF, NPS, gold, property, and loans.
   - FinPilot keeps each one current: interest on deposits, and one EMI a month off each loan.
@@ -183,6 +202,9 @@ Each significant choice has an ADR in [docs/adr](docs/adr):
 | [0018](docs/adr/0018-capital-gains-tax-harvesting.md) | Capital gains and tax harvesting: Indian tax rules in tested code |
 | [0019](docs/adr/0019-tax-saver.md) | Tax saver: deductions from your own records, old vs new regime in code |
 | [0020](docs/adr/0020-net-worth.md) | Net worth: items valued forward from a date, snapshots for the trend |
+| [0021](docs/adr/0021-portfolio-health.md) | Portfolio health check: costs, regular vs direct, overlap, concentration |
+| [0022](docs/adr/0022-goal-planner.md) | Goal planner: required SIP from linked funds, with inflation and step-up |
+| [0023](docs/adr/0023-retirement-planner.md) | Retirement planner: corpus from today's spending, counting EPF, PPF, NPS and funds |
 
 ## Repository layout
 
@@ -197,8 +219,9 @@ backend/app/
   llm/          LiteLLM gateway, budgets, semantic cache
   rag/          chunking, ingestion, hybrid retrieval, reranking, curated KB
   ml/           categorization, subscriptions, anomalies, forecast
-  sim/          what-if projections (EMI, prepay vs invest, SIP)
-  portfolio/    fund maths (FIFO lots, XIRR, SIP detection, asset class) and capital gains tax
+  sim/          what-if projections (EMI, prepay vs invest, SIP) goal planning (required SIP) and retirement
+  portfolio/    fund maths (FIFO lots, XIRR, SIP detection, asset class), capital gains tax
+                and the health check (overlap, look-through exposure, regular vs direct cost)
   taxes/        income tax (old and new regime, 87A, section caps) and deduction detection
   networth/     valuing assets and loans from a date to today (interest, EMIs, bank flows)
   ingest/       parsers: bank CSVs, CAS statements, AMFI NAV file, fund CSV

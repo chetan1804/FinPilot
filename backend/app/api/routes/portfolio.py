@@ -19,7 +19,9 @@ from app.schemas.portfolio import (
     PortfolioHistory,
     PortfolioSummary,
 )
+from app.schemas.portfolio_health import PortfolioHealth
 from app.services.portfolio import PortfolioService
+from app.services.portfolio_health import PortfolioHealthService
 from app.services.tax import TaxService
 
 log = get_logger(__name__)
@@ -41,6 +43,11 @@ async def summary(session: SessionDep, user_id: UserIdDep) -> PortfolioSummary:
 @router.get("/history", response_model=PortfolioHistory, summary="Value vs invested by month")
 async def history(session: SessionDep, user_id: UserIdDep) -> PortfolioHistory:
     return await PortfolioService(session, user_id).history()
+
+
+@router.get("/health", response_model=PortfolioHealth, summary="Costs, overlap, concentration")
+async def health(session: SessionDep, user_id: UserIdDep) -> PortfolioHealth:
+    return await PortfolioHealthService(session, user_id).check()
 
 
 @router.get("/holdings/{isin}", response_model=HoldingDetail)

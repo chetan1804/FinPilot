@@ -292,8 +292,80 @@ class Goal(UUIDPk, Timestamped, Base):
     target_amount: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
     saved_amount: Mapped[Decimal] = mapped_column(MONEY, nullable=False, default=Decimal("0"))
     target_date: Mapped[date | None] = mapped_column(Date)
+    # Goal plan (ADR-0022): the target is in today's money and grows with inflation.
+    inflation_pct: Mapped[Decimal] = mapped_column(
+        Numeric(4, 2), nullable=False, default=Decimal("6"), server_default="6"
+    )
+    expected_return_pct: Mapped[Decimal] = mapped_column(
+        Numeric(4, 2), nullable=False, default=Decimal("12"), server_default="12"
+    )
+    step_up_pct: Mapped[Decimal] = mapped_column(
+        Numeric(4, 2), nullable=False, default=Decimal("0"), server_default="0"
+    )
 
-    __table_args__ = (CheckConstraint("target_amount > 0", name="positive_target"),)
+    __table_args__ = (
+        CheckConstraint("target_amount > 0", name="positive_target"),
+        CheckConstraint("inflation_pct >= 0 AND inflation_pct <= 15", name="inflation_range"),
+        CheckConstraint(
+            "expected_return_pct >= 0 AND expected_return_pct <= 30", name="return_range"
+        ),
+        CheckConstraint("step_up_pct >= 0 AND step_up_pct <= 50", name="step_up_range"),
+    )
+
+
+class RetirementPlan(Base):
+    """A user's retirement plan (ADR-0023): one per user. Funds in ``isins`` count toward it
+    (a fund already linked to a goal does not); EPF, PPF and NPS come from net worth."""
+
+    __tablename__ = "retirement_plans"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    birth_year: Mapped[int] = mapped_column(Integer, nullable=False)
+    retire_age: Mapped[int] = mapped_column(Integer, nullable=False, default=60)
+    life_expectancy: Mapped[int] = mapped_column(Integer, nullable=False, default=85)
+    monthly_expenses: Mapped[Decimal | None] = mapped_column(MONEY)  # None: from spending
+    inflation_pct: Mapped[Decimal] = mapped_column(Numeric(4, 2), nullable=False, default=6)
+    pre_return_pct: Mapped[Decimal] = mapped_column(Numeric(4, 2), nullable=False, default=12)
+    post_return_pct: Mapped[Decimal] = mapped_column(Numeric(4, 2), nullable=False, default=7)
+    step_up_pct: Mapped[Decimal] = mapped_column(Numeric(4, 2), nullable=False, default=0)
+    monthly_contribution: Mapped[Decimal] = mapped_column(MONEY, nullable=False, default=0)
+    isins: Mapped[list[str]] = mapped_column(ARRAY(String(12)), nullable=False, default=list)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+    __table_args__ = (
+        CheckConstraint("birth_year BETWEEN 1920 AND 2015", name="birth_year_range"),
+        CheckConstraint(
+            "retire_age BETWEEN 30 AND 80 AND life_expectancy BETWEEN retire_age + 1 AND 105",
+            name="ages",
+        ),
+        CheckConstraint(
+            "inflation_pct BETWEEN 0 AND 15 AND pre_return_pct BETWEEN 0 AND 30 "
+            "AND post_return_pct BETWEEN 0 AND 20 AND step_up_pct BETWEEN 0 AND 50",
+            name="rates",
+        ),
+        CheckConstraint("monthly_contribution >= 0", name="nonnegative_contribution"),
+    )
+
+
+class GoalFund(Base):
+    """A fund the user has set aside for a goal (ADR-0022). Its value counts as the goal's
+    corpus and its active SIP as the goal's monthly SIP. A fund belongs to one goal at most."""
+
+    __tablename__ = "goal_funds"
+
+    goal_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("goals.id", ondelete="CASCADE"), primary_key=True
+    )
+    isin: Mapped[str] = mapped_column(String(12), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    __table_args__ = (UniqueConstraint("user_id", "isin", name="uq_goal_funds_user_isin"),)
 
 
 class FxRate(Base):
@@ -339,9 +411,27 @@ class MfScheme(Base):
     #: equity | debt | hybrid | gold | other (derived from the AMFI category)
     asset_class: Mapped[str] = mapped_column(String(10), nullable=False, default="other")
     plan: Mapped[str | None] = mapped_column(String(10))  # direct | regular
+    #: total expense ratio, % a year (ADR-0021); None until loaded
+    expense_ratio_pct: Mapped[Decimal | None] = mapped_column(Numeric(4, 2))
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()"), nullable=False
     )
+
+
+class MfSchemeHolding(Base):
+    """A scheme's disclosed top holding and its weight (ADR-0021). Shared reference data."""
+
+    __tablename__ = "mf_scheme_holdings"
+
+    isin: Mapped[str] = mapped_column(
+        ForeignKey("mf_schemes.isin", ondelete="CASCADE"), primary_key=True
+    )
+    holding: Mapped[str] = mapped_column(String(160), primary_key=True)
+    sector: Mapped[str | None] = mapped_column(String(80))
+    weight_pct: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False)
+    as_of: Mapped[date] = mapped_column(Date, nullable=False)
+
+    __table_args__ = (CheckConstraint("weight_pct > 0 AND weight_pct <= 100", name="weight_range"),)
 
 
 class MfNav(Base):
@@ -637,6 +727,8 @@ RLS_OWNED_TABLES = (
     "tax_entries",
     "net_worth_items",
     "net_worth_snapshots",
+    "goal_funds",
+    "retirement_plans",
 )
 #: Tables whose `user_id IS NULL` rows are shared, read-only reference data.
 RLS_SHARED_TABLES = ("categories", "category_rules", "documents", "chunks")

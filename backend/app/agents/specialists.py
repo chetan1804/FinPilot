@@ -45,12 +45,21 @@ SPECIALISTS: dict[str, Specialist] = {
             "list_categories",
             "create_budget",
             "set_goal",
+            "goal_plan_status",
+            "required_sip",
+            "retirement_status",
         ),
     ),
     "simulator": Specialist(
         "simulator",
         "simulator/system",
-        ("simulate_prepay_vs_invest", "project_sip", "monthly_cash_flow", "find_subscriptions"),
+        (
+            "simulate_prepay_vs_invest",
+            "project_sip",
+            "monthly_cash_flow",
+            "find_subscriptions",
+            "required_sip",
+        ),
     ),
     "portfolio": Specialist(
         "portfolio",
@@ -65,6 +74,7 @@ SPECIALISTS: dict[str, Specialist] = {
             "project_sip",
             "net_worth_status",
             "add_net_worth_item",
+            "portfolio_health",
         ),
     ),
     "tax": Specialist(

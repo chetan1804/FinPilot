@@ -451,10 +451,19 @@ def stream_text(text: str, emit: Emit) -> None:
         emit({"event": "token", "text": "".join(words[i : i + TOKEN_CHUNK])})
 
 
+_HEADLINE_LABEL = re.compile(r"^\s*(\*\*)?headline(\*\*)?\s*:\s*(\*\*)?\s*", re.IGNORECASE)
+
+
+def tidy_answer(answer: str) -> str:
+    """Drop a leading "Headline:" label: small models sometimes echo the tool field's name when
+    told to start with a tool's code-written headline."""
+    return _HEADLINE_LABEL.sub("", answer, count=1)
+
+
 async def finalize(state: FinPilotState, runtime: Runtime[AgentDeps]) -> Update:
     emit = emitter()
     emit({"event": "node_start", "node": "finalize", "ts": datetime.now(UTC).isoformat()})
-    answer = state.get("draft") or HALT_MESSAGE
+    answer = tidy_answer(state.get("draft") or HALT_MESSAGE)
     stream_text(answer, emit)
     for c in citations(state.get("ledger", [])):
         emit({"event": "citation", **c})

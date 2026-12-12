@@ -104,3 +104,21 @@ def test_net_worth_status_becomes_a_net_worth_card() -> None:
     )  # fmt: skip
     assert ui is not None and ui["type"] == "net_worth" and ui["headline"] == "Net worth: ₹10"
     assert ui["trend"] == [{"month": "2026-12"}] and "lines" not in ui
+
+
+def test_portfolio_health_becomes_a_health_card() -> None:
+    findings = [{"title": str(i)} for i in range(8)]
+    ui = ui_payload("portfolio_health", {"headline": "Health", "summary": {}, "findings": findings})
+    assert ui is not None and ui["type"] == "portfolio_health" and len(ui["findings"]) == 6
+
+
+def test_goal_tools_become_cards() -> None:
+    ui = ui_payload("goal_plan_status", {"headline": "Goals", "goals": [{"name": "Car"}]})
+    assert ui is not None and ui["type"] == "goal_plan" and ui["goals"] == [{"name": "Car"}]
+    calc = ui_payload("required_sip", {"headline": "SIP", "required_sip": "14619", "months": 180})
+    assert calc is not None and calc["type"] == "sip_calc" and calc["required_sip"] == "14619"
+
+
+def test_retirement_becomes_a_card() -> None:
+    ui = ui_payload("retirement_status", {"headline": "R", "summary": {"status": "behind"}})
+    assert ui is not None and ui["type"] == "retirement" and ui["summary"]["status"] == "behind"
