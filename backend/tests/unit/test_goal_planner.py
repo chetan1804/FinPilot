@@ -125,7 +125,7 @@ def goal(**kw: object) -> GoalPlanOut:
         "reach_date": date(2031, 9, 10),
         "linked_funds": [],
     }
-    return GoalPlanOut(**(base | kw))  # type: ignore[arg-type]
+    return GoalPlanOut(**(base | kw))
 
 
 def test_headlines() -> None:
