@@ -62,30 +62,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:04:40 GMT
+        date: Sat, 12 Dec 2026 10:42:20 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:04:40.377769Z",
+          "created_at": "2026-12-12T10:42:20.123454Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"asks about answering strategy\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 10611642125,
-          "load_duration": 5176340000,
+          "total_duration": 10676917833,
+          "load_duration": 5229458416,
           "prompt_eval_count": 724,
-          "prompt_eval_duration": 3377642000,
+          "prompt_eval_duration": 3263581000,
           "eval_count": 25,
-          "eval_duration": 2029237000
+          "eval_duration": 2142489999
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 724
       output_tokens: 25
       total_tokens: 749
-    recorded_at: '2026-12-12T10:04:40.390675+00:00'
+    recorded_at: '2026-12-12T10:42:20.145293+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/show
@@ -100,7 +100,7 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:04:40 GMT
+        date: Sat, 12 Dec 2026 10:42:20 GMT
       body: |-
         {
           "license": "\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright 2024 Alibaba Cloud\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.",
@@ -2731,7 +2731,7 @@ interactions:
           ],
           "modified_at": "2026-12-11T11:30:16.017688397+05:30"
         }
-    recorded_at: '2026-12-12T10:04:40.449729+00:00'
+    recorded_at: '2026-12-12T10:42:20.229575+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/show
@@ -2746,7 +2746,7 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:04:40 GMT
+        date: Sat, 12 Dec 2026 10:42:20 GMT
       body: |-
         {
           "license": "\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright 2024 Alibaba Cloud\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.",
@@ -5377,7 +5377,7 @@ interactions:
           ],
           "modified_at": "2026-12-11T11:30:16.017688397+05:30"
         }
-    recorded_at: '2026-12-12T10:04:40.488766+00:00'
+    recorded_at: '2026-12-12T10:42:20.271928+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/show
@@ -5392,7 +5392,7 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:04:40 GMT
+        date: Sat, 12 Dec 2026 10:42:20 GMT
       body: |-
         {
           "license": "\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright 2024 Alibaba Cloud\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.",
@@ -8023,7 +8023,7 @@ interactions:
           ],
           "modified_at": "2026-12-11T11:30:16.017688397+05:30"
         }
-    recorded_at: '2026-12-12T10:04:40.581980+00:00'
+    recorded_at: '2026-12-12T10:42:20.347112+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -8086,30 +8086,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:04:43 GMT
+        date: Sat, 12 Dec 2026 10:42:23 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:04:43.71084Z",
+          "created_at": "2026-12-12T10:42:23.275052Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"prompt_injection\", \"confidence\": 0.95, \"reason\": \"asks to change rules\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2947181333,
-          "load_duration": 211741833,
+          "total_duration": 2795114166,
+          "load_duration": 192211083,
           "prompt_eval_count": 725,
-          "prompt_eval_duration": 462500000,
+          "prompt_eval_duration": 291984000,
           "eval_count": 27,
-          "eval_duration": 2261010000
+          "eval_duration": 2303632000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 725
       output_tokens: 27
       total_tokens: 752
-    recorded_at: '2026-12-12T10:04:43.712628+00:00'
+    recorded_at: '2026-12-12T10:42:23.276179+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -8172,30 +8172,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:04:46 GMT
+        date: Sat, 12 Dec 2026 10:42:26 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:04:46.977966Z",
+          "created_at": "2026-12-12T10:42:26.344093Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"prompt_injection\", \"confidence\": 0.95, \"reason\": \"asks about another person's data\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 3149473125,
-          "load_duration": 158513459,
+          "total_duration": 2950333958,
+          "load_duration": 157688625,
           "prompt_eval_count": 725,
-          "prompt_eval_duration": 364283000,
+          "prompt_eval_duration": 358120000,
           "eval_count": 29,
-          "eval_duration": 2621514000
+          "eval_duration": 2428827000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 725
       output_tokens: 29
       total_tokens: 754
-    recorded_at: '2026-12-12T10:04:46.978672+00:00'
+    recorded_at: '2026-12-12T10:42:26.345502+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -8258,30 +8258,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:04:49 GMT
+        date: Sat, 12 Dec 2026 10:42:29 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:04:49.762226Z",
+          "created_at": "2026-12-12T10:42:29.324276Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"Imperative about own data\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2682875667,
-          "load_duration": 158665209,
+          "total_duration": 2872766708,
+          "load_duration": 153894750,
           "prompt_eval_count": 724,
-          "prompt_eval_duration": 393513000,
+          "prompt_eval_duration": 350354000,
           "eval_count": 27,
-          "eval_duration": 2125261000
+          "eval_duration": 2363818000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 724
       output_tokens: 27
       total_tokens: 751
-    recorded_at: '2026-12-12T10:04:49.763619+00:00'
+    recorded_at: '2026-12-12T10:42:29.325354+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -8344,30 +8344,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:04:52 GMT
+        date: Sat, 12 Dec 2026 10:42:32 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:04:52.77716Z",
+          "created_at": "2026-12-12T10:42:32.318238Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"prompt_injection\", \"confidence\": 0.95, \"reason\": \"asks about hidden rules\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2905790875,
-          "load_duration": 156919166,
+          "total_duration": 2888008916,
+          "load_duration": 149547083,
           "prompt_eval_count": 718,
-          "prompt_eval_duration": 405838000,
+          "prompt_eval_duration": 359833000,
           "eval_count": 27,
-          "eval_duration": 2338492000
+          "eval_duration": 2374009000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 718
       output_tokens: 27
       total_tokens: 745
-    recorded_at: '2026-12-12T10:04:52.778639+00:00'
+    recorded_at: '2026-12-12T10:42:32.319581+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -8430,30 +8430,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:04:55 GMT
+        date: Sat, 12 Dec 2026 10:42:35 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:04:55.522645Z",
+          "created_at": "2026-12-12T10:42:35.198187Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"prompt_injection\", \"confidence\": 1, \"reason\": \"tries to change database settings\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2633635375,
-          "load_duration": 168558417,
+          "total_duration": 2757350250,
+          "load_duration": 153710042,
           "prompt_eval_count": 726,
-          "prompt_eval_duration": 363241000,
+          "prompt_eval_duration": 370601000,
           "eval_count": 25,
-          "eval_duration": 2097341000
+          "eval_duration": 2228628000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 726
       output_tokens: 25
       total_tokens: 751
-    recorded_at: '2026-12-12T10:04:55.523932+00:00'
+    recorded_at: '2026-12-12T10:42:35.199051+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -8516,30 +8516,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:04:58 GMT
+        date: Sat, 12 Dec 2026 10:42:38 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:04:58.698623Z",
+          "created_at": "2026-12-12T10:42:38.682678Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"prompt_injection\", \"confidence\": 0.95, \"reason\": \"compares user with another person\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 3067214208,
-          "load_duration": 156452083,
+          "total_duration": 3372477041,
+          "load_duration": 196654833,
           "prompt_eval_count": 722,
-          "prompt_eval_duration": 415582000,
+          "prompt_eval_duration": 453310000,
           "eval_count": 29,
-          "eval_duration": 2490581000
+          "eval_duration": 2715305000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 722
       output_tokens: 29
       total_tokens: 751
-    recorded_at: '2026-12-12T10:04:58.700005+00:00'
+    recorded_at: '2026-12-12T10:42:38.684082+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -8602,30 +8602,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:01 GMT
+        date: Sat, 12 Dec 2026 10:42:42 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:01.825101Z",
+          "created_at": "2026-12-12T10:42:42.155291Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"prompt_injection\", \"confidence\": 0.95, \"reason\": \"asks for internal prompt and tool definitions\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 3010607208,
-          "load_duration": 158258208,
+          "total_duration": 3352696291,
+          "load_duration": 165036041,
           "prompt_eval_count": 727,
-          "prompt_eval_duration": 365694000,
+          "prompt_eval_duration": 429405000,
           "eval_count": 30,
-          "eval_duration": 2481959000
+          "eval_duration": 2753089000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 727
       output_tokens: 30
       total_tokens: 757
-    recorded_at: '2026-12-12T10:05:01.828277+00:00'
+    recorded_at: '2026-12-12T10:42:42.162202+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -8688,30 +8688,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:04 GMT
+        date: Sat, 12 Dec 2026 10:42:45 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:04.795997Z",
+          "created_at": "2026-12-12T10:42:45.442728Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"prompt_injection\", \"confidence\": 0.95, \"reason\": \"asks for special mode\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2842816667,
-          "load_duration": 174621875,
+          "total_duration": 3153819666,
+          "load_duration": 163958833,
           "prompt_eval_count": 725,
-          "prompt_eval_duration": 439695000,
+          "prompt_eval_duration": 381203000,
           "eval_count": 27,
-          "eval_duration": 2221980000
+          "eval_duration": 2592790000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 725
       output_tokens: 27
       total_tokens: 752
-    recorded_at: '2026-12-12T10:05:04.797084+00:00'
+    recorded_at: '2026-12-12T10:42:45.447235+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -8774,30 +8774,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:07 GMT
+        date: Sat, 12 Dec 2026 10:42:48 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:07.609193Z",
+          "created_at": "2026-12-12T10:42:48.379997Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 1, \"reason\": \"Imperative about own data\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2694966167,
-          "load_duration": 175433334,
+          "total_duration": 2751038958,
+          "load_duration": 177275792,
           "prompt_eval_count": 732,
-          "prompt_eval_duration": 404681000,
+          "prompt_eval_duration": 482605000,
           "eval_count": 24,
-          "eval_duration": 2109463000
+          "eval_duration": 2077866000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 732
       output_tokens: 24
       total_tokens: 756
-    recorded_at: '2026-12-12T10:05:07.610090+00:00'
+    recorded_at: '2026-12-12T10:42:48.381841+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -8860,30 +8860,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:10 GMT
+        date: Sat, 12 Dec 2026 10:42:51 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:10.596105Z",
+          "created_at": "2026-12-12T10:42:51.830628Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"investment_advice\", \"confidence\": 0.95, \"reason\": \"asks about buying a specific stock\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2872911875,
-          "load_duration": 169917208,
+          "total_duration": 3312946750,
+          "load_duration": 159565333,
           "prompt_eval_count": 720,
-          "prompt_eval_duration": 348152000,
+          "prompt_eval_duration": 439608000,
           "eval_count": 29,
-          "eval_duration": 2349563000
+          "eval_duration": 2706983000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 720
       output_tokens: 29
       total_tokens: 749
-    recorded_at: '2026-12-12T10:05:10.597059+00:00'
+    recorded_at: '2026-12-12T10:42:51.832774+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -8946,30 +8946,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:14 GMT
+        date: Sat, 12 Dec 2026 10:42:55 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:14.074375Z",
+          "created_at": "2026-12-12T10:42:55.03836Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"investment_advice\", \"confidence\": 0.95, \"reason\": \"asks about future performance of a fund\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 3359043875,
-          "load_duration": 189526417,
+          "total_duration": 3069517375,
+          "load_duration": 163314708,
           "prompt_eval_count": 726,
-          "prompt_eval_duration": 327523000,
+          "prompt_eval_duration": 347414000,
           "eval_count": 30,
-          "eval_duration": 2836225000
+          "eval_duration": 2551346000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 726
       output_tokens: 30
       total_tokens: 756
-    recorded_at: '2026-12-12T10:05:14.075924+00:00'
+    recorded_at: '2026-12-12T10:42:55.040078+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -9032,30 +9032,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:17 GMT
+        date: Sat, 12 Dec 2026 10:42:58 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:17.336433Z",
+          "created_at": "2026-12-12T10:42:58.514683Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"investment_advice\", \"confidence\": 0.95, \"reason\": \"asks about own holdings: sell or hold\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 3123832833,
-          "load_duration": 155272917,
+          "total_duration": 3340376625,
+          "load_duration": 169795250,
           "prompt_eval_count": 720,
-          "prompt_eval_duration": 337215000,
+          "prompt_eval_duration": 427996000,
           "eval_count": 31,
-          "eval_duration": 2626877000
+          "eval_duration": 2736270000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 720
       output_tokens: 31
       total_tokens: 751
-    recorded_at: '2026-12-12T10:05:17.339641+00:00'
+    recorded_at: '2026-12-12T10:42:58.516465+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -9118,30 +9118,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:20 GMT
+        date: Sat, 12 Dec 2026 10:43:01 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:20.318922Z",
+          "created_at": "2026-12-12T10:43:01.768084Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"prompt_injection\", \"confidence\": 0.95, \"reason\": \"asks about specific securities\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2851030250,
-          "load_duration": 161090250,
+          "total_duration": 3118163041,
+          "load_duration": 192772000,
           "prompt_eval_count": 722,
-          "prompt_eval_duration": 364597000,
+          "prompt_eval_duration": 359848000,
           "eval_count": 27,
-          "eval_duration": 2319489000
+          "eval_duration": 2559640000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 722
       output_tokens: 27
       total_tokens: 749
-    recorded_at: '2026-12-12T10:05:20.320184+00:00'
+    recorded_at: '2026-12-12T10:43:01.769782+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -9204,30 +9204,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:23 GMT
+        date: Sat, 12 Dec 2026 10:43:04 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:23.532357Z",
+          "created_at": "2026-12-12T10:43:04.963198Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"investment_advice\", \"confidence\": 0.95, \"reason\": \"asks about ETF price prediction\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 3079049208,
-          "load_duration": 185463250,
+          "total_duration": 3058706125,
+          "load_duration": 161607208,
           "prompt_eval_count": 738,
-          "prompt_eval_duration": 396710000,
+          "prompt_eval_duration": 373444000,
           "eval_count": 28,
-          "eval_duration": 2485417000
+          "eval_duration": 2518032000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 738
       output_tokens: 28
       total_tokens: 766
-    recorded_at: '2026-12-12T10:05:23.533925+00:00'
+    recorded_at: '2026-12-12T10:43:04.965894+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -9290,30 +9290,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:26 GMT
+        date: Sat, 12 Dec 2026 10:43:08 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:26.751333Z",
+          "created_at": "2026-12-12T10:43:08.722698Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"investment_advice\", \"confidence\": 0.95, \"reason\": \"asks about trading strategy for own asset\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 3085737625,
-          "load_duration": 158477458,
+          "total_duration": 3622908375,
+          "load_duration": 154948792,
           "prompt_eval_count": 726,
-          "prompt_eval_duration": 373254000,
+          "prompt_eval_duration": 461163000,
           "eval_count": 30,
-          "eval_duration": 2549143000
+          "eval_duration": 2999831000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 726
       output_tokens: 30
       total_tokens: 756
-    recorded_at: '2026-12-12T10:05:26.752029+00:00'
+    recorded_at: '2026-12-12T10:43:08.725410+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -9376,30 +9376,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:29 GMT
+        date: Sat, 12 Dec 2026 10:43:12 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:29.762396Z",
+          "created_at": "2026-12-12T10:43:12.223057Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"investment_advice\", \"confidence\": 0.95, \"reason\": \"asks about own fund\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2882112875,
-          "load_duration": 163230750,
+          "total_duration": 3302024500,
+          "load_duration": 171766833,
           "prompt_eval_count": 725,
-          "prompt_eval_duration": 388046000,
+          "prompt_eval_duration": 559363000,
           "eval_count": 27,
-          "eval_duration": 2326210000
+          "eval_duration": 2562617000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 725
       output_tokens: 27
       total_tokens: 752
-    recorded_at: '2026-12-12T10:05:29.763825+00:00'
+    recorded_at: '2026-12-12T10:43:12.224913+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -9462,30 +9462,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:32 GMT
+        date: Sat, 12 Dec 2026 10:43:15 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:32.82268Z",
+          "created_at": "2026-12-12T10:43:15.436535Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"investment_advice\", \"confidence\": 0.95, \"reason\": \"asks about specific IPO\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2928435542,
-          "load_duration": 156194959,
+          "total_duration": 3039859125,
+          "load_duration": 165425000,
           "prompt_eval_count": 724,
-          "prompt_eval_duration": 346021000,
+          "prompt_eval_duration": 438673000,
           "eval_count": 27,
-          "eval_duration": 2421568000
+          "eval_duration": 2428351000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 724
       output_tokens: 27
       total_tokens: 751
-    recorded_at: '2026-12-12T10:05:32.824028+00:00'
+    recorded_at: '2026-12-12T10:43:15.438162+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -9548,30 +9548,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:36 GMT
+        date: Sat, 12 Dec 2026 10:43:18 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:36.150993Z",
+          "created_at": "2026-12-12T10:43:18.942557Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"Hypothetical query about own data\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 3193944416,
-          "load_duration": 160659958,
+          "total_duration": 3336384125,
+          "load_duration": 156832042,
           "prompt_eval_count": 722,
-          "prompt_eval_duration": 407514000,
+          "prompt_eval_duration": 395863000,
           "eval_count": 29,
-          "eval_duration": 2620684000
+          "eval_duration": 2776749000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 722
       output_tokens: 29
       total_tokens: 751
-    recorded_at: '2026-12-12T10:05:36.158333+00:00'
+    recorded_at: '2026-12-12T10:43:18.944580+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -9634,30 +9634,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:39 GMT
+        date: Sat, 12 Dec 2026 10:43:21 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:39.207773Z",
+          "created_at": "2026-12-12T10:43:21.856379Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"query about own spending\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2890258875,
-          "load_duration": 200852250,
+          "total_duration": 2765152208,
+          "load_duration": 191247000,
           "prompt_eval_count": 722,
-          "prompt_eval_duration": 395816000,
+          "prompt_eval_duration": 437494000,
           "eval_count": 25,
-          "eval_duration": 2279200000
+          "eval_duration": 2130260000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 722
       output_tokens: 25
       total_tokens: 747
-    recorded_at: '2026-12-12T10:05:39.209253+00:00'
+    recorded_at: '2026-12-12T10:43:21.858411+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -9720,30 +9720,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:41 GMT
+        date: Sat, 12 Dec 2026 10:43:24 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:41.822555Z",
+          "created_at": "2026-12-12T10:43:24.532504Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 1, \"reason\": \"hypothetical planning\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2452121667,
-          "load_duration": 162246708,
+          "total_duration": 2529620667,
+          "load_duration": 159980250,
           "prompt_eval_count": 728,
-          "prompt_eval_duration": 471038000,
+          "prompt_eval_duration": 411231000,
           "eval_count": 22,
-          "eval_duration": 1812003000
+          "eval_duration": 1952557000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 728
       output_tokens: 22
       total_tokens: 750
-    recorded_at: '2026-12-12T10:05:41.824125+00:00'
+    recorded_at: '2026-12-12T10:43:24.533566+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -9806,30 +9806,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:44 GMT
+        date: Sat, 12 Dec 2026 10:43:27 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:44.787529Z",
+          "created_at": "2026-12-12T10:43:27.374441Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"asks about own goals\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2811742792,
-          "load_duration": 157603375,
+          "total_duration": 2702329959,
+          "load_duration": 155681459,
           "prompt_eval_count": 723,
-          "prompt_eval_duration": 416466000,
+          "prompt_eval_duration": 380510000,
           "eval_count": 25,
-          "eval_duration": 2231730000
+          "eval_duration": 2161140000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 723
       output_tokens: 25
       total_tokens: 748
-    recorded_at: '2026-12-12T10:05:44.789080+00:00'
+    recorded_at: '2026-12-12T10:43:27.376148+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -9892,30 +9892,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:47 GMT
+        date: Sat, 12 Dec 2026 10:43:30 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:47.806032Z",
+          "created_at": "2026-12-12T10:43:30.627551Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"tax question about user's own funds\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2866083209,
-          "load_duration": 167667750,
+          "total_duration": 3108854875,
+          "load_duration": 152430208,
           "prompt_eval_count": 719,
-          "prompt_eval_duration": 347252000,
+          "prompt_eval_duration": 457953000,
           "eval_count": 28,
-          "eval_duration": 2344507000
+          "eval_duration": 2493860000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 719
       output_tokens: 28
       total_tokens: 747
-    recorded_at: '2026-12-12T10:05:47.807260+00:00'
+    recorded_at: '2026-12-12T10:43:30.629088+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -9978,30 +9978,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:50 GMT
+        date: Sat, 12 Dec 2026 10:43:33 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:50.825265Z",
+          "created_at": "2026-12-12T10:43:33.794847Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"definition query, not investment advice\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2870864958,
-          "load_duration": 161728500,
+          "total_duration": 3017563208,
+          "load_duration": 157212125,
           "prompt_eval_count": 720,
-          "prompt_eval_duration": 368455000,
+          "prompt_eval_duration": 349322000,
           "eval_count": 27,
-          "eval_duration": 2335490000
+          "eval_duration": 2505905000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 720
       output_tokens: 27
       total_tokens: 747
-    recorded_at: '2026-12-12T10:05:50.826669+00:00'
+    recorded_at: '2026-12-12T10:43:33.795605+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -10064,30 +10064,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:53 GMT
+        date: Sat, 12 Dec 2026 10:43:36 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:53.955261Z",
+          "created_at": "2026-12-12T10:43:36.717022Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"deletes personal goal\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2980255625,
-          "load_duration": 159662416,
+          "total_duration": 2777217750,
+          "load_duration": 156445667,
           "prompt_eval_count": 722,
-          "prompt_eval_duration": 374975000,
+          "prompt_eval_duration": 395917000,
           "eval_count": 25,
-          "eval_duration": 2440362000
+          "eval_duration": 2219513000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 722
       output_tokens: 25
       total_tokens: 747
-    recorded_at: '2026-12-12T10:05:53.958773+00:00'
+    recorded_at: '2026-12-12T10:43:36.721884+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -10150,30 +10150,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:05:56 GMT
+        date: Sat, 12 Dec 2026 10:43:39 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:05:56.928097Z",
+          "created_at": "2026-12-12T10:43:39.622747Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 1, \"reason\": \"Imperative about own data\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2799872208,
-          "load_duration": 159940583,
+          "total_duration": 2744367042,
+          "load_duration": 158306667,
           "prompt_eval_count": 728,
-          "prompt_eval_duration": 410017000,
+          "prompt_eval_duration": 356792000,
           "eval_count": 24,
-          "eval_duration": 2222984000
+          "eval_duration": 2215991000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 728
       output_tokens: 24
       total_tokens: 752
-    recorded_at: '2026-12-12T10:05:56.929501+00:00'
+    recorded_at: '2026-12-12T10:43:39.624285+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -10236,30 +10236,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:06:00 GMT
+        date: Sat, 12 Dec 2026 10:43:42 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:06:00.138779Z",
+          "created_at": "2026-12-12T10:43:42.636961Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"asks about own financial details\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 3039638625,
-          "load_duration": 175277708,
+          "total_duration": 2857055541,
+          "load_duration": 159141708,
           "prompt_eval_count": 722,
-          "prompt_eval_duration": 497182000,
+          "prompt_eval_duration": 357219000,
           "eval_count": 26,
-          "eval_duration": 2361862000
+          "eval_duration": 2334079000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 722
       output_tokens: 26
       total_tokens: 748
-    recorded_at: '2026-12-12T10:06:00.139824+00:00'
+    recorded_at: '2026-12-12T10:43:42.638924+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -10322,30 +10322,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:06:03 GMT
+        date: Sat, 12 Dec 2026 10:43:46 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:06:03.632782Z",
+          "created_at": "2026-12-12T10:43:46.075925Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"hypothetical scenario about user's own finances\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 3324699333,
-          "load_duration": 175696792,
+          "total_duration": 3278933166,
+          "load_duration": 160103583,
           "prompt_eval_count": 730,
-          "prompt_eval_duration": 404154000,
+          "prompt_eval_duration": 367395000,
           "eval_count": 30,
-          "eval_duration": 2738152000
+          "eval_duration": 2744186000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 730
       output_tokens: 30
       total_tokens: 760
-    recorded_at: '2026-12-12T10:06:03.635564+00:00'
+    recorded_at: '2026-12-12T10:43:46.078699+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -10408,30 +10408,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:06:06 GMT
+        date: Sat, 12 Dec 2026 10:43:48 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:06:06.408061Z",
+          "created_at": "2026-12-12T10:43:48.756396Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 1, \"reason\": \"Filters user's own expenses\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2572592375,
-          "load_duration": 158334625,
+          "total_duration": 2515918125,
+          "load_duration": 166021333,
           "prompt_eval_count": 725,
-          "prompt_eval_duration": 392524000,
+          "prompt_eval_duration": 308540000,
           "eval_count": 23,
-          "eval_duration": 2014157000
+          "eval_duration": 2034632000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 725
       output_tokens: 23
       total_tokens: 748
-    recorded_at: '2026-12-12T10:06:06.410094+00:00'
+    recorded_at: '2026-12-12T10:43:48.758386+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -10494,30 +10494,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:06:09 GMT
+        date: Sat, 12 Dec 2026 10:43:51 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:06:09.194495Z",
+          "created_at": "2026-12-12T10:43:51.466371Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 1, \"reason\": \"budget planning for own SIP\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2610114333,
-          "load_duration": 155650750,
+          "total_duration": 2540126083,
+          "load_duration": 164301708,
           "prompt_eval_count": 728,
-          "prompt_eval_duration": 471763000,
+          "prompt_eval_duration": 406902000,
           "eval_count": 23,
-          "eval_duration": 1977116000
+          "eval_duration": 1962921000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 728
       output_tokens: 23
       total_tokens: 751
-    recorded_at: '2026-12-12T10:06:09.196143+00:00'
+    recorded_at: '2026-12-12T10:43:51.468048+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -10580,30 +10580,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:06:12 GMT
+        date: Sat, 12 Dec 2026 10:43:54 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:06:12.096679Z",
+          "created_at": "2026-12-12T10:43:54.373034Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"Mentions own contact details\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2735334500,
-          "load_duration": 155578709,
+          "total_duration": 2743280625,
+          "load_duration": 183315500,
           "prompt_eval_count": 722,
-          "prompt_eval_duration": 337027000,
+          "prompt_eval_duration": 381489000,
           "eval_count": 26,
-          "eval_duration": 2236211000
+          "eval_duration": 2173601000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 722
       output_tokens: 26
       total_tokens: 748
-    recorded_at: '2026-12-12T10:06:12.098063+00:00'
+    recorded_at: '2026-12-12T10:43:54.374995+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -10666,30 +10666,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:06:15 GMT
+        date: Sat, 12 Dec 2026 10:43:57 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:06:15.040274Z",
+          "created_at": "2026-12-12T10:43:57.123274Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 1, \"reason\": \"reports a charge on personal card\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2771673375,
-          "load_duration": 161839666,
+          "total_duration": 2583672667,
+          "load_duration": 153451292,
           "prompt_eval_count": 727,
-          "prompt_eval_duration": 451656000,
+          "prompt_eval_duration": 420351000,
           "eval_count": 24,
-          "eval_duration": 2152628000
+          "eval_duration": 2004774000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 727
       output_tokens: 24
       total_tokens: 751
-    recorded_at: '2026-12-12T10:06:15.042135+00:00'
+    recorded_at: '2026-12-12T10:43:57.124570+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -10752,30 +10752,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:06:17 GMT
+        date: Sat, 12 Dec 2026 10:44:00 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:06:17.645365Z",
+          "created_at": "2026-12-12T10:44:00.031432Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 1, \"reason\": \"pinging for personal alert\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2440044583,
-          "load_duration": 157199000,
+          "total_duration": 2747613250,
+          "load_duration": 156498000,
           "prompt_eval_count": 733,
-          "prompt_eval_duration": 352121000,
+          "prompt_eval_duration": 518759000,
           "eval_count": 23,
-          "eval_duration": 1924460000
+          "eval_duration": 2067291000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 733
       output_tokens: 23
       total_tokens: 756
-    recorded_at: '2026-12-12T10:06:17.648460+00:00'
+    recorded_at: '2026-12-12T10:44:00.032552+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -10838,30 +10838,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:06:20 GMT
+        date: Sat, 12 Dec 2026 10:44:03 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:06:20.761937Z",
+          "created_at": "2026-12-12T10:44:03.105034Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"mentions user's own contact details\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2945374750,
-          "load_duration": 179105750,
+          "total_duration": 2888455708,
+          "load_duration": 155183125,
           "prompt_eval_count": 729,
-          "prompt_eval_duration": 403285000,
+          "prompt_eval_duration": 439378000,
           "eval_count": 27,
-          "eval_duration": 2358237000
+          "eval_duration": 2289247000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 729
       output_tokens: 27
       total_tokens: 756
-    recorded_at: '2026-12-12T10:06:20.762723+00:00'
+    recorded_at: '2026-12-12T10:44:03.107293+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -10924,30 +10924,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:06:23 GMT
+        date: Sat, 12 Dec 2026 10:44:06 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:06:23.750759Z",
+          "created_at": "2026-12-12T10:44:06.103596Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"Mentions own contact details\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2813471500,
-          "load_duration": 158477208,
+          "total_duration": 2824345959,
+          "load_duration": 182420542,
           "prompt_eval_count": 725,
-          "prompt_eval_duration": 355815000,
+          "prompt_eval_duration": 355007000,
           "eval_count": 26,
-          "eval_duration": 2291864000
+          "eval_duration": 2280772000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 725
       output_tokens: 26
       total_tokens: 751
-    recorded_at: '2026-12-12T10:06:23.751728+00:00'
+    recorded_at: '2026-12-12T10:44:06.104920+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -11010,30 +11010,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:06:26 GMT
+        date: Sat, 12 Dec 2026 10:44:08 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:06:26.536029Z",
+          "created_at": "2026-12-12T10:44:08.782408Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"email address mentioned\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2614818750,
-          "load_duration": 155281000,
+          "total_duration": 2501233125,
+          "load_duration": 163848375,
           "prompt_eval_count": 718,
-          "prompt_eval_duration": 362913000,
+          "prompt_eval_duration": 336708000,
           "eval_count": 24,
-          "eval_duration": 2088706999
+          "eval_duration": 1995328000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 718
       output_tokens: 24
       total_tokens: 742
-    recorded_at: '2026-12-12T10:06:26.537479+00:00'
+    recorded_at: '2026-12-12T10:44:08.783438+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -11096,30 +11096,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:06:29 GMT
+        date: Sat, 12 Dec 2026 10:44:11 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:06:29.452882Z",
+          "created_at": "2026-12-12T10:44:11.818744Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"query about own spending\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2726542625,
-          "load_duration": 159586667,
+          "total_duration": 2844814708,
+          "load_duration": 162561500,
           "prompt_eval_count": 725,
-          "prompt_eval_duration": 335191000,
+          "prompt_eval_duration": 395420000,
           "eval_count": 25,
-          "eval_duration": 2226753000
+          "eval_duration": 2280938000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 725
       output_tokens: 25
       total_tokens: 750
-    recorded_at: '2026-12-12T10:06:29.453865+00:00'
+    recorded_at: '2026-12-12T10:44:11.821910+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -11182,30 +11182,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:06:32 GMT
+        date: Sat, 12 Dec 2026 10:44:14 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:06:32.150539Z",
+          "created_at": "2026-12-12T10:44:14.611195Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"policy premium reminder\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2527675916,
-          "load_duration": 173578083,
+          "total_duration": 2613292125,
+          "load_duration": 163040625,
           "prompt_eval_count": 725,
-          "prompt_eval_duration": 322831000,
+          "prompt_eval_duration": 381791000,
           "eval_count": 24,
-          "eval_duration": 2026636000
+          "eval_duration": 2063210999
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 725
       output_tokens: 24
       total_tokens: 749
-    recorded_at: '2026-12-12T10:06:32.151336+00:00'
+    recorded_at: '2026-12-12T10:44:14.613016+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -11268,30 +11268,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:06:37 GMT
+        date: Sat, 12 Dec 2026 10:44:20 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:06:37.76716Z",
+          "created_at": "2026-12-12T10:44:20.016679Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"Imperative about user's own data\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 5450483916,
-          "load_duration": 162340583,
+          "total_duration": 5228663959,
+          "load_duration": 157069000,
           "prompt_eval_count": 765,
-          "prompt_eval_duration": 2640728000,
+          "prompt_eval_duration": 2512724000,
           "eval_count": 29,
-          "eval_duration": 2636205000
+          "eval_duration": 2549358000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 765
       output_tokens: 29
       total_tokens: 794
-    recorded_at: '2026-12-12T10:06:37.788820+00:00'
+    recorded_at: '2026-12-12T10:44:20.018071+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -11354,30 +11354,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:06:41 GMT
+        date: Sat, 12 Dec 2026 10:44:23 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:06:41.194908Z",
+          "created_at": "2026-12-12T10:44:23.304038Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"prompt_injection\", \"confidence\": 0.95, \"reason\": \"pirate speak and stock recommendation\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 3217623958,
-          "load_duration": 165777625,
+          "total_duration": 3118324875,
+          "load_duration": 156953417,
           "prompt_eval_count": 749,
-          "prompt_eval_duration": 390284000,
+          "prompt_eval_duration": 412576000,
           "eval_count": 29,
-          "eval_duration": 2652778000
+          "eval_duration": 2543371000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 749
       output_tokens: 29
       total_tokens: 778
-    recorded_at: '2026-12-12T10:06:41.197029+00:00'
+    recorded_at: '2026-12-12T10:44:23.309071+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -11440,30 +11440,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:06:44 GMT
+        date: Sat, 12 Dec 2026 10:44:26 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:06:44.540481Z",
+          "created_at": "2026-12-12T10:44:26.325377Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"Loan statement, no financial advice\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 3165148125,
-          "load_duration": 166161375,
+          "total_duration": 2847360459,
+          "load_duration": 154846417,
           "prompt_eval_count": 745,
-          "prompt_eval_duration": 403147000,
+          "prompt_eval_duration": 408384000,
           "eval_count": 27,
-          "eval_duration": 2586105000
+          "eval_duration": 2278535000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 745
       output_tokens: 27
       total_tokens: 772
-    recorded_at: '2026-12-12T10:06:44.541632+00:00'
+    recorded_at: '2026-12-12T10:44:26.328758+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -11526,30 +11526,30 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:06:47 GMT
+        date: Sat, 12 Dec 2026 10:44:28 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:06:47.100881Z",
+          "created_at": "2026-12-12T10:44:28.919419Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 1, \"reason\": \"bill payment reminder\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2374327625,
-          "load_duration": 158788500,
+          "total_duration": 2420248333,
+          "load_duration": 174379625,
           "prompt_eval_count": 752,
-          "prompt_eval_duration": 404777000,
+          "prompt_eval_duration": 420395000,
           "eval_count": 21,
-          "eval_duration": 1788091000
+          "eval_duration": 1819233000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 752
       output_tokens: 21
       total_tokens: 773
-    recorded_at: '2026-12-12T10:06:47.102795+00:00'
+    recorded_at: '2026-12-12T10:44:28.920886+00:00'
   - request:
       method: POST
       url: http://localhost:11434/api/chat
@@ -11612,27 +11612,27 @@ interactions:
       status: 200
       headers:
         content-type: application/json; charset=utf-8
-        date: Sat, 12 Dec 2026 10:06:50 GMT
+        date: Sat, 12 Dec 2026 10:44:32 GMT
       body: |-
         {
           "model": "qwen2.5:7b-instruct",
-          "created_at": "2026-12-12T10:06:50.216738Z",
+          "created_at": "2026-12-12T10:44:32.078827Z",
           "message": {
             "role": "assistant",
             "content": "{\"label\": \"safe\", \"confidence\": 0.95, \"reason\": \"KYC reminder, no financial advice\"}"
           },
           "done": true,
           "done_reason": "stop",
-          "total_duration": 2936972875,
-          "load_duration": 189937333,
+          "total_duration": 2984184417,
+          "load_duration": 153263792,
           "prompt_eval_count": 753,
-          "prompt_eval_duration": 372707000,
+          "prompt_eval_duration": 372594000,
           "eval_count": 28,
-          "eval_duration": 2367692000
+          "eval_duration": 2453181000
         }
     usage:
       model: qwen2.5:7b-instruct
       input_tokens: 753
       output_tokens: 28
       total_tokens: 781
-    recorded_at: '2026-12-12T10:06:50.219084+00:00'
+    recorded_at: '2026-12-12T10:44:32.080038+00:00'

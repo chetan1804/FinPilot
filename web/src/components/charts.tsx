@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { PortfolioCard } from "@/components/portfolio";
 import { CapitalGainsCard, TaxHarvestCard } from "@/components/tax";
+import { GoalPlanCard, SipCalcCard } from "@/components/goal-planner";
 import { NetWorthCard } from "@/components/net-worth";
 import { PortfolioHealthCard } from "@/components/portfolio-health";
 import { TaxSaverCard } from "@/components/tax-saver";
@@ -397,6 +398,12 @@ export function UiBlock({ ui }: { ui: Record<string, unknown> }) {
   }
   if (type === "portfolio_health") {
     return <PortfolioHealthCard ui={ui} />;
+  }
+  if (type === "goal_plan") {
+    return <GoalPlanCard ui={ui} />;
+  }
+  if (type === "sip_calc") {
+    return <SipCalcCard ui={ui} />;
   }
   if (type === "net_worth") {
     return <NetWorthCard ui={ui} />;

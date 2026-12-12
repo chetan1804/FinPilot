@@ -26,6 +26,8 @@ from app.core.text import normalize_merchant
 from app.db.models import (
     Account,
     CategorySource,
+    Goal,
+    GoalFund,
     MfSource,
     MfTransaction,
     NetWorthItem,
@@ -107,6 +109,7 @@ async def seed_persona(db: Database, persona: Persona, end: date) -> int:
     await seed_portfolio(db, persona, user_id, end)
     await seed_tax(db, persona, user_id, end)
     await seed_net_worth(db, persona, user_id, end)
+    await seed_goals(db, persona, user_id, end)
     return len(inserted)
 
 
@@ -177,6 +180,43 @@ DEMO_NET_WORTH: dict[str, list[tuple[str, str, str, int, float | None, int | Non
         ("liability", "education_loan", "Education loan", 260_000, 10.5, 8_200, False),
     ],
 }
+
+
+#: persona -> (name, target in today's money, years from the seed end or None, saved,
+#: inflation %, expected return %, yearly step-up %, linked fund ISINs)
+DEMO_GOALS: dict[str, list[tuple[str, int, int | None, int, int, int, int, tuple[str, ...]]]] = {
+    "asha": [
+        ("Daughter's college", 2_500_000, 12, 0, 8, 12, 10, ("INF0DEMO0002", "INF0DEMO0003")),
+        ("House down payment", 700_000, 5, 0, 6, 10, 0, ("INF0DEMO0001", "INF0DEMO0004")),
+        ("Emergency fund", 300_000, None, 210_000, 6, 7, 0, ()),
+    ],
+    "rohan": [
+        ("New car", 800_000, 3, 50_000, 5, 10, 0, ("INF0DEMO0001", "INF0DEMO0002")),
+    ],
+}
+
+
+async def seed_goals(db: Database, persona: Persona, uid: uuid.UUID, end: date) -> int:
+    """Demo savings goals with plan assumptions and linked funds. Skipped if the user already
+    has goals."""
+    rows = DEMO_GOALS.get(persona.key, [])
+    async with db.session(uid) as s:
+        if not rows or await s.scalar(
+            select(func.count()).select_from(Goal).where(Goal.user_id == uid)
+        ):
+            return 0
+        for name, target, years, saved, inflation, ret, step, isins in rows:
+            goal = Goal(
+                user_id=uid, name=name, target_amount=Decimal(target), saved_amount=Decimal(saved),
+                target_date=date(end.year + years, end.month, 1) if years else None,
+                inflation_pct=Decimal(inflation), expected_return_pct=Decimal(ret),
+                step_up_pct=Decimal(step),
+            )  # fmt: skip
+            s.add(goal)
+            await s.flush()
+            s.add_all(GoalFund(goal_id=goal.id, isin=i, user_id=uid) for i in isins)
+        await UserRepository(s).bump_data_version(uid)
+    return len(rows)
 
 
 async def seed_net_worth(db: Database, persona: Persona, uid: uuid.UUID, end: date) -> int:
@@ -254,6 +294,8 @@ async def run(if_empty: bool, reset: bool, end: date) -> None:
                             log.info("seed.tax_backfilled", email=persona.email)
                         if await seed_net_worth(db, persona, user.id, end):
                             log.info("seed.net_worth_backfilled", email=persona.email)
+                        if await seed_goals(db, persona, user.id, end):
+                            log.info("seed.goals_backfilled", email=persona.email)
                 log.info("seed.skipped", reason="demo users exist")
                 return
             raise SystemExit("demo users already exist; pass --reset or --if-empty")

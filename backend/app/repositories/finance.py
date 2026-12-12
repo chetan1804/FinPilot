@@ -20,6 +20,7 @@ from app.db.models import (
     CategoryCorrection,
     CategoryRule,
     Goal,
+    GoalFund,
     ImportBatch,
     Transaction,
 )
@@ -247,6 +248,26 @@ class GoalRepository:
             delete(Goal).where(Goal.user_id == user_id, Goal.id == goal_id)
         )
         return bool(result.rowcount)  # type: ignore[attr-defined]
+
+    async def get(self, user_id: uuid.UUID, goal_id: uuid.UUID) -> Goal | None:
+        stmt = select(Goal).where(Goal.user_id == user_id, Goal.id == goal_id)
+        return (await self.s.execute(stmt)).scalar_one_or_none()
+
+    async def fund_links(self, user_id: uuid.UUID) -> list[GoalFund]:
+        stmt = select(GoalFund).where(GoalFund.user_id == user_id)
+        return list((await self.s.execute(stmt)).scalars())
+
+    async def set_funds(self, user_id: uuid.UUID, goal_id: uuid.UUID, isins: list[str]) -> None:
+        """The goal's funds become exactly ``isins``; a fund linked to another goal moves here."""
+        await self.s.execute(
+            delete(GoalFund).where(
+                GoalFund.user_id == user_id,
+                (GoalFund.goal_id == goal_id) | GoalFund.isin.in_(isins),
+            )
+        )
+        await self.s.flush()
+        self.s.add_all(GoalFund(goal_id=goal_id, isin=i, user_id=user_id) for i in isins)
+        await self.s.flush()
 
 
 class ImportBatchRepository:

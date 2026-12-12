@@ -2,7 +2,7 @@
 
 The frontend renders ``ui`` payloads as components: bar_chart, line_chart, table, stat,
 what_if, portfolio, capital_gains, tax_harvest, tax_saver, net_worth, portfolio_health,
-proposal_card. Shapes are
+goal_plan, sip_calc, proposal_card. Shapes are
 deliberately small and chart-library agnostic.
 """
 
@@ -240,6 +240,29 @@ def ui_payload(tool: str, out: dict[str, Any]) -> dict[str, Any] | None:
             "headline": out.get("headline"),
             "summary": out.get("summary", {}),
             "findings": out.get("findings", [])[:6],
+        }
+    if tool == "goal_plan_status":
+        return {
+            "type": "goal_plan",
+            "title": "Goal planner",
+            "headline": out.get("headline"),
+            "goals": out.get("goals", [])[:MAX_ROWS],
+            "total_required_sip": out.get("total_required_sip"),
+            "total_current_sip": out.get("total_current_sip"),
+        }
+    if tool == "required_sip":
+        keys = ("months", "target_today", "target_future", "required_sip")
+        return {
+            "type": "sip_calc",
+            "title": "Required SIP",
+            "headline": out.get("headline"),
+            **{k: out.get(k) for k in keys},
+            "required_sip_no_step_up": out.get("required_sip_no_step_up"),
+            "last_year_sip": out.get("last_year_sip"),
+            "total_invested": out.get("total_invested"),
+            "step_up_pct": out.get("step_up_pct"),
+            "expected_return_pct": out.get("expected_return_pct"),
+            "inflation_pct": out.get("inflation_pct"),
         }
     if tool == "net_worth_status":
         return {
