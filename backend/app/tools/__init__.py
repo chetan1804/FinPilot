@@ -7,6 +7,7 @@ from app.tools.base import ActionPreview, Tool, ToolContext, ToolError, ToolRegi
 from app.tools.finance_tools import READ_TOOLS
 from app.tools.goal_tools import GOAL_TOOLS
 from app.tools.health_tools import HEALTH_TOOLS
+from app.tools.insurance_tools import INSURANCE_TOOLS
 from app.tools.knowledge_tools import KNOWLEDGE_TOOLS
 from app.tools.networth_tools import NETWORTH_TOOLS
 from app.tools.portfolio_tools import PORTFOLIO_TOOLS
@@ -15,6 +16,7 @@ from app.tools.simulation_tools import SIM_TOOLS
 from app.tools.sql_tool import SQL_TOOLS
 from app.tools.tax_saver_tools import TAX_SAVER_TOOLS
 from app.tools.tax_tools import TAX_TOOLS
+from app.tools.upcoming_tools import UPCOMING_TOOLS
 
 
 def default_registry() -> ToolRegistry:
@@ -31,6 +33,8 @@ def default_registry() -> ToolRegistry:
             *HEALTH_TOOLS,
             *GOAL_TOOLS,
             *RETIREMENT_TOOLS,
+            *UPCOMING_TOOLS,
+            *INSURANCE_TOOLS,
             *ACTION_TOOLS,
         ]
     )
