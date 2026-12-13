@@ -9,6 +9,11 @@ resource "random_password" "jwt" {
   special = false
 }
 
+resource "random_password" "demo" {
+  length  = 20
+  special = false
+}
+
 resource "random_password" "metrics" {
   length  = 32
   special = false
@@ -27,6 +32,7 @@ locals {
     "redis-url"             = "redis://:${google_redis_instance.main.auth_string}@${google_redis_instance.main.host}:${google_redis_instance.main.port}/0"
     "jwt-secret"            = random_password.jwt.result
     "metrics-token"         = random_password.metrics.result
+    "demo-password"         = random_password.demo.result # demo personas' login (ADR-0027)
   }
 }
 

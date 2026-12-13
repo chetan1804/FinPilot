@@ -110,3 +110,67 @@ async def test_metrics_token(
     assert wrong.status_code == 401
     ok = await client.get("/metrics", headers={"Authorization": "Bearer m-secret"})
     assert ok.status_code == 200 and "finpilot_http_requests_total" in ok.text
+
+
+async def test_invite_only_signup(
+    client: httpx.AsyncClient, app: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    s = app.state.settings
+    monkeypatch.setattr(s, "registration", "allowlist")
+    monkeypatch.setattr(s, "registration_allowlist", ["invited@example.com", "@team.dev"])
+    body = {"password": "s3cure-password!", "display_name": "T"}
+    r = await client.post("/auth/register", json={**body, "email": "stranger@example.com"})
+    assert r.status_code == 403 and "invite-only" in r.json()["error"]["message"]
+    for email in ("invited@example.com", "someone@team.dev"):
+        r = await client.post("/auth/register", json={**body, "email": email})
+        assert r.status_code == 201, r.text
+    monkeypatch.setattr(s, "registration", "closed")
+    r = await client.post("/auth/register", json={**body, "email": "another@team.dev"})
+    assert r.status_code == 403
+
+
+async def test_login_is_rate_limited_per_email(
+    client: httpx.AsyncClient, app: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    who = await register_and_login(client, "guess")
+    monkeypatch.setattr(app.state.settings, "rate_limit_login", 4)  # 1 login above + 3 guesses
+    wrong = {"email": who["email"], "password": "not-the-password"}
+    codes = [(await client.post("/auth/login", json=wrong)).status_code for _ in range(3)]
+    assert codes == [401, 401, 401]
+    # the 4th attempt is refused even with the right password, and with other casing
+    right = {"email": who["email"].upper(), "password": who["password"]}
+    r = await client.post("/auth/login", json=right)
+    assert r.status_code == 429 and r.json()["error"]["code"] == "rate_limited"
+    # another account is unaffected
+    other = await register_and_login(client, "unaffected")
+    r = await client.post(
+        "/auth/login", json={"email": other["email"], "password": other["password"]}
+    )
+    assert r.status_code == 200
+
+
+async def test_security_headers(client: httpx.AsyncClient) -> None:
+    r = await client.get("/healthz")
+    assert r.headers["x-content-type-options"] == "nosniff"
+    assert r.headers["x-frame-options"] == "DENY" and r.headers["referrer-policy"] == "no-referrer"
+    assert "strict-transport-security" not in r.headers  # prod only
+    r = await client.post("/auth/login", json={"email": "x@example.com", "password": "nope-nope"})
+    assert r.headers["x-frame-options"] == "DENY"  # error responses too
+
+
+async def test_make_admin(client: httpx.AsyncClient, settings: Any) -> None:
+    from app.db.session import Database
+    from app.scripts.make_admin import set_admin
+
+    who = await register_and_login(client, "boss")
+    h = {"Authorization": who["Authorization"]}
+    assert (await client.get("/admin/usage", headers=h)).status_code == 403
+    db = Database(settings)
+    try:
+        assert await set_admin(db, who["email"].upper(), True)
+        assert (await client.get("/admin/usage", headers=h)).status_code == 200
+        assert await set_admin(db, who["email"], False)
+        assert not await set_admin(db, "nobody@example.com", True)
+    finally:
+        await db.dispose()
+    assert (await client.get("/admin/usage", headers=h)).status_code == 403
