@@ -4,6 +4,8 @@ NetFinMantra runs anywhere you can run three containers (api, worker, web) next 
 pgvector and Redis 7. This guide covers GCP, which ships as Terraform, and AWS, which is
 documented as an equivalent. ADR 0015 records the decision.
 
+For a small demo, [DEPLOY-VM.md](DEPLOY-VM.md) is far cheaper: one server, about $7–10 a month.
+
 > **Verification status.** The Terraform passes `terraform fmt -check` and `terraform validate`
 > (hashicorp/terraform 1.10, google provider ~> 6.14). It has **not** been applied to a real
 > project, so `terraform plan` and `apply` have not run. The deploy workflow is written but
