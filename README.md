@@ -1,7 +1,11 @@
-# FinPilot
+<p><img src="web/public/brand/mark.svg" alt="" width="56" height="56"></p>
+
+# NetFinMantra
+
+**Know your money. Grow your net worth.**
 
 An agentic personal-finance assistant for Indian bank data. You ask "why was October so
-expensive?" or "was I charged twice for anything?", and FinPilot answers from your own
+expensive?" or "was I charged twice for anything?", and NetFinMantra answers from your own
 transactions. Every number in an answer is computed by a deterministic tool and cited. Every
 change (a budget, a goal, a recategorisation) waits for your confirmation.
 
@@ -52,7 +56,7 @@ Anthropic, OpenAI, Bedrock, Gemini/Vertex or Groq by changing one setting.
   - Target of 6 months, or 9 when someone relies on your income; pick 3 to 12 on the page.
   - Ask in chat: "how many months would my emergency fund last?"
 - **Family view.** Your money and that of family members who share theirs with you, added up.
-  - Share a read-only summary with another FinPilot user by email; either of you can stop it.
+  - Share a read-only summary with another NetFinMantra user by email; either of you can stop it.
   - They see totals only (net worth, funds, loans, emergency months), never transactions,
     holdings or chats.
   - Ask in chat: "what is our family's combined net worth?"
@@ -77,11 +81,11 @@ Anthropic, OpenAI, Bedrock, Gemini/Vertex or Groq by changing one setting.
   - Ask in chat: "do my funds overlap?", "how much am I paying in expense ratios?"
 - **Net worth.** Mutual funds update from your portfolio. Add the rest once: bank balance
   (it follows the account's transactions), FD, PPF, EPF, NPS, gold, property, and loans.
-  - FinPilot keeps each one current: interest on deposits, and one EMI a month off each loan.
+  - NetFinMantra keeps each one current: interest on deposits, and one EMI a month off each loan.
   - See the total, the 12-month change, monthly snapshots, the split by asset class and EMIs left.
   - Ask in chat: "what's my net worth?", "how much do I still owe on my car loan?"
 - **Tax saver.** 80C, 80D, NPS and 80TTA found in your own bank and fund transactions.
-  - See how much of each limit is used and left before 31 March. Add what FinPilot can't see
+  - See how much of each limit is used and left before 31 March. Add what NetFinMantra can't see
     (EPF, home loan), and rule out a wrong match.
   - Old vs new regime on your salary, with the break-even deductions; the rules are in code.
   - Ask in chat: "how much of my 80C is left?", "old or new regime for me?"
@@ -235,6 +239,7 @@ Each significant choice has an ADR in [docs/adr](docs/adr):
 | [0025](docs/adr/0025-insurance-check.md) | Insurance check: life cover from income, loans and savings, and health cover against a target |
 | [0026](docs/adr/0026-itr-emergency-family.md) | Capital gains for the ITR, the emergency fund check, and the family view |
 | [0027](docs/adr/0027-demo-production-hardening.md) | Hardening for a small demo on a public domain |
+| [0028](docs/adr/0028-netfinmantra-brand.md) | Renaming to NetFinMantra: logo, favicon and one source for the name |
 
 ## Repository layout
 

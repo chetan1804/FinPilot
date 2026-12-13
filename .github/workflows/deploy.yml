@@ -17,7 +17,7 @@ concurrency:
 
 env:
   REGION: ${{ vars.GCP_REGION }}
-  REPO: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT }}/finpilot
+  REPO: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT }}/netfinmantra
   TAG: ${{ github.sha }}
 
 jobs:
@@ -56,17 +56,17 @@ jobs:
 
       - name: Migrate (roles, schema, knowledge base)
         run: |
-          gcloud run jobs update finpilot-migrate --region "$REGION" --image "$REPO/backend:$TAG"
-          gcloud run jobs execute finpilot-migrate --region "$REGION" --wait
+          gcloud run jobs update netfinmantra-migrate --region "$REGION" --image "$REPO/backend:$TAG"
+          gcloud run jobs execute netfinmantra-migrate --region "$REGION" --wait
 
       - name: Deploy services
         run: |
-          gcloud run deploy finpilot-api --region "$REGION" --image "$REPO/backend:$TAG"
-          gcloud run deploy finpilot-worker --region "$REGION" --image "$REPO/backend:$TAG"
-          gcloud run deploy finpilot-web --region "$REGION" --image "$REPO/web:$TAG"
+          gcloud run deploy netfinmantra-api --region "$REGION" --image "$REPO/backend:$TAG"
+          gcloud run deploy netfinmantra-worker --region "$REGION" --image "$REPO/backend:$TAG"
+          gcloud run deploy netfinmantra-web --region "$REGION" --image "$REPO/web:$TAG"
 
       - name: Smoke test
         run: |
-          API=$(gcloud run services describe finpilot-api --region "$REGION" --format 'value(status.url)')
+          API=$(gcloud run services describe netfinmantra-api --region "$REGION" --format 'value(status.url)')
           curl -fsS "$API/healthz"
           curl -fsS "$API/readyz"

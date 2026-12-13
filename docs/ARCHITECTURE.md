@@ -1,8 +1,8 @@
-# FinPilot — Architecture
+# NetFinMantra — Architecture
 
 Status: **Draft for approval** (step 0). Decisions are recorded as ADRs in [`docs/adr/`](adr/).
 
-FinPilot is an agentic personal-finance assistant. Users import transactions (bank CSVs, receipts, manual entries) and ask questions in natural language. Every number in an answer comes from a deterministic tool and cites its source, and every write needs explicit user confirmation.
+NetFinMantra is an agentic personal-finance assistant. Users import transactions (bank CSVs, receipts, manual entries) and ask questions in natural language. Every number in an answer comes from a deterministic tool and cites its source, and every write needs explicit user confirmation.
 
 ---
 

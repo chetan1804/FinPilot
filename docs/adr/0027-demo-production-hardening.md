@@ -5,7 +5,7 @@
 
 ## Context
 
-FinPilot is going on a production domain as a demo for 10 to 15 developers and testers, with
+NetFinMantra is going on a production domain as a demo for 10 to 15 developers and testers, with
 synthetic data only. The repository is public, so its README, the demo password and the
 infrastructure code are readable by anyone. A review found:
 

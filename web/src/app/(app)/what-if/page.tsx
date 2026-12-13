@@ -1,7 +1,7 @@
 import { WhatIfCard } from "@/components/what-if";
 import { PageHeader } from "@/components/ui";
 
-export const metadata = { title: "What-if · FinPilot" };
+export const metadata = { title: "What-if" };
 
 export default function WhatIfPage() {
   return (

@@ -2,8 +2,8 @@
 
 Bank transactions are matched on their description; ELSS purchases come from the fund
 transactions (the bank shows only a broker SIP debit, which also buys non-ELSS funds, so that
-debit is never counted). Every match is a suggestion: the user can rule it out or add what FinPilot
-can't see (EPF, home-loan principal and interest, rent receipts).
+debit is never counted). Every match is a suggestion: the user can rule it out or add what the
+app can't see (EPF, home-loan principal and interest, rent receipts).
 """
 
 from __future__ import annotations

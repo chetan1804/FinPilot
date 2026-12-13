@@ -11,7 +11,7 @@ People pile up funds over the years and lose track of three things:
   fund's direct plan doesn't;
 - whether their funds hold the same companies.
 
-All three can be computed from data the user already gave FinPilot (holdings, ADR-0017) plus two
+All three can be computed from data the user already gave NetFinMantra (holdings, ADR-0017) plus two
 pieces of public, per-scheme data: the total expense ratio (TER), and each fund's disclosed
 portfolio. AMCs publish both monthly.
 

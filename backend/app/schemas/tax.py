@@ -63,7 +63,7 @@ class TaxSaverStatus(BaseModel):
     salary: Decimal | None
     salary_source: Literal["entered", "estimated", "none"]
     salary_monthly_credit: Decimal | None = Field(
-        description="Average take-home salary credit a month, when FinPilot sees one."
+        description="Average take-home salary credit a month, when NetFinMantra sees one."
     )
     other_income: Decimal = Field(description="Interest credits so far this year.")
     parents_senior: bool

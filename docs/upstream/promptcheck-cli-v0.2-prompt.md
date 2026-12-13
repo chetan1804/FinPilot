@@ -1,6 +1,6 @@
-# Prompt: promptcheck-cli v0.2.0 — features needed by FinPilot
+# Prompt: promptcheck-cli v0.2.0 — features needed by NetFinMantra
 
-You are working in the `promptcheck-cli` repository (package `promptcheck`, currently v0.1.0). Implement the features below as **v0.2.0**. A downstream project, FinPilot, is an agentic finance assistant using LangGraph and LiteLLM. Its CI will use promptcheck for prompt regression tests. Each feature exists because FinPilot cannot use v0.1.0 without it.
+You are working in the `promptcheck-cli` repository (package `promptcheck`, currently v0.1.0). Implement the features below as **v0.2.0**. A downstream project, NetFinMantra, is an agentic finance assistant using LangGraph and LiteLLM. Its CI will use promptcheck for prompt regression tests. Each feature exists because NetFinMantra cannot use v0.1.0 without it.
 
 ## Ground rules
 
@@ -12,12 +12,12 @@ You are working in the `promptcheck-cli` repository (package `promptcheck`, curr
 
 ## 1. Prompt templates as real Jinja2 files
 
-FinPilot keeps prompts in `app/prompts/<agent>/<name>.v<N>.j2`. Shared partials are pulled in with `{% include %}` and `{% import %}`.
+NetFinMantra keeps prompts in `app/prompts/<agent>/<name>.v<N>.j2`. Shared partials are pulled in with `{% include %}` and `{% import %}`.
 
 - When a prompt uses `file:`, render it with a `jinja2.FileSystemLoader` rooted at the file's directory, plus optional extra search paths given by a new suite-level `template_dirs: [..]`. Then `{% include "_partials/schema.j2" %}` works. Keep `StrictUndefined`.
 - Add `system_file:` as the file counterpart of `system:`. Exactly one of the two may be given.
 - **YAML front matter:** if a template file starts with `---\n…\n---\n`, strip it before rendering and expose it as prompt metadata.
-- Add `metadata: dict[str, Any]` to `PromptConfig`, merged with front matter (explicit YAML wins). Include it in the JSON/HTML reports. FinPilot stores `owner`, `version` and `agent` here.
+- Add `metadata: dict[str, Any]` to `PromptConfig`, merged with front matter (explicit YAML wins). Include it in the JSON/HTML reports. NetFinMantra stores `owner`, `version` and `agent` here.
 - Add `messages:` as an alternative to `template` or `file` for multi-turn and few-shot prompts. It is a list of `{role, content | file}` entries, each rendered with the case vars. Validation: exactly one of `template` / `file` / `messages`.
 
 ## 2. Pluggable providers + a LiteLLM provider
@@ -25,11 +25,11 @@ FinPilot keeps prompts in `app/prompts/<agent>/<name>.v<N>.j2`. Shared partials 
 - Add a provider registry mirroring the assertion registry: `register_provider(type_name)(cls)`, `get_provider_type()`, and `available_providers()`. `ProviderConfig.type` becomes a free string validated against the registry, so plugins (already loaded through `plugins:`) can register types. `openai_compat` and `mock` register through it.
 - Provider-specific options: allow an `options: dict[str, Any]` block on `ProviderConfig` that is passed to the provider class, so new types don't need new top-level fields.
 - New built-in type `litellm` (extra `[litellm]`): `model: "ollama/qwen2.5:7b-instruct"`, `"anthropic/…"`, `"bedrock/…"`, `"gemini/…"`, `"groq/…"`, and so on. It uses `litellm.acompletion`. Map LiteLLM errors to `ProviderError` with the correct `retryable` flag, and pass through `options`, for example `api_base` and `aws_region_name`.
-- FinPilot will register its own provider (wrapping its internal LLM gateway) from a plugin, so the registry API must be public, typed and documented.
+- NetFinMantra will register its own provider (wrapping its internal LLM gateway) from a plugin, so the registry API must be public, typed and documented.
 
 ## 3. Structured output and tool calls
 
-FinPilot's router returns a JSON-schema-constrained `Intent`, and its specialist agents choose tools. Prompt regression must cover both.
+NetFinMantra's router returns a JSON-schema-constrained `Intent`, and its specialist agents choose tools. Prompt regression must cover both.
 
 - Prompt-level (overridable per provider) `response_format:` accepts `json_object` or `{json_schema: {name, schema, strict}}`. Send it in OpenAI format, and through LiteLLM's `response_format`.
 - Prompt-level `tools:` takes a list of OpenAI-style function tool definitions, inline or from `tools_file:` (YAML/JSON), plus optional `tool_choice:`.
@@ -51,7 +51,7 @@ FinPilot's router returns a JSON-schema-constrained `Intent`, and its specialist
 
 ## 5. Datasets, tags and filtering
 
-FinPilot has 60+ Q&A cases and 50+ categorization cases. They must not be hand-written YAML blocks.
+NetFinMantra has 60+ Q&A cases and 50+ categorization cases. They must not be hand-written YAML blocks.
 
 - Suite-level `tests_file:` (or a list of them) in JSONL, YAML (a list) or CSV. Each row maps to a `Case`. In CSV, columns become `vars`, except reserved columns `description`, `tags` (`;`-separated) and `expected`. Rows can be appended to inline `tests`.
 - Add `expected: Any` to `Case`, available in templates and assertion options as `{{ expected }}`. Assertion option values that are strings are rendered as templates with the case vars, so `json_path: {path: "$.category", equals: "{{ expected }}"}` works for a whole dataset with one `defaults.assert`.
@@ -59,7 +59,7 @@ FinPilot has 60+ Q&A cases and 50+ categorization cases. They must not be hand-w
 
 ## 6. Statistical gating instead of all-or-nothing
 
-LLM outputs are noisy. FinPilot gates CI on rates, not on every case passing.
+LLM outputs are noisy. NetFinMantra gates CI on rates, not on every case passing.
 
 - `repeat: N` (suite or case level): run each case N times. It is a pass if `pass_rate ≥ case.min_pass_rate` (default 1.0). Repeats must bypass the response cache (or use the repeat index in the key) and work with replay (identical requests replay in recorded order).
 - Suite-level `thresholds:`:
@@ -72,18 +72,18 @@ LLM outputs are noisy. FinPilot gates CI on rates, not on every case passing.
   ```
   When `thresholds` is present, the exit code (and pytest session status) is based on thresholds instead of "any failure", and the report lists each threshold as met or missed. CLI overrides: `--min-pass-rate`.
 - Summary metrics in the JSON report: pass rate overall, per tag and per prompt × provider, mean/min score per assertion type, latency p50/p95, total tokens, cached count. Document the JSON schema change in `docs/json-schema.md` and add a `schema_version`.
-- `--baseline previous.json`: compare to a previous JSON report and exit 1 if any tracked metric drops by more than `--max-drop` (default 0.0) or a previously passing case now fails. Print a delta table. FinPilot's `make eval` uses this.
+- `--baseline previous.json`: compare to a previous JSON report and exit 1 if any tracked metric drops by more than `--max-drop` (default 0.0) or a previously passing case now fails. Print a delta table. NetFinMantra's `make eval` uses this.
 
 ## 7. Deterministic CI with llm-replay
 
-FinPilot's CI must run prompt suites with no network and no API keys, using `llm-replay-cli` cassettes.
+NetFinMantra's CI must run prompt suites with no network and no API keys, using `llm-replay-cli` cassettes.
 
 - Suite-level `replay: {cassette: "cassettes/router.yaml", mode: auto|record|replay|off}` and CLI `--replay-mode` / `--cassette-dir`, honoring the `LLM_REPLAY_MODE` / `LLM_REPLAY_DIR` env vars with this precedence: CLI > env > suite. Default cassette name: `<suite stem>.yaml`.
 - Implementation: wrap the run in `llm_replay.replay(...)` (lazy import, extra `[replay]`). All HTTP providers in the run go through it. This includes `openai_compat` and `litellm` calls made over httpx. Document any LiteLLM provider that doesn't use httpx.
 - While replay is active, the promptcheck response cache is **disabled** by default (`--cache` re-enables it), so a cache hit can never hide a cassette miss.
 - A `CassetteMissError` in `replay` mode is reported as a **configuration error** (exit 2) with llm-replay's diff message, not as a test failure.
 - pytest plugin: `--promptcheck-replay-mode`. Also respect llm-replay's own `--llm-replay-mode` when that plugin is installed, with one cassette per suite file.
-- Add `--cache-dir` (also for pytest) so FinPilot can keep caches out of the repo.
+- Add `--cache-dir` (also for pytest) so NetFinMantra can keep caches out of the repo.
 
 ## 8. Smaller items
 

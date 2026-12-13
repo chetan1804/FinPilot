@@ -1,6 +1,6 @@
 """Insurance check (ADR-0025): is the life and health cover enough, and what does it cost?
 
-Inputs come from what FinPilot already knows: income from the Tax page (entered or estimated
+Inputs come from what NetFinMantra already knows: income from the Tax page (entered or estimated
 from salary credits) unless the user enters it here, loans and savings from net worth and the
 portfolio, and premiums seen in the bank, which are offered as policies to add.
 """

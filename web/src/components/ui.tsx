@@ -1,5 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 
+import { BRAND } from "@/lib/brand";
+
 /** Small, dependency-free UI primitives shared by every page. */
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -162,15 +164,40 @@ export function Alert({ tone, children }: { tone: "good" | "critical" | "warn"; 
   );
 }
 
-export function Logo({ className }: { className?: string }) {
+/** The mark: an "N" drawn as a rising line, its latest point in saffron. Fixed colours in both themes. */
+export function LogoMark({ className, inverse = false }: { className?: string; inverse?: boolean }) {
+  const { from, to, dot, ring } = BRAND.colors;
+  return (
+    <span
+      className={cx("grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-[27%] shadow-card", className)}
+      style={{ background: inverse ? "#ffffff" : `linear-gradient(135deg, ${from}, ${to})` }}
+      aria-hidden
+    >
+      <svg viewBox="0 0 64 64" className="h-full w-full">
+        <path
+          d="M15 46V23l19 18 12-20"
+          fill="none"
+          stroke={inverse ? ring : "#ffffff"}
+          strokeWidth={6.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="46" cy="19" r="6" fill={dot} stroke={inverse ? "#ffffff" : ring} strokeWidth={2.5} />
+      </svg>
+    </span>
+  );
+}
+
+/** Mark plus wordmark. `inverse` is for brand-coloured backgrounds (the sign-in panel). */
+export function Logo({ className, inverse = false }: { className?: string; inverse?: boolean }) {
+  const [first, second] = BRAND.parts;
   return (
     <span className={cx("inline-flex items-center gap-2 font-semibold tracking-tight", className)}>
-      <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand text-brand-fg shadow-card">
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.4} aria-hidden>
-          <path d="M4 17l5-5 4 4 7-8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+      <LogoMark inverse={inverse} />
+      <span>
+        {first}
+        <span className={inverse ? "opacity-80" : "text-brand"}>{second}</span>
       </span>
-      FinPilot
     </span>
   );
 }

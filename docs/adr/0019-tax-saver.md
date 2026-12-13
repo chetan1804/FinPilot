@@ -10,12 +10,12 @@ whole year:
 - "How much of my 80C is left before March?"
 - "Old or new regime for me?"
 
-Most tax-saving payments already show up in FinPilot:
+Most tax-saving payments already show up in NetFinMantra:
 - LIC and health insurance premiums, PPF and NPS deposits, and tuition fees in bank
   transactions;
 - ELSS purchases in the fund transactions.
 
-What FinPilot can't see is gross salary (the bank shows take-home pay), EPF, and home-loan
+What NetFinMantra can't see is gross salary (the bank shows take-home pay), EPF, and home-loan
 interest and principal.
 
 The new regime changed in Budget 2025 (nil tax up to ₹12 lakh of taxable income) and is now the
@@ -65,7 +65,7 @@ fiddly (87A rebate, marginal relief, caps per section, cess), and small models g
    "Which ELSS should I buy" still reaches the classifier and is blocked. The specialist prompt
    forbids naming products.
 6. **Eval label change.** "Old vs new tax regime - which is better for me?" moved from the
-   knowledge route to tax. FinPilot can now answer it from the user's own numbers. General
+   knowledge route to tax. NetFinMantra can now answer it from the user's own numbers. General
    questions ("how is LTCG taxed", "what is 80D") stay with knowledge.
 
 ## Consequences

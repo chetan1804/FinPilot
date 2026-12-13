@@ -138,7 +138,7 @@ export function Dashboard() {
         </div>
         <Link href="/chat" className={buttonClass("primary")}>
           <Sparkles className="h-4 w-4" aria-hidden />
-          Ask FinPilot
+          Ask a question
         </Link>
       </div>
 

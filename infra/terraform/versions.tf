@@ -14,7 +14,7 @@ terraform {
 
   # Remote state: create the bucket once, then `terraform init -backend-config="bucket=<name>"`.
   backend "gcs" {
-    prefix = "finpilot"
+    prefix = "netfinmantra"
   }
 }
 

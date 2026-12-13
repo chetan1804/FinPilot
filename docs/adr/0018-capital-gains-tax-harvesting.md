@@ -94,7 +94,7 @@ also sits close to the no-advice policy: it involves selling.
   - grandfathering of equity bought before 1 Feb 2018, and indexation on old debt sales;
   - exit loads, STT and stamp duty;
   - losses carried forward from earlier years;
-  - gains outside FinPilot that share the exemption;
+  - gains outside NetFinMantra that share the exemption;
   - switches between plans (taxed as sales, so they show up as sales);
   - funds that are part of a demat holding but not in the CAS.
 - When the rules change again (a new Budget), only `tax.py` and its tests change. The sale date
