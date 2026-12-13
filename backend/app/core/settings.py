@@ -11,6 +11,7 @@ from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_JWT_SECRET = "change-me-in-production-please-32-bytes-min"  # noqa: S105 - local only
 
 
 class Settings(BaseSettings):
@@ -48,15 +49,28 @@ class Settings(BaseSettings):
     redis_url: RedisDsn = Field(default=RedisDsn("redis://localhost:6380/0"))
 
     # Auth
-    jwt_secret: SecretStr = SecretStr("change-me-in-production-please-32-bytes-min")
+    jwt_secret: SecretStr = SecretStr(DEFAULT_JWT_SECRET)
     jwt_algorithm: str = "HS256"
     access_token_ttl_seconds: int = 15 * 60
     refresh_token_ttl_seconds: int = 14 * 24 * 3600
+
+    # Sign-up: "open" (local), "allowlist" (emails or "@domain" entries below) or "closed".
+    # Production refuses to start with "open" (see production_problems).
+    registration: Literal["open", "allowlist", "closed"] = "open"
+    registration_allowlist: list[str] = []
+
+    # Demo seed: production needs its own password (the default one is published in the
+    # README) and doesn't make a demo user an admin.
+    seed_demo_password: SecretStr | None = None
 
     # Rate limits (requests per window per user)
     rate_limit_window_seconds: int = 60
     rate_limit_default: int = 120
     rate_limit_chat: int = 20
+    # Login and sign-up attempts per email per auth window (password guessing)
+    auth_rate_window_seconds: int = 300
+    rate_limit_login: int = 10
+    rate_limit_register: int = 5
 
     cors_origins: list[str] = ["http://localhost:3000"]
     base_currency: str = "INR"
@@ -109,6 +123,28 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.env == "prod"
+
+    def may_register(self, email: str) -> bool:
+        if self.registration == "open":
+            return True
+        if self.registration == "closed":
+            return False
+        email = email.strip().lower()
+        domain = "@" + email.rsplit("@", 1)[-1]
+        allowed = {e.strip().lower() for e in self.registration_allowlist if e.strip()}
+        return email in allowed or domain in allowed
+
+    def production_problems(self) -> list[str]:
+        """Settings that are fine locally but unsafe on a public domain."""
+        problems = []
+        secret = self.jwt_secret.get_secret_value()
+        if secret == DEFAULT_JWT_SECRET or len(secret) < 32:
+            problems.append("JWT_SECRET is the default or shorter than 32 characters")
+        if self.registration == "open":
+            problems.append("REGISTRATION is open; use allowlist or closed")
+        if self.metrics_token is None:
+            problems.append("METRICS_TOKEN is not set, so /metrics would be public")
+        return problems
 
 
 @lru_cache(maxsize=1)

@@ -82,9 +82,15 @@ async def _text_to_sql(
     )
 
 
+class UnsafeProductionSettingsError(RuntimeError):
+    """Raised at startup when ENV=prod with settings only fit for local use."""
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level, settings.log_json)
+    if settings.is_production and (problems := settings.production_problems()):
+        raise UnsafeProductionSettingsError("refusing to start: " + "; ".join(problems))
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -149,6 +155,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "by deterministic tools and cite their sources. Write actions require confirmation."
         ),
         lifespan=lifespan,
+        # No public schema or docs UI in production: the API is reachable from the internet.
+        docs_url=None if settings.is_production else "/docs",
+        redoc_url=None if settings.is_production else "/redoc",
+        openapi_url=None if settings.is_production else "/openapi.json",
     )
     setup_tracing(settings, app)
     app.add_middleware(
@@ -158,6 +168,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    security_headers = {
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "no-referrer",
+        "cross-origin-resource-policy": "same-site",
+    }
+    if settings.is_production:
+        security_headers["strict-transport-security"] = "max-age=31536000; includeSubDomains"
 
     @app.middleware("http")
     async def request_context(
@@ -174,6 +193,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         HTTP_REQUESTS.labels(request.method, path, str(response.status_code)).inc()
         HTTP_LATENCY.labels(request.method, path).observe(elapsed)
         response.headers["x-request-id"] = request_id
+        response.headers.update(security_headers)
         if path not in ("/healthz", "/metrics"):
             log.info(
                 "http.request",

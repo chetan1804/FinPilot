@@ -74,6 +74,28 @@ variable "allow_public_access" {
   default     = true
 }
 
+variable "registration" {
+  description = "Who can sign up: allowlist (emails in registration_allowlist) or closed. The API refuses \"open\" in prod."
+  type        = string
+  default     = "allowlist"
+  validation {
+    condition     = contains(["allowlist", "closed"], var.registration)
+    error_message = "registration must be allowlist or closed."
+  }
+}
+
+variable "registration_allowlist" {
+  description = "Emails (or \"@example.com\" for a whole domain) that may sign up."
+  type        = list(string)
+  default     = []
+}
+
+variable "seed_demo" {
+  description = "Seed the synthetic demo personas (password in the demo-password secret, no admin)."
+  type        = bool
+  default     = true
+}
+
 variable "deletion_protection" {
   description = "Protect Cloud SQL from `terraform destroy`."
   type        = bool

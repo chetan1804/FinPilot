@@ -12,7 +12,7 @@ locals {
   secret_access = {
     api     = ["database-url", "database-readonly-url", "redis-url", "jwt-secret", "metrics-token"]
     worker  = ["database-url", "database-readonly-url", "redis-url", "jwt-secret"]
-    migrate = ["database-url", "database-readonly-url", "database-admin-url", "redis-url", "jwt-secret"]
+    migrate = ["database-url", "database-readonly-url", "database-admin-url", "redis-url", "jwt-secret", "demo-password"]
   }
   secret_bindings = merge([
     for wl, names in local.secret_access : { for n in names : "${wl}/${n}" => { wl = wl, secret = n } }
