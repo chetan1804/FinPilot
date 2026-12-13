@@ -25,14 +25,29 @@ profiles:
     judge:             [{model: "ollama_chat/qwen2.5:7b-instruct", api_base: "${OLLAMA_BASE_URL}", max_tokens: 600}]
     embeddings:        [{model: "ollama/nomic-embed-text", api_base: "${OLLAMA_BASE_URL}", timeout_s: 30}]
 
+  # Current Claude models reject sampling settings (sampling: false) and the JSON format
+  # LiteLLM sends for response_format (structured: prompt keeps the schema in the prompt).
+  # Haiku runs with thinking off at low effort: cheaper, faster, and nothing to replay in
+  # the tool loop. Sonnet turns thinking off with between_tools, which needs effort <= high.
   anthropic:
-    router:            [{model: "anthropic/claude-haiku-5-5", max_tokens: 512}, {model: "ollama_chat/llama3.2:3b", api_base: "${OLLAMA_BASE_URL}"}]
-    analysis:          [{model: "anthropic/claude-sonnet-5-5", max_tokens: 2000}, {model: "anthropic/claude-haiku-5-5", max_tokens: 2000}]
-    critic:            [{model: "anthropic/claude-haiku-5-5", max_tokens: 600}]
-    extraction_vision: [{model: "anthropic/claude-sonnet-5-5", max_tokens: 1500}]
-    memory_extraction: [{model: "anthropic/claude-haiku-5-5", max_tokens: 800}]
-    judge:             [{model: "anthropic/claude-sonnet-5-5", max_tokens: 800}]
+    router:            [{model: "anthropic/claude-haiku-5-5", max_tokens: 1024, sampling: false, structured: prompt, extra_body: {thinking: {type: disabled}, output_config: {effort: low}}}]
+    analysis:          [{model: "anthropic/claude-sonnet-5-5", max_tokens: 4000, sampling: false, structured: prompt, extra_body: {thinking: {type: between_tools}, output_config: {effort: medium}}}, {model: "anthropic/claude-haiku-5-5", max_tokens: 4000, sampling: false, structured: prompt, extra_body: {thinking: {type: disabled}, output_config: {effort: low}}}]
+    critic:            [{model: "anthropic/claude-haiku-5-5", max_tokens: 1024, sampling: false, structured: prompt, extra_body: {thinking: {type: disabled}, output_config: {effort: low}}}]
+    extraction_vision: [{model: "anthropic/claude-sonnet-5-5", max_tokens: 2000, sampling: false, structured: prompt, extra_body: {thinking: {type: between_tools}, output_config: {effort: medium}}}]
+    memory_extraction: [{model: "anthropic/claude-haiku-5-5", max_tokens: 1024, sampling: false, structured: prompt, extra_body: {thinking: {type: disabled}, output_config: {effort: low}}}]
+    judge:             [{model: "anthropic/claude-sonnet-5-5", max_tokens: 1500, sampling: false, structured: prompt, extra_body: {thinking: {type: between_tools}, output_config: {effort: medium}}}]
     embeddings:        [{model: "ollama/nomic-embed-text", api_base: "${OLLAMA_BASE_URL}"}]
+
+  # The cheapest Claude setup (ADR-0029): Haiku 5.5 for every task. Anthropic has no
+  # embeddings model, so embeddings stay on a small local Ollama model (CPU is enough).
+  claude:
+    router:            [{model: "anthropic/claude-haiku-5-5", max_tokens: 1024, sampling: false, structured: prompt, extra_body: {thinking: {type: disabled}, output_config: {effort: low}}}]
+    analysis:          [{model: "anthropic/claude-haiku-5-5", max_tokens: 4000, sampling: false, structured: prompt, extra_body: {thinking: {type: disabled}, output_config: {effort: low}}}]
+    critic:            [{model: "anthropic/claude-haiku-5-5", max_tokens: 1024, sampling: false, structured: prompt, extra_body: {thinking: {type: disabled}, output_config: {effort: low}}}]
+    extraction_vision: [{model: "anthropic/claude-haiku-5-5", max_tokens: 2000, sampling: false, structured: prompt, extra_body: {thinking: {type: disabled}, output_config: {effort: low}}}]
+    memory_extraction: [{model: "anthropic/claude-haiku-5-5", max_tokens: 1024, sampling: false, structured: prompt, extra_body: {thinking: {type: disabled}, output_config: {effort: low}}}]
+    judge:             [{model: "anthropic/claude-haiku-5-5", max_tokens: 1500, sampling: false, structured: prompt, extra_body: {thinking: {type: disabled}, output_config: {effort: low}}}]
+    embeddings:        [{model: "ollama/nomic-embed-text", api_base: "${OLLAMA_BASE_URL}", timeout_s: 30}]
 
   openai:
     router:            [{model: "openai/gpt-4.1-mini", max_tokens: 512}]
@@ -42,6 +57,18 @@ profiles:
     memory_extraction: [{model: "openai/gpt-4.1-mini"}]
     judge:             [{model: "openai/gpt-4.1"}]
     embeddings:        [{model: "openai/text-embedding-3-small", dimensions: 768}]
+
+  # The cheapest OpenAI setup (ADR-0029): nano for the small tasks, mini for analysis and
+  # receipts, OpenAI embeddings at the 768 dimensions the database expects. Both chat models
+  # are non-reasoning, so temperature, JSON schema output and tool calls work as they are.
+  openai-mini:
+    router:            [{model: "openai/gpt-4.1-nano", max_tokens: 512}]
+    analysis:          [{model: "openai/gpt-4.1-mini", max_tokens: 2000}, {model: "openai/gpt-4.1-nano", max_tokens: 2000}]
+    critic:            [{model: "openai/gpt-4.1-nano", max_tokens: 600}]
+    extraction_vision: [{model: "openai/gpt-4.1-mini", max_tokens: 1500}]
+    memory_extraction: [{model: "openai/gpt-4.1-nano", max_tokens: 800}]
+    judge:             [{model: "openai/gpt-4.1-mini", max_tokens: 800}]
+    embeddings:        [{model: "openai/text-embedding-3-small", dimensions: 768, timeout_s: 30}]
 
   bedrock:
     router:            [{model: "bedrock/us.anthropic.claude-haiku-5-5-v1:0", aws_region_name: "${AWS_REGION_NAME}", max_tokens: 512}]

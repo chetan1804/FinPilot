@@ -175,7 +175,7 @@ class LLMGateway:
                 params["tools"] = list(tools)
                 if tool_choice is not None:
                     params["tool_choice"] = tool_choice
-            if response_format is not None:
+            if response_format is not None and spec.structured == "schema":
                 params["response_format"] = response_format
             sent = self._prepare(messages, spec)
             start = time.perf_counter()
@@ -317,10 +317,13 @@ class LLMGateway:
             "model": spec.model,
             "timeout": spec.timeout_s or self.config.timeout_s,
             "num_retries": self.config.retries,
-            "temperature": temperature
-            if temperature is not None
-            else (spec.temperature if spec.temperature is not None else self.config.temperature),
         }
+        if spec.sampling:
+            params["temperature"] = (
+                temperature
+                if temperature is not None
+                else (spec.temperature if spec.temperature is not None else self.config.temperature)
+            )
         if spec.api_base:
             params["api_base"] = spec.api_base
         if max_tokens or spec.max_tokens:

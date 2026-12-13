@@ -223,13 +223,51 @@ def test_extract_json() -> None:
         extract_json("no json here")
 
 
-@pytest.mark.parametrize("profile", ["local", "anthropic", "openai", "bedrock", "gemini", "groq"])
+@pytest.mark.parametrize(
+    "profile",
+    ["local", "anthropic", "claude", "openai", "openai-mini", "bedrock", "gemini", "groq"],
+)
 def test_repo_profiles_cover_core_tasks(profile: str) -> None:
     cfg = load_models_config(REPO_CONFIG, profile)
     for task in ("router", "analysis", "critic", "judge", "embeddings"):
         assert cfg.chain(task), f"{profile}: {task}"
     if profile == "local":
         assert all(s.is_local for t in cfg.tasks.values() for s in t)
+
+
+async def test_claude_specs_send_no_sampling_or_response_format(fake: FakeLiteLLM) -> None:
+    """Current Claude models reject a non-default temperature and the JSON format LiteLLM sends;
+    the claude profile leaves both out and keeps the schema in the prompt."""
+    fake.script = [_resp('{"category": "Food", "confidence": 0.9}')]
+    spec = load_models_config(REPO_CONFIG, "claude").chain("router")[0]
+    cfg = ModelsConfig(profile="test", tasks={"analysis": [spec]})
+    out = await LLMGateway(cfg).structured(
+        "analysis", [{"role": "user", "content": "classify"}], Verdict, temperature=0.0
+    )
+    assert out.category == "Food"
+    sent = fake.calls[0]
+    assert "temperature" not in sent and "response_format" not in sent
+    assert '"confidence"' in sent["messages"][0]["content"]  # the schema is in the prompt
+    assert sent["extra_body"] == {
+        "thinking": {"type": "disabled"},
+        "output_config": {"effort": "low"},
+    }
+
+
+def test_claude_profile_is_haiku_with_local_embeddings() -> None:
+    cfg = load_models_config(REPO_CONFIG, "claude")
+    chat = [s for task, specs in cfg.tasks.items() if task != "embeddings" for s in specs]
+    assert {s.model for s in chat} == {"anthropic/claude-haiku-5-5"}
+    assert not any(s.sampling for s in chat) and all(s.structured == "prompt" for s in chat)
+    assert all(s.is_local for s in cfg.chain("embeddings"))
+
+
+def test_openai_mini_profile_needs_no_local_models() -> None:
+    """The single-server default: every task on OpenAI, embeddings at the DB's 768 dims."""
+    cfg = load_models_config(REPO_CONFIG, "openai-mini")
+    assert not any(s.is_local for specs in cfg.tasks.values() for s in specs)
+    assert cfg.chain("embeddings")[0].extra_params() == {"dimensions": 768}
+    assert all(s.sampling and s.structured == "schema" for s in cfg.chain("router"))
 
 
 def test_unknown_profile() -> None:

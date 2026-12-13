@@ -174,11 +174,14 @@ cd backend && uv run uvicorn app.main:create_app --factory --reload --port 8001
 cd web && FINPILOT_API_URL=http://localhost:8001 npm run dev
 ```
 
-**Cloud models:** set `MODEL_PROFILE` (`anthropic`, `openai`, `bedrock`, `gemini`, `vertex` or
-`groq`) and the provider's key in `.env`. Model per task is configuration
+**Cloud models:** set `MODEL_PROFILE` (`openai-mini`, `openai`, `claude`, `anthropic`,
+`bedrock`, `gemini`, `vertex` or `groq`) and the provider's key in `.env`. `openai-mini` and
+`claude` are the low-cost profiles. Model per task is configuration
 (`config/models.yaml`), not code.
 
-**Deploy:** [docs/DEPLOY.md](docs/DEPLOY.md) covers GCP (Terraform: Cloud Run, Cloud SQL,
+**Deploy:** [docs/DEPLOY-VM.md](docs/DEPLOY-VM.md) runs the whole stack on one small server
+with OpenAI's small models for about $7–10 a month, the cheapest way to host a demo.
+[docs/DEPLOY.md](docs/DEPLOY.md) covers GCP (Terraform: Cloud Run, Cloud SQL,
 Memorystore, Secret Manager, keyless CI deploys) and the AWS alternative (ECS Fargate, RDS,
 ElastiCache, Bedrock and Bedrock Guardrails).
 
@@ -240,6 +243,7 @@ Each significant choice has an ADR in [docs/adr](docs/adr):
 | [0026](docs/adr/0026-itr-emergency-family.md) | Capital gains for the ITR, the emergency fund check, and the family view |
 | [0027](docs/adr/0027-demo-production-hardening.md) | Hardening for a small demo on a public domain |
 | [0028](docs/adr/0028-netfinmantra-brand.md) | Renaming to NetFinMantra: logo, favicon and one source for the name |
+| [0029](docs/adr/0029-single-vm-small-models.md) | One small server and small OpenAI models for the tester demo |
 
 ## Repository layout
 

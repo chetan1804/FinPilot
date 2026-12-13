@@ -31,6 +31,12 @@ class ModelSpec(BaseModel):
     max_tokens: int | None = None
     timeout_s: float | None = None
     temperature: float | None = None
+    # False for models that reject sampling settings (current Claude models return a 400 on
+    # any non-default temperature): no temperature is sent, whatever the caller asks for.
+    sampling: bool = True
+    # How `structured()` asks for JSON: "schema" sends it as response_format; "prompt" relies
+    # on the schema already in the system instruction plus the parse-and-repair loop.
+    structured: Literal["schema", "prompt"] = "schema"
 
     @property
     def is_local(self) -> bool:
