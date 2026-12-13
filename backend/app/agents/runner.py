@@ -84,7 +84,7 @@ class ChatRunner:
                 await threads.supersede_pending(deps.user_id, deps.thread_id)
             if thread is not None:
                 await threads.touch(thread, title=question[:80] if first_turn else None)
-            data_version = await UserRepository(s).data_version(deps.user_id)
+            data_version = await UserRepository(s).cache_version(deps.user_id)
         if snapshot.interrupts:
             # A new message abandons the unanswered confirmation: drop the paused run.
             await self.graph.aupdate_state(config, {"proposal": None}, as_node="confirm")

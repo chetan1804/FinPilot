@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock, Leaf, Percent, ReceiptIndianRupee, Scissors, TrendingUp } from "lucide-react";
+import { CalendarClock, Download, FileSpreadsheet, Leaf, Percent, ReceiptIndianRupee, Scissors, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -26,6 +26,8 @@ type Sale = {
   rate: string;
 };
 type Bucket = { term: "short" | "long"; group: "equity" | "non_equity"; rate: string; amount: string };
+type Row112A = { isin: string; scheme_name: string; units: string; sale_value: string; actual_cost: string; fmv_2018: string | null; cost: string; gain: string };
+type Period = { label: string; stcg_equity: string; ltcg_equity: string; stcg_slab: string; ltcg_other: string };
 type Gains = {
   fy: string;
   slab_rate_pct: string;
@@ -41,6 +43,8 @@ type Gains = {
   taxable: Bucket[];
   estimated_tax: string;
   realised: Sale[];
+  schedule_112a: Row112A[];
+  periods: Period[];
   available_years: string[];
   notes: string[];
 };
@@ -184,6 +188,44 @@ function UnrealisedTable({ funds }: { funds: Fund[] }) {
   );
 }
 
+/** The year's sales laid out as the ITR asks for them (ADR-0026). */
+function ItrSection({ g }: { g: Gains }) {
+  const anyPeriod = g.periods.some((p) => [p.stcg_equity, p.ltcg_equity, p.stcg_slab, p.ltcg_other].some((v) => Number(v) !== 0));
+  return (
+    <Card>
+      <CardHeader
+        title="For your ITR"
+        subtitle={`FY ${g.fy}: Schedule 112A and Schedule CG by period. An estimate to check against your statements before filing.`}
+        icon={FileSpreadsheet}
+        action={
+          <a href={`/api/backend/portfolio/capital-gains.csv?fy=${g.fy}`} download className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium hover:bg-panel">
+            <Download className="h-3.5 w-3.5" aria-hidden /> Download CSV
+          </a>
+        }
+      />
+      {g.schedule_112a.length > 0 ? (
+        <DataTable
+          title="Schedule 112A (long-term equity)"
+          columns={["fund", "units", "sale value", "actual cost", "31 Jan 2018 value", "cost used", "gain"]}
+          rows={g.schedule_112a.map((r) => [shortName(r.scheme_name), units(r.units), inr(r.sale_value), inr(r.actual_cost), r.fmv_2018 === null ? "—" : inr(r.fmv_2018), inr(r.cost), signedInr(r.gain)])}
+        />
+      ) : (
+        <p className="text-sm text-muted">No long-term equity sales in FY {g.fy}, so Schedule 112A has no lines.</p>
+      )}
+      {anyPeriod && (
+        <div className="mt-5">
+          <DataTable
+            title="Gains by period (Schedule CG)"
+            columns={["period", "STCG equity 111A", "LTCG equity 112A", "STCG at slab", "LTCG other 112"]}
+            rows={g.periods.map((p) => [p.label, signedInr(p.stcg_equity), signedInr(p.ltcg_equity), signedInr(p.stcg_slab), signedInr(p.ltcg_other)])}
+          />
+          <p className="mt-2 text-xs text-muted">Net within each kind and before setting off losses. The ITR uses these periods for interest on advance tax.</p>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 function GainsSection({ g, fy, setFy, slab, setSlab }: { g: Gains; fy: string; setFy: (v: string) => void; slab: number; setSlab: (v: number) => void }) {
   return (
     <Card>
@@ -295,6 +337,7 @@ export function TaxView() {
       )}
       {!empty && harvest && <HarvestCard h={harvest} />}
       {!empty && gains && <GainsSection g={gains} fy={fy ?? gains.fy} setFy={setFy} slab={slab} setSlab={setSlab} />}
+      {!empty && gains && <ItrSection g={gains} />}
       {!empty && harvest && harvest.unrealised.length > 0 && (
         <Card>
           <CardHeader title="Gains you hold" subtitle={`At the latest NAVs · equity is long term after 12 months`} icon={CalendarClock} />

@@ -16,14 +16,18 @@ from app.portfolio.tax import (
     fifo,
     fy_bounds,
     fy_of,
+    grandfather,
     group_by_fund,
     harvest_plan,
     is_long_term,
     long_term_from,
     lot_views,
     ltcg_exemption,
+    period_index,
+    quarterly,
     rate_pct,
     realised_equity_ltcg,
+    schedule_112a,
     tax_class,
 )
 
@@ -163,6 +167,78 @@ def test_gains_notes() -> None:
             D(2025, 8, 1), 0)]  # fmt: skip
     notes = " ".join(compute_gains(rows, "2025-26", 30).notes)
     assert "grandfathered" in notes and "no purchase on record" in notes
+
+
+def old_lot(cost: float, proceeds: float, units: float = 100) -> Realised:
+    return Realised("INF1", "equity", D(2016, 5, 1), D(2025, 8, 1), units, cost, proceeds, True,
+                    12.5)  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("cost", "nav_2018", "proceeds", "expected"),
+    [
+        (10_000, 150, 20_000, 15_000),  # FMV between cost and sale: FMV
+        (10_000, 250, 20_000, 20_000),  # FMV above sale: capped at the sale value, no gain
+        (18_000, 150, 20_000, 18_000),  # actual cost higher: actual cost
+        (10_000, 150, 8_000, 10_000),  # sold at a loss: actual cost, the loss stays
+    ],
+)
+def test_grandfathered_cost(cost: float, nav_2018: float, proceeds: float, expected: float) -> None:
+    r = grandfather(old_lot(cost, proceeds), nav_2018)
+    assert r.cost == expected and r.actual_cost == cost and r.grandfathered
+    assert r.fmv_2018 == 100 * nav_2018
+
+
+def test_grandfather_only_applies_to_old_long_term_equity() -> None:
+    assert not grandfather(old_lot(10_000, 20_000), None).grandfathered  # no NAV on record
+    recent = gain("equity", D(2023, 5, 1), D(2025, 8, 1), 5_000)
+    assert grandfather(recent, 150) is recent
+    debt = Realised("D", "debt", D(2016, 5, 1), D(2025, 8, 1), 1, 1, 2, True, 12.5)
+    assert grandfather(debt, 150) is debt
+    notes = " ".join(compute_gains([grandfather(old_lot(10_000, 20_000), 150)], "2025-26",
+                                   30).notes)  # fmt: skip
+    assert "uses the grandfathered cost" in notes and "no 31 Jan 2018 NAV" not in notes
+
+
+@pytest.mark.parametrize(
+    ("day", "index"),
+    [
+        (D(2025, 4, 1), 0),
+        (D(2025, 6, 15), 0),
+        (D(2025, 6, 16), 1),
+        (D(2025, 9, 15), 1),
+        (D(2025, 12, 15), 2),
+        (D(2025, 12, 16), 3),
+        (D(2026, 1, 20), 3),
+        (D(2026, 3, 15), 3),
+        (D(2026, 3, 16), 4),
+        (D(2026, 3, 31), 4),
+    ],
+)
+def test_itr_period(day: date, index: int) -> None:
+    assert period_index(day) == index
+
+
+def test_quarterly_and_schedule_112a() -> None:
+    rows = [
+        gain("equity", D(2023, 1, 1), D(2025, 5, 1), 40_000),  # LTCG equity, period 0
+        gain("equity", D(2023, 1, 1), D(2025, 5, 2), -5_000),  # netted in the same period
+        gain("equity", D(2025, 1, 1), D(2025, 7, 1), 3_000),  # STCG equity, period 1
+        gain("debt", D(2024, 1, 1), D(2026, 3, 20), 2_000),  # slab, period 4
+        gain("other", D(2021, 1, 1), D(2026, 1, 5), 7_000),  # LTCG other, period 3
+        gain("equity", D(2023, 1, 1), D(2024, 5, 1), 99_000),  # another year: left out
+    ]
+    p = quarterly(rows, "2025-26")
+    assert [x.ltcg_equity for x in p] == [35_000, 0, 0, 0, 0]
+    assert p[1].stcg_equity == 3_000 and p[4].stcg_slab == 2_000 and p[3].ltcg_other == 7_000
+    assert sum(x.ltcg_equity for x in p) == compute_gains(rows, "2025-26", 30).ltcg_equity
+
+    s = schedule_112a([*rows, grandfather(old_lot(10_000, 20_000), 150)], "2025-26")
+    assert [r.isin for r in s] == ["F", "INF1"]
+    f, old = s
+    assert f.units == 2 and f.gain == 35_000 and f.fmv_2018 is None and not f.grandfathered
+    assert old.actual_cost == 10_000 and old.cost == 15_000 and old.fmv_2018 == 15_000
+    assert old.gain == 5_000 and old.grandfathered
 
 
 # ------------------------------------------------------------------ harvesting

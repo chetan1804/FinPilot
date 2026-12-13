@@ -142,6 +142,23 @@ class PortfolioRepository:
             out.setdefault(isin, []).append((d, nav))
         return out
 
+    async def navs_on(self, isins: Iterable[str], day: date) -> dict[str, Decimal]:
+        """Each scheme's NAV on ``day``, or the last one in the week before it."""
+        wanted = list(set(isins))
+        if not wanted:
+            return {}
+        rows = await self.s.execute(
+            select(MfNav.isin, MfNav.nav)
+            .where(
+                MfNav.isin.in_(wanted),
+                MfNav.nav_date <= day,
+                MfNav.nav_date >= date.fromordinal(day.toordinal() - 7),
+            )
+            .order_by(MfNav.isin, MfNav.nav_date)
+        )
+        # rows are oldest first, so the last one per scheme wins
+        return {str(isin): Decimal(nav) for isin, nav in rows.tuples()}
+
     async def nav_history(
         self, isins: Iterable[str], since: date | None = None
     ) -> dict[str, list[tuple[date, float]]]:

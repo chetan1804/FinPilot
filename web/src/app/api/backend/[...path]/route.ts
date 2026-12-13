@@ -28,6 +28,8 @@ const ALLOWED = new Set([
   "retirement",
   "upcoming",
   "insurance",
+  "emergency-fund",
+  "family",
   "insights",
   "simulate",
   "portfolio",

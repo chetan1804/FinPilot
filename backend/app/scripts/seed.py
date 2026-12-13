@@ -43,6 +43,7 @@ from app.db.session import Database
 from app.ingest.mf import MfRecord, ParsedStatement
 from app.portfolio.analytics import asset_class, plan_of
 from app.portfolio.tax import fy_of
+from app.repositories.family import FamilyRepository
 from app.repositories.finance import TransactionRepository
 from app.repositories.networth import NetWorthRepository
 from app.repositories.portfolio import PortfolioRepository
@@ -283,6 +284,29 @@ async def seed_insurance(db: Database, persona: Persona, uid: uuid.UUID, end: da
     return True
 
 
+#: (owner, viewer): the owner shares a read-only summary with the viewer (ADR-0026).
+DEMO_FAMILY = [("rohan", "asha")]
+
+
+async def seed_family(db: Database) -> int:
+    """Demo family shares between the personas; existing shares are left alone."""
+    emails = {p.key: p.email for p in PERSONAS}
+    added = 0
+    for owner_key, viewer_key in DEMO_FAMILY:
+        async with db.session() as s:
+            users = UserRepository(s)
+            owner = await users.by_email(emails[owner_key])
+            viewer = await users.by_email(emails[viewer_key])
+        if owner is None or viewer is None:
+            continue
+        async with db.session(owner.id) as s:
+            repo = FamilyRepository(s)
+            if not await repo.exists(owner.id, viewer.id):
+                await repo.add(owner.id, viewer.id)
+                added += 1
+    return added
+
+
 async def seed_net_worth(db: Database, persona: Persona, uid: uuid.UUID, end: date) -> int:
     """Demo assets and loans, plus monthly snapshots back-filled from the portfolio history.
     Skipped if the user already has items."""
@@ -365,12 +389,15 @@ async def run(if_empty: bool, reset: bool, end: date) -> None:
                             log.info("seed.retirement_backfilled", email=persona.email)
                         if await seed_insurance(db, persona, user.id, end):
                             log.info("seed.insurance_backfilled", email=persona.email)
+                if await seed_family(db):
+                    log.info("seed.family_backfilled")
                 log.info("seed.skipped", reason="demo users exist")
                 return
             raise SystemExit("demo users already exist; pass --reset or --if-empty")
         for persona in PERSONAS:
             n = await seed_persona(db, persona, end)
             log.info("seed.persona", email=persona.email, transactions=n, end=str(end))
+        await seed_family(db)
     finally:
         await db.dispose()
 
