@@ -1,5 +1,5 @@
 """Parsers for mutual fund data (ADR-0017): the AMFI daily NAV file, CAMS/KFintech consolidated
-account statements (CAS) and FinPilot's own CSV template.
+account statements (CAS) and NetFinMantra's own CSV template.
 
 All three produce plain records; the portfolio service stores them. No I/O happens here except
 reading the bytes handed in.
@@ -289,7 +289,7 @@ _TYPE_ALIASES = {
 
 
 def parse_mf_csv(data: bytes) -> ParsedStatement:
-    """FinPilot's template: date, isin, scheme_name, folio, type, amount, units, nav (amount and
+    """NetFinMantra's template: date, isin, scheme_name, folio, type, amount, units, nav (amount and
     units positive; the type gives the direction). Optional columns: amc, category."""
     try:
         text = data.decode("utf-8-sig")

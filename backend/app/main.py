@@ -40,6 +40,7 @@ from app.api.routes import (
     tax_saver,
     upcoming,
 )
+from app.core.brand import PRODUCT_NAME
 from app.core.logging import configure_logging, get_logger
 from app.core.ratelimit import RateLimiter
 from app.core.settings import Settings, get_settings
@@ -148,7 +149,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             log.info("app.shutdown")
 
     app = FastAPI(
-        title="FinPilot API",
+        title=f"{PRODUCT_NAME} API",
         version="0.1.0",
         description=(
             "Agentic personal finance assistant. All numbers in assistant answers are computed "

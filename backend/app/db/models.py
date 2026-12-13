@@ -555,7 +555,7 @@ class MfTransaction(UUIDPk, Timestamped, Base):
 
 
 class TaxProfile(Base):
-    """What FinPilot can't see in transactions, per financial year: gross salary, parents' age."""
+    """What the app can't see in transactions, per financial year: gross salary, parents' age."""
 
     __tablename__ = "tax_profiles"
 

@@ -6,7 +6,7 @@ ter.csv:       isin,expense_ratio_pct
 holdings.csv:  isin,holding,sector,weight_pct,as_of      (as_of: YYYY-MM-DD)
 
 AMCs publish both every month (TER disclosures and monthly portfolios). Holdings for a scheme
-replace what was stored for it. Rows for ISINs FinPilot doesn't know are skipped and counted.
+replace what was stored for it. Rows for ISINs NetFinMantra doesn't know are skipped and counted.
 """
 
 from __future__ import annotations

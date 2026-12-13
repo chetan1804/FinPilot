@@ -28,7 +28,7 @@ async def overview(db: DbDep, session: SessionDep, user_id: UserIdDep) -> Family
     "/shares",
     response_model=FamilyOut,
     status_code=201,
-    summary="Share your summary with another FinPilot user",
+    summary="Share your summary with another NetFinMantra user",
     responses={409: {"model": ErrorResponse}, 422: {"model": ErrorResponse}},
 )
 async def share(body: ShareIn, db: DbDep, session: SessionDep, user_id: UserIdDep) -> FamilyOut:

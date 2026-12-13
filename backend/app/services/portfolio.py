@@ -83,7 +83,7 @@ class PortfolioService:
     async def import_statement(
         self, data: bytes, filename: str, password: str | None = None
     ) -> MfImportSummary:
-        """Import a CAS PDF or a FinPilot CSV. Idempotent: re-importing adds nothing."""
+        """Import a CAS PDF or a NetFinMantra CSV. Idempotent: re-importing adds nothing."""
         try:
             if data[:5] == b"%PDF-":
                 parsed = parse_cas_pdf(data, password)
@@ -373,7 +373,7 @@ class PortfolioService:
 
 
 class NavRefreshService:
-    """Applies the AMFI daily NAV file to the schemes FinPilot knows (no user context needed:
+    """Applies the AMFI daily NAV file to the schemes NetFinMantra knows (no user context needed:
     schemes and NAVs are shared reference data)."""
 
     def __init__(self, session: AsyncSession) -> None:

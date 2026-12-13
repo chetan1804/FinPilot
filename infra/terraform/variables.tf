@@ -12,7 +12,7 @@ variable "region" {
 variable "name" {
   description = "Prefix for every resource name."
   type        = string
-  default     = "finpilot"
+  default     = "netfinmantra"
 }
 
 variable "api_image" {

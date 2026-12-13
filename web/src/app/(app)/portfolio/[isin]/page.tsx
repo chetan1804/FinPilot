@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { HoldingView } from "@/components/portfolio";
 
-export const metadata = { title: "Fund · FinPilot" };
+export const metadata = { title: "Fund" };
 
 async function Holding({ params }: { params: Promise<{ isin: string }> }) {
   const { isin } = await params;

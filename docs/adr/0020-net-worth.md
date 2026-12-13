@@ -5,7 +5,7 @@
 
 ## Context
 
-FinPilot knows a user's mutual funds (ADR-0017) and their bank transactions. It doesn't know their
+NetFinMantra knows a user's mutual funds (ADR-0017) and their bank transactions. It doesn't know their
 other assets (FD, PPF, EPF, NPS, gold, property, stocks) or what they still owe on loans. Net worth
 is the number people check to see whether they are getting richer, so it needs all of these.
 
@@ -65,7 +65,7 @@ users to update every figure every month would mean the figures go stale.
 - **Demo:** Asha sees a 12-month trend, with mutual funds, a linked HDFC Savings balance, FD,
   PPF, EPF, gold and a car loan with its EMIs left.
 - **Recording an old loan today makes the trend fall this month.** The snapshots only see it from
-  now on. The same applies to any item recorded late. This is the honest reading of what FinPilot
+  now on. The same applies to any item recorded late. This is the honest reading of what NetFinMantra
   knew, and the page labels the trend "month-end snapshots".
 - **Rough edges:**
   - an unlinked bank balance goes stale until the user updates it;

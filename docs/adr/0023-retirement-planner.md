@@ -12,7 +12,7 @@ also the one a generic goal (ADR-0022) handles worst, for three reasons:
 - The money set aside for it sits largely in EPF, PPF and NPS, not in mutual funds.
 - The realistic questions are comparisons: retire at 55 or 60, spend ₹60k or ₹80k a month.
 
-FinPilot already knows most of the inputs: spending (transactions), EPF, PPF and NPS (net
+NetFinMantra already knows most of the inputs: spending (transactions), EPF, PPF and NPS (net
 worth, ADR-0020), and funds and SIPs (ADR-0017).
 
 ## Decision
@@ -62,7 +62,7 @@ worth, ADR-0020), and funds and SIPs (ADR-0017).
 ## Consequences
 
 - The answer to "can I retire at 55?" uses the user's own spending and savings, with every
-  assumption stated alongside the figures. FinPilot never names a product.
+  assumption stated alongside the figures. NetFinMantra never names a product.
 - **Simplifications:**
   - one inflation rate before and after retirement;
   - contributions grow at the pre-retirement return, even into EPF;

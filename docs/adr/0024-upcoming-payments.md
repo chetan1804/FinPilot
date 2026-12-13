@@ -5,7 +5,7 @@
 
 ## Context
 
-"What's going out this month, and will my account cover it?" needs data that FinPilot already
+"What's going out this month, and will my account cover it?" needs data that NetFinMantra already
 has, spread across four places:
 - recurring bank debits (rent, bills, subscriptions), found by `app/ml/recurring.py`;
 - SIPs, detected from fund transactions (ADR-0017);

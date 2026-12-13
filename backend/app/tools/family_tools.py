@@ -58,7 +58,7 @@ FAMILY_TOOLS: list[Tool] = [
     Tool(
         "family_overview",
         "The family's combined money: the user's own net worth, funds and loans plus those of "
-        "family members who share with them in FinPilot, and the combined totals.",
+        "family members who share with them in NetFinMantra, and the combined totals.",
         FamilyArgs,
         family_overview,
         tags=frozenset({"budget"}),

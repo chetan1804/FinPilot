@@ -32,6 +32,7 @@ import mcp_types as types
 from mcp.server.context import ServerRequestContext
 from mcp.server.lowlevel.server import Server
 
+from app.core.brand import PRODUCT_NAME
 from app.core.errors import AuthError
 from app.core.logging import configure_logging, get_logger
 from app.core.settings import Settings, get_settings
@@ -49,7 +50,7 @@ PROPOSAL_TTL_S = 600
 TOKEN_CACHE_S = 60
 CONFIRM_TOOL = "confirm_action"
 INSTRUCTIONS = (
-    "FinPilot: the user's own transactions, budgets, goals and documents (amounts in INR). "
+    f"{PRODUCT_NAME}: the user's own transactions, budgets, goals and documents (amounts in INR). "
     "Numbers come from deterministic tools: quote them, do not recompute. Write tools return a "
     "preview and a proposal_id; show the preview to the user and call confirm_action only after "
     "they agree. Never give buy/sell advice on specific securities."
@@ -229,7 +230,7 @@ class FinPilotMCP:
         return Server(
             "finpilot-mcp",
             version="0.1.0",
-            title="FinPilot",
+            title=PRODUCT_NAME,
             instructions=INSTRUCTIONS,
             on_list_tools=self.list_tools,
             on_call_tool=self.call_tool,
@@ -310,7 +311,7 @@ async def _serve_stdio(app: FinPilotMCP) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="FinPilot MCP server")
+    parser = argparse.ArgumentParser(description=f"{PRODUCT_NAME} MCP server")
     parser.add_argument("--transport", choices=["stdio", "http"], default="stdio")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)

@@ -5,7 +5,7 @@
 
 ## Context
 
-Three questions FinPilot could almost answer already:
+Three questions NetFinMantra could almost answer already:
 
 - **"What do I put in my ITR for my fund sales?"** The capital gains report (ADR-0018) had the
   totals and the estimated tax, but not the layout the return asks for. It also skipped
@@ -79,10 +79,10 @@ Three questions FinPilot could almost answer already:
 
 ## Consequences
 
-- The ITR figures are as good as the statements imported. Gains booked outside FinPilot, and
+- The ITR figures are as good as the statements imported. Gains booked outside NetFinMantra, and
   losses carried forward, are not in them (already noted on the report).
 - Demo data starts in 2023, so the demo never shows grandfathering. Unit tests cover it.
-- Sharing by email tells the sharer whether an email has a FinPilot account (a 404 otherwise).
+- Sharing by email tells the sharer whether an email has a NetFinMantra account (a 404 otherwise).
   That is acceptable for a family tool behind login and the API rate limit. A public product
   would send an invitation instead.
 - A share is one-way. A couple who both want the combined view each share with the other.

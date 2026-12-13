@@ -23,6 +23,8 @@ from typing import Any
 import jinja2
 import yaml
 
+from app.core.brand import PRODUCT_NAME
+
 PROMPTS_DIR = Path(__file__).resolve().parent
 _FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 _VERSIONED = re.compile(r"^(?P<name>.+)\.v(?P<version>\d+)\.j2$")
@@ -35,6 +37,8 @@ _env = jinja2.Environment(
     trim_blocks=True,
     lstrip_blocks=True,
 )
+# Templates say {{ product }}, so a rename never needs a prompt change.
+_env.globals["product"] = PRODUCT_NAME
 
 
 @dataclass(frozen=True)

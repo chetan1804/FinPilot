@@ -80,7 +80,7 @@ def rules(fy: str, regime: str) -> RegimeRules:
         return RegimeRules(fy, _NEW_2025, 75_000, 12 * LAKH, 60_000, marginal_relief=True)
     if start.year == 2024:
         return RegimeRules(fy, _NEW_2024, 75_000, 7 * LAKH, 25_000, marginal_relief=True)
-    raise ValueError("FinPilot models income tax from FY 2024-25 onwards")
+    raise ValueError("NetFinMantra models income tax from FY 2024-25 onwards")
 
 
 def slab_tax(taxable: float, slabs: Slabs) -> float:

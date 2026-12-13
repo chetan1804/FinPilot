@@ -294,7 +294,7 @@ export function NetWorthView() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Net worth" subtitle="Everything you own minus everything you owe. Funds update from your portfolio; add the rest once and FinPilot keeps it current. Ask in chat: “what's my net worth?”" />
+      <PageHeader title="Net worth" subtitle="Everything you own minus everything you owe. Funds update from your portfolio; add the rest once and it stays current. Ask in chat: “what's my net worth?”" />
       {error && <Alert tone="critical">{error}</Alert>}
       {st && (
         <>

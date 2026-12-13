@@ -1,4 +1,4 @@
-"""Family view (ADR-0026): read-only summaries shared between FinPilot users."""
+"""Family view (ADR-0026): read-only summaries shared between NetFinMantra users."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pydantic import BaseModel, EmailStr, Field
 
 
 class ShareIn(BaseModel):
-    email: EmailStr = Field(description="The FinPilot user to share your summary with.")
+    email: EmailStr = Field(description="The NetFinMantra user to share your summary with.")
 
 
 class ShareOut(BaseModel):

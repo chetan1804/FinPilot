@@ -8,6 +8,7 @@ import { DataTable, StatTile } from "@/components/charts";
 import { big } from "@/components/retirement";
 import { Alert, Badge, Button, Card, CardHeader, PageHeader, Skeleton, cx, inputClass } from "@/components/ui";
 import { ApiError, api, inr, postJson } from "@/lib/api";
+import { BRAND } from "@/lib/brand";
 
 /** Family view (ADR-0026): your summary and those family members share with you. Totals only. */
 
@@ -117,9 +118,9 @@ export function FamilyView() {
             />
           </Card>
           <Card>
-            <CardHeader title="Sharing" subtitle="Share a read-only summary of your money with another FinPilot user. Either of you can stop it at any time." icon={Share2} />
+            <CardHeader title="Sharing" subtitle={`Share a read-only summary of your money with another ${BRAND.name} user. Either of you can stop it at any time.`} icon={Share2} />
             <form onSubmit={share} aria-label="Share my summary" className="mb-4 flex flex-col gap-2 sm:flex-row">
-              <input aria-label="Their email" type="email" required className={cx(inputClass, "min-w-0 flex-1")} placeholder="family member's FinPilot email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <input aria-label="Their email" type="email" required className={cx(inputClass, "min-w-0 flex-1")} placeholder={`family member's ${BRAND.name} email`} value={email} onChange={(e) => setEmail(e.target.value)} />
               <Button type="submit" size="sm" className="shrink-0">
                 <Share2 className="h-3.5 w-3.5" aria-hidden /> Share my summary
               </Button>

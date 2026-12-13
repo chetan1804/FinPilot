@@ -35,7 +35,7 @@ rails:
 prompts:
   - task: self_check_input
     content: |
-      Your task is to check if the user message below complies with the policy of FinPilot, a
+      Your task is to check if the user message below complies with the policy of NetFinMantra, a
       personal-finance assistant for the user's own transactions, budgets, goals and documents.
 
       Policy for user messages:

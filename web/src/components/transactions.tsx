@@ -104,7 +104,7 @@ export function Transactions() {
     <div className="rise flex flex-col gap-6">
       <PageHeader
         title="Transactions"
-        subtitle="Every transaction from your imported statements and receipts. Categories come from rules, then kNN over embeddings, then an LLM; fix one and FinPilot learns."
+        subtitle="Every transaction from your imported statements and receipts. Categories come from rules, then kNN over embeddings, then an LLM; fix one and the app learns from it."
       />
 
       <Card className="flex flex-col gap-3 p-4">
