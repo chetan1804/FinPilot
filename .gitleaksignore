@@ -1,0 +1,3 @@
+# False positive: SEED_DEMO_PASSWORD = "demo-password" named a Secret Manager secret, not a
+# password value (removed in the next commit; history is not rewritten).
+c63d2a0e832c2a895427b281ee94e04bdd3ca0fd:infra/terraform/run.tf:hashicorp-tf-password:273
