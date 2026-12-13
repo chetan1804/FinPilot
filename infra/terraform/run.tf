@@ -12,7 +12,12 @@ locals {
     VERTEXAI_LOCATION = var.vertex_location
     RERANK_PROVIDER   = "fastembed"
     CORS_ORIGINS      = "[]" # browsers only talk to the web BFF (same origin)
+    # sign-up: the API refuses to start in prod with "open" (ADR-0027)
+    REGISTRATION           = var.registration
+    REGISTRATION_ALLOWLIST = jsonencode(var.registration_allowlist)
   }
+  demo_secret_name = "demo-password" # a Secret Manager name, not a password value
+  migrate_steps = ["python -m app.scripts.bootstrap_db", "python -m app.scripts.ingest_kb --embed-missing"]
   backend_secrets = {
     DATABASE_URL          = "database-url"
     DATABASE_READONLY_URL = "database-readonly-url"
@@ -251,8 +256,9 @@ resource "google_cloud_run_v2_job" "migrate" {
 
       containers {
         image = var.api_image
-        # roles + migrations, then the curated knowledge base (idempotent, embeds new chunks)
-        command = ["sh", "-c", "python -m app.scripts.bootstrap_db && python -m app.scripts.ingest_kb --embed-missing"]
+        # roles + migrations, the curated knowledge base, then (optionally) the demo personas;
+        # each step is idempotent, so the job runs on every deploy
+        command = ["sh", "-c", join(" && ", concat(local.migrate_steps, var.seed_demo ? ["python -m app.scripts.seed --if-empty"] : []))]
 
         dynamic "env" {
           for_each = local.backend_env
@@ -263,7 +269,10 @@ resource "google_cloud_run_v2_job" "migrate" {
         }
 
         dynamic "env" {
-          for_each = merge(local.backend_secrets, { DATABASE_ADMIN_URL = "database-admin-url" })
+          for_each = merge(local.backend_secrets, {
+            DATABASE_ADMIN_URL = "database-admin-url"
+            SEED_DEMO_PASSWORD = local.demo_secret_name
+          })
           content {
             name = env.key
             value_source {

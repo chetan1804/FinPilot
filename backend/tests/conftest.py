@@ -56,6 +56,8 @@ def settings(pg_container: Any, redis_container: Any) -> Settings:
         jwt_secret="test-secret-test-secret-test-secret-0123",
         rate_limit_default=1000,
         rate_limit_chat=1000,
+        rate_limit_login=1000,  # the demo users log in from many tests; limits tested on their own
+        rate_limit_register=1000,
         guardrail_llm_mode="off",  # no model calls from the guard in API tests (tested separately)
     )
     from app.scripts.bootstrap_db import bootstrap

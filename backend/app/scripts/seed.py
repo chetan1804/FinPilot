@@ -21,7 +21,7 @@ from sqlalchemy import delete, func, select
 
 from app.core.clock import today
 from app.core.logging import configure_logging, get_logger
-from app.core.settings import get_settings
+from app.core.settings import Settings, get_settings
 from app.core.text import normalize_merchant
 from app.db.models import (
     Account,
@@ -71,13 +71,28 @@ from app.services.portfolio import PortfolioService
 log = get_logger(__name__)
 
 
+def demo_password(settings: Settings) -> str:
+    """The published demo password locally; in production SEED_DEMO_PASSWORD, which must not be
+    the published one, because the README and the repository are public."""
+    chosen = settings.seed_demo_password.get_secret_value() if settings.seed_demo_password else None
+    if not settings.is_production:
+        return chosen or DEMO_PASSWORD
+    if not chosen or chosen == DEMO_PASSWORD or len(chosen) < 12:
+        raise SystemExit(
+            "production seed needs SEED_DEMO_PASSWORD: at least 12 characters and not the "
+            "published demo password"
+        )
+    return chosen
+
+
 async def seed_persona(db: Database, persona: Persona, end: date) -> int:
     settings = get_settings()
     async with db.session() as s:
         user = await AuthService(s, settings).register(
-            persona.email, DEMO_PASSWORD, persona.display_name
+            persona.email, demo_password(settings), persona.display_name
         )
-        if persona.key == "asha":
+        # The demo admin sees LLM usage across all users: local only.
+        if persona.key == "asha" and not settings.is_production:
             user.is_admin = True
         user_id = user.id
     async with db.session(user_id) as s:
@@ -363,6 +378,7 @@ async def seed_fund_data(db: Database, end: date) -> None:
 
 
 async def run(if_empty: bool, reset: bool, end: date) -> None:
+    demo_password(get_settings())  # fail before writing anything
     db = Database(get_settings())
     try:
         await seed_fund_data(db, end)

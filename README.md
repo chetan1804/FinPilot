@@ -234,6 +234,7 @@ Each significant choice has an ADR in [docs/adr](docs/adr):
 | [0024](docs/adr/0024-upcoming-payments.md) | Upcoming payments: recurring debits, SIPs, loan EMIs and tax dates in one list |
 | [0025](docs/adr/0025-insurance-check.md) | Insurance check: life cover from income, loans and savings, and health cover against a target |
 | [0026](docs/adr/0026-itr-emergency-family.md) | Capital gains for the ITR, the emergency fund check, and the family view |
+| [0027](docs/adr/0027-demo-production-hardening.md) | Hardening for a small demo on a public domain |
 
 ## Repository layout
 
@@ -282,3 +283,7 @@ docs/           architecture, ADRs, evals, deploy, MCP
 - Rate limits are per user and per bucket. Secrets come from the environment or Secret Manager
   and are never logged.
 - Synthetic data only: the seeded users and receipts are generated and labelled as such.
+- In production (ADR-0027): sign-up is invite-only, the API refuses to start with unsafe
+  settings, API docs are off, login and sign-up are rate-limited per email, and both the web
+  app and the API send security headers (CSP, HSTS, frame denial). The published demo password
+  works locally only.
