@@ -30,6 +30,9 @@ Anthropic, OpenAI, Bedrock, Gemini/Vertex or Groq by changing one setting.
   - How much long-term gain you can still book tax-free this year, which units would book it,
     and when more units turn long term. ELSS units in their 3-year lock-in are left out.
   - Ask in chat: "what are my capital gains this year?", "how much LTCG can I harvest?"
+  - For your ITR: Schedule 112A lines per fund, gains by Schedule CG period, and a CSV
+    download. Equity bought before 1 Feb 2018 uses the grandfathered cost when the 31 Jan
+    2018 NAV is on record.
 - **Retirement planner.** How big a corpus you need to retire, and whether you are on track.
   - Living costs come from your spending (without EMIs) and grow with inflation.
   - Counts EPF, PPF and NPS from net worth, plus the funds and SIPs you set aside.
@@ -43,6 +46,16 @@ Anthropic, OpenAI, Bedrock, Gemini/Vertex or Groq by changing one setting.
   - Finds insurance premiums in your bank that you haven't added yet.
   - Premiums with a due date show up in upcoming payments.
   - Facts about cover only, never products. Ask in chat: "is my term cover enough?"
+- **Emergency fund.** How many months of spending and loan EMIs your reachable money covers.
+  - Counts bank balances, liquid and short-term debt funds, and FDs; leaves out equity, gold,
+    PPF, EPF, NPS and funds linked to a goal.
+  - Target of 6 months, or 9 when someone relies on your income; pick 3 to 12 on the page.
+  - Ask in chat: "how many months would my emergency fund last?"
+- **Family view.** Your money and that of family members who share theirs with you, added up.
+  - Share a read-only summary with another FinPilot user by email; either of you can stop it.
+  - They see totals only (net worth, funds, loans, emergency months), never transactions,
+    holdings or chats.
+  - Ask in chat: "what is our family's combined net worth?"
 - **Upcoming payments.** Everything due in the next 7 to 90 days, by date.
   - SIPs per fund, loan EMIs, rent and bills, subscriptions, and income tax dates.
   - Totals for the next 7 days and the whole window, by type and by week.
@@ -220,6 +233,7 @@ Each significant choice has an ADR in [docs/adr](docs/adr):
 | [0023](docs/adr/0023-retirement-planner.md) | Retirement planner: corpus from today's spending, counting EPF, PPF, NPS and funds |
 | [0024](docs/adr/0024-upcoming-payments.md) | Upcoming payments: recurring debits, SIPs, loan EMIs and tax dates in one list |
 | [0025](docs/adr/0025-insurance-check.md) | Insurance check: life cover from income, loans and savings, and health cover against a target |
+| [0026](docs/adr/0026-itr-emergency-family.md) | Capital gains for the ITR, the emergency fund check, and the family view |
 
 ## Repository layout
 
@@ -238,6 +252,7 @@ backend/app/
                 and retirement (corpus needed, how long it lasts)
   schedule/     upcoming payment dates from recurring series, and income tax dates
   insurance/    life cover need (income, loans, savings) and health cover against a target
+  emergency/    reachable money by how fast it can be taken out, against months of spending
   portfolio/    fund maths (FIFO lots, XIRR, SIP detection, asset class), capital gains tax
                 and the health check (overlap, look-through exposure, regular vs direct cost)
   taxes/        income tax (old and new regime, 87A, section caps) and deduction detection

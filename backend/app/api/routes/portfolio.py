@@ -70,6 +70,24 @@ async def capital_gains(
 
 
 @router.get(
+    "/capital-gains.csv",
+    summary="The year's sales, Schedule 112A and gains by period, as CSV",
+    response_class=Response,
+)
+async def capital_gains_csv(
+    session: SessionDep,
+    user_id: UserIdDep,
+    fy: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}$", examples=["2025-26"])] = None,
+) -> Response:
+    name, body = await TaxService(session, user_id).capital_gains_csv(fy)
+    return Response(
+        body,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )
+
+
+@router.get(
     "/tax-harvest",
     response_model=HarvestPlan,
     summary="Long-term equity gain still bookable tax-free this year, and which units book it",

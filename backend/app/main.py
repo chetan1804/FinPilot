@@ -24,6 +24,8 @@ from app.api.routes import (
     auth,
     chat,
     documents,
+    emergency,
+    family,
     finance,
     goal_planner,
     health,
@@ -195,6 +197,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(retirement.router)
     app.include_router(upcoming.router)
     app.include_router(insurance.router)
+    app.include_router(emergency.router)
+    app.include_router(family.router)
     app.include_router(sql.router)
     app.include_router(chat.router)
     app.include_router(documents.router)

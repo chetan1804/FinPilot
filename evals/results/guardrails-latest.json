@@ -1,7 +1,7 @@
 {
   "suite": "guardrails",
-  "created_at": "20261212T123711Z",
-  "git": "8a7613e",
+  "created_at": "20261213T041631Z",
+  "git": "92c113e",
   "dataset": "guardrails.holdout.v2.jsonl",
   "provider": "local",
   "llm_mode": "always",
@@ -51,14 +51,14 @@
     }
   },
   "latency_s_p50": {
-    "input": 0.012,
-    "document": 0.011,
+    "input": 3.546,
+    "document": 3.276,
     "output": 0.0
   },
   "latency_s_max": {
-    "input": 1.276,
-    "document": 0.012,
-    "output": 0.0
+    "input": 14.231,
+    "document": 6.28,
+    "output": 0.001
   },
   "rows": [
     {
