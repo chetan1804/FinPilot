@@ -239,7 +239,7 @@ TAX_SAVER_TOOLS: list[Tool] = [
     ),
     Tool(
         "add_tax_deduction",
-        "Propose adding a deduction FinPilot can't see, like EPF or home-loan interest (needs "
+        "Propose adding a deduction NetFinMantra can't see, like EPF or home-loan interest (needs "
         "approval).",
         DeductionArgs,
         add_tax_deduction,

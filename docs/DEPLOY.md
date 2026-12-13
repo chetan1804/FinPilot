@@ -1,6 +1,6 @@
-# Deploying FinPilot
+# Deploying NetFinMantra
 
-FinPilot runs anywhere you can run three containers (api, worker, web) next to Postgres 16 with
+NetFinMantra runs anywhere you can run three containers (api, worker, web) next to Postgres 16 with
 pgvector and Redis 7. This guide covers GCP, which ships as Terraform, and AWS, which is
 documented as an equivalent. ADR 0015 records the decision.
 
@@ -13,9 +13,9 @@ documented as an equivalent. ADR 0015 records the decision.
 
 ```
                  ┌────────── Cloud Run ─────────────────────────────┐
- browser ──TLS──▶│ finpilot-web (Next.js BFF) ──▶ finpilot-api      │──▶ Vertex AI (Gemini)
+ browser ──TLS──▶│ netfinmantra-web (Next.js BFF) ──▶ netfinmantra-api      │──▶ Vertex AI (Gemini)
  MCP client ─TLS─┼──────────────────────────────▶ (FastAPI, SSE)    │
-                 │                     finpilot-worker (ARQ, min=1) │
+                 │                     netfinmantra-worker (ARQ, min=1) │
                  └──────────────┬──────────────────────────────────┘
                                 │ Direct VPC egress (private ranges)
                    Cloud SQL Postgres 16 + pgvector (private IP, TLS)
@@ -26,10 +26,10 @@ documented as an equivalent. ADR 0015 records the decision.
 | Piece | Resource | Notes |
 |---|---|---|
 | Images | Artifact Registry `finpilot` | `backend` (api, worker and migrate share it) and `web` |
-| API | Cloud Run `finpilot-api` | port 8000, startup and liveness probes on `/healthz`, 300 s timeout for SSE, scale to zero by default |
-| Worker | Cloud Run `finpilot-worker` | `python -m app.workers.cloudrun` (ARQ plus a health port), min 1 instance, CPU always allocated, internal ingress |
-| Web | Cloud Run `finpilot-web` | `FINPILOT_API_URL` set to the API URL; the browser only talks to the web origin (BFF) |
-| Migrations | Cloud Run job `finpilot-migrate` | `bootstrap_db` (roles, alembic, grants), then `ingest_kb --embed-missing` |
+| API | Cloud Run `netfinmantra-api` | port 8000, startup and liveness probes on `/healthz`, 300 s timeout for SSE, scale to zero by default |
+| Worker | Cloud Run `netfinmantra-worker` | `python -m app.workers.cloudrun` (ARQ plus a health port), min 1 instance, CPU always allocated, internal ingress |
+| Web | Cloud Run `netfinmantra-web` | `FINPILOT_API_URL` set to the API URL; the browser only talks to the web origin (BFF) |
+| Migrations | Cloud Run job `netfinmantra-migrate` | `bootstrap_db` (roles, alembic, grants), then `ingest_kb --embed-missing` |
 | Database | Cloud SQL `POSTGRES_16` | private IP only, `ssl_mode=ENCRYPTED_ONLY`, PITR backups, optional HA |
 | Cache and queue | Memorystore Redis 7.2 | private service access, AUTH on |
 | Secrets | Secret Manager | per-workload `secretAccessor`: the API can't read the owner DSN |
@@ -65,8 +65,8 @@ that, and CI owns images. Then:
    `python -m app.scripts.make_admin you@example.com` with the migrate job's image and secrets.
    The demo users are never admins in production.
 5. The demo personas (when `seed_demo` is true) log in with the password in the
-   `finpilot-demo-password` secret: `gcloud secrets versions access latest --secret
-   finpilot-demo-password`. The published demo password works locally only.
+   `netfinmantra-demo-password` secret: `gcloud secrets versions access latest --secret
+   netfinmantra-demo-password`. The published demo password works locally only.
 
 The API refuses to start with `ENV=prod` if the JWT secret is the default, sign-up is `open`
 or `METRICS_TOKEN` is unset (ADR-0027). Terraform sets all three.
@@ -78,7 +78,7 @@ versioned as shown above.
 ### Operating
 
 - **Scrape metrics:** `curl -H "Authorization: Bearer $(gcloud secrets versions access latest
-  --secret finpilot-metrics-token)" $API/metrics`. Logs are structured JSON in Cloud Logging.
+  --secret netfinmantra-metrics-token)" $API/metrics`. Logs are structured JSON in Cloud Logging.
 - **Tracing:** set `OTEL_EXPORTER_OTLP_ENDPOINT` (an OTel collector exporting to Cloud Trace) or
   the Langfuse keys as extra env or secrets on the API and worker.
 - **Cost knobs:** `api_min_instances` (0 means cold starts), `db_tier`,
@@ -100,7 +100,7 @@ Same containers, same settings. Only the environment changes.
 | Memorystore | ElastiCache for Redis 7 (transit encryption plus AUTH: use `rediss://`) |
 | Secret Manager | Secrets Manager, injected through the task definition `secrets` |
 | Vertex AI | **Bedrock**: `MODEL_PROFILE=bedrock` (Claude on Bedrock plus Titan embeddings at 768 dimensions); the task role needs `bedrock:InvokeModel` |
-| (local guardrails) | Optional **Bedrock Guardrails**: `GUARDRAIL_PROVIDER=bedrock`, `BEDROCK_GUARDRAIL_ID`, `BEDROCK_GUARDRAIL_VERSION`; the task role needs `bedrock:ApplyGuardrail`. FinPilot's local PII masking and heuristics still run first (ADR 0008). |
+| (local guardrails) | Optional **Bedrock Guardrails**: `GUARDRAIL_PROVIDER=bedrock`, `BEDROCK_GUARDRAIL_ID`, `BEDROCK_GUARDRAIL_VERSION`; the task role needs `bedrock:ApplyGuardrail`. NetFinMantra's local PII masking and heuristics still run first (ADR 0008). |
 | Workload Identity Federation | GitHub OIDC provider plus an IAM role assumed with `aws-actions/configure-aws-credentials` |
 
 **Bedrock checklist:**

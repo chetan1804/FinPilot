@@ -7,6 +7,7 @@ import { useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Alert, Button, Logo, inputClass } from "@/components/ui";
 import { ApiError, authPost } from "@/lib/api";
+import { BRAND } from "@/lib/brand";
 
 /** Optional one-click demo login for public deployments (synthetic seed user only). */
 const DEMO_EMAIL = process.env.NEXT_PUBLIC_DEMO_EMAIL;
@@ -44,7 +45,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         />
         <div className="pointer-events-none absolute -bottom-40 -left-20 h-96 w-96 rounded-full bg-black/10 blur-2xl" aria-hidden />
         <Link href="/welcome" className="relative">
-          <Logo className="[&>span]:bg-white [&>span]:text-brand" />
+          <Logo inverse />
         </Link>
         <div className="relative mt-auto max-w-md">
           <h2 className="text-3xl font-semibold leading-tight tracking-tight">Your money, explained by an agent you can trust.</h2>
@@ -71,7 +72,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             </Link>
             <h1 className="text-2xl font-semibold tracking-tight">{mode === "login" ? "Welcome back" : "Create your account"}</h1>
             <p className="mt-1 text-sm text-muted">
-              {mode === "login" ? "Sign in to your FinPilot account" : "Start understanding your spending in minutes"}
+              {mode === "login" ? `Sign in to your ${BRAND.name} account` : "Start understanding your spending in minutes"}
             </p>
           </div>
           <form

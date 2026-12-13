@@ -7,7 +7,7 @@
 
 Indian investors hold mutual funds across many fund houses and folios. Investment apps in India
 compete on one feature: import every fund the user owns and show what it is worth, what it
-returned and where the SIPs go. FinPilot only knew bank transactions. It saw a monthly SIP debit
+returned and where the SIPs go. NetFinMantra only knew bank transactions. It saw a monthly SIP debit
 but not what it bought or what it is worth now.
 
 The source of truth is the **Consolidated Account Statement (CAS)**:
@@ -53,7 +53,7 @@ Portfolio questions also run into the no-advice policy. "My best performing fund
    - the AMFI file. A worker cron at 18:30 and 02:30 UTC refreshes it, and a job is also queued
      after an import adds new schemes.
 
-   AMFI overwrites a same-day NAV from a statement. The refresh only touches schemes FinPilot
+   AMFI overwrites a same-day NAV from a statement. The refresh only touches schemes NetFinMantra
    already knows, so it stores a few rows a day rather than the whole file. Schemes valued with
    a NAV older than 7 days are flagged (`stale_navs`).
 5. **A `portfolio` specialist and route.**

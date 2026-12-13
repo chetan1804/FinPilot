@@ -1,6 +1,6 @@
 """Family view (ADR-0026): a combined picture of the money of people who share with you.
 
-A user shares a read-only summary with another FinPilot user by email; either of them can
+A user shares a read-only summary with another NetFinMantra user by email; either of them can
 remove the share. The viewer's own session (under their RLS context) lists the shares that
 point at them. Each sharer's summary is then read in a separate session under the sharer's
 own context, so the data tables keep their owner-only policies and nothing but the summary
@@ -26,7 +26,7 @@ from app.services.emergency import EmergencyService
 from app.services.networth import NetWorthService
 from app.services.portfolio import PortfolioService
 
-NO_ACCOUNT = "no FinPilot account uses that email"
+NO_ACCOUNT = "no NetFinMantra account uses that email"
 
 
 async def member_summary(

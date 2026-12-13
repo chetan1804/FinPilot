@@ -4,4 +4,4 @@ github_repository = "my-org/finpilot"
 # api_min_instances = 1       # avoid cold starts
 # db_high_availability = true # REGIONAL Cloud SQL
 # registration_allowlist = ["tester1@example.com", "@yourcompany.com"]
-# seed_demo = true # demo personas; their password is in the finpilot-demo-password secret
+# seed_demo = true # demo personas; their password is in the netfinmantra-demo-password secret

@@ -77,7 +77,7 @@ export function Budgets() {
     <div className="rise flex flex-col gap-6">
       <PageHeader
         title="Budgets & goals"
-        subtitle="Set limits per category and track savings goals. You can also ask in chat; FinPilot proposes the change and waits for your approval."
+        subtitle="Set limits per category and track savings goals. You can also ask in chat; the assistant proposes the change and waits for your approval."
       />
       {error && <Alert tone="critical">{error}</Alert>}
 

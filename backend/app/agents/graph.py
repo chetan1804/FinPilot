@@ -1,4 +1,4 @@
-"""Assemble the FinPilot LangGraph (ARCHITECTURE §5)."""
+"""Assemble the NetFinMantra LangGraph (ARCHITECTURE §5)."""
 
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
-# finpilot-mcp: FinPilot tools over MCP
+# finpilot-mcp: NetFinMantra tools over MCP
 
-`finpilot-mcp` exposes FinPilot's typed finance tools to MCP clients such as Claude Desktop. It
+`finpilot-mcp` exposes NetFinMantra's typed finance tools to MCP clients such as Claude Desktop. It
 uses the same tool registry, argument validation, auth and Postgres row-level security as the web
 app and the agents (ADR 0012), so a client sees exactly the data of the user who owns the token.
 

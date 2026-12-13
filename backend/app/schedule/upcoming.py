@@ -97,7 +97,7 @@ class Due:
 
 def schedule(series: list[Series], today: date, end: date, data_through: date | None) -> list[Due]:
     """Every payment from ``series`` up to ``end``. Dates after the last imported transaction
-    but before today are "not_imported": possibly paid, just not in FinPilot yet."""
+    but before today are "not_imported": possibly paid, just not in NetFinMantra yet."""
     gap_start = data_through + timedelta(days=1) if data_through and data_through < today else today
     dues: list[Due] = []
     for s in series:

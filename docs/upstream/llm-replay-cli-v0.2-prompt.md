@@ -1,6 +1,6 @@
-# Prompt: llm-replay-cli v0.2.0 — the five fixes FinPilot needs (one commit)
+# Prompt: llm-replay-cli v0.2.0 — the five fixes NetFinMantra needs (one commit)
 
-You are working in the `llm-replay-cli` repository (import name `llm_replay`, currently v0.1.0). Make the five changes below in **one commit**. A downstream project, FinPilot, is a FastAPI + LangGraph + LiteLLM app. It will run its whole pytest suite and its eval runs inside `replay()`. In v0.1.0 that either records the wrong traffic or can't replay reliably.
+You are working in the `llm-replay-cli` repository (import name `llm_replay`, currently v0.1.0). Make the five changes below in **one commit**. A downstream project, NetFinMantra, is a FastAPI + LangGraph + LiteLLM app. It will run its whole pytest suite and its eval runs inside `replay()`. In v0.1.0 that either records the wrong traffic or can't replay reliably.
 
 ## Hard rules
 
@@ -12,7 +12,7 @@ You are working in the `llm-replay-cli` repository (import name `llm_replay`, cu
 
 ## 1. `passthrough_hosts`: traffic that must never be recorded or replayed
 
-**Problem.** Inside a `replay` block, *every* httpx client is wrapped, and the global-session fallback also catches other threads. For FinPilot this captures:
+**Problem.** Inside a `replay` block, *every* httpx client is wrapped, and the global-session fallback also catches other threads. For NetFinMantra this captures:
 - the app under test, called through `httpx.AsyncClient(transport=ASGITransport(app), base_url="http://test")`. Its responses get recorded and later *replayed instead of running the app*.
 - background exporters (Langfuse/LangSmith tracing, OTLP), which end up in cassettes and cause misses in `replay` mode.
 - Hugging Face model downloads, which would write model weights into a cassette.
@@ -44,7 +44,7 @@ You are working in the `llm-replay-cli` repository (import name `llm_replay`, cu
 
 ## 3. `set_defaults()`: project-wide options in one place
 
-**Problem.** FinPilot needs the same `passthrough_hosts`, `normalizers` and `match_on` (without `host`, because Ollama is `localhost:11434` on a laptop but `host.docker.internal:11434` in Docker) for hundreds of tests and for promptcheck runs. Repeating them on every marker or `replay()` call is error-prone.
+**Problem.** NetFinMantra needs the same `passthrough_hosts`, `normalizers` and `match_on` (without `host`, because Ollama is `localhost:11434` on a laptop but `host.docker.internal:11434` in Docker) for hundreds of tests and for promptcheck runs. Repeating them on every marker or `replay()` call is error-prone.
 
 **Change.** Public `llm_replay.set_defaults(**options) -> None` and `llm_replay.reset_defaults() -> None`. These accept exactly the keyword options of `replay()` except `name`, `mode` and `cassette_dir`, which keep their existing env/CLI resolution. Validate the options immediately, using the same checks as `ReplayConfig.build`.
 - Precedence: explicit argument / marker kwarg > `set_defaults` > env/ini (for passthrough hosts) > built-in defaults.
@@ -63,7 +63,7 @@ This is the only intended output change for existing users: secrets that used to
 
 ## 5. Compact miss diffs for huge values
 
-**Problem.** FinPilot sends receipt images as base64 data URLs (hundreds of KB). A `CassetteMissError` then prints those strings in full. The 80-line cap doesn't help, because each line is enormous.
+**Problem.** NetFinMantra sends receipt images as base64 data URLs (hundreds of KB). A `CassetteMissError` then prints those strings in full. The 80-line cap doesn't help, because each line is enormous.
 
 **Change.** In `RequestMatcher._render` **only** (display, never matching or storage), replace any string value longer than 512 characters with `"<first 64 chars>…[<length> chars, sha256:<first 12 hex>]"`. Then two different images show as different hashes and two equal ones as equal. Test that a miss on a request with a 300 KB string keeps the error message under 20 KB and shows the differing hashes.
 

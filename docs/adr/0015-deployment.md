@@ -15,7 +15,7 @@
 - **The worker runs as a Cloud Run service** through `app/workers/cloudrun.py`: the ARQ worker
   plus a tiny `/healthz` server on `$PORT`, so the liveness probe restarts a dead worker. It
   runs with min 1 instance, CPU always allocated and internal ingress.
-- **A `finpilot-migrate` Cloud Run job** runs `bootstrap_db` (roles, migrations, grants) and KB
+- **A `netfinmantra-migrate` Cloud Run job** runs `bootstrap_db` (roles, migrations, grants) and KB
   ingestion. The deploy workflow runs it before rolling out services.
 - **Secrets:**
   - Terraform generates the passwords and Secret Manager holds them.
