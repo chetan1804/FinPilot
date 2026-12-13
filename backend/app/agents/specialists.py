@@ -55,6 +55,7 @@ SPECIALISTS: dict[str, Specialist] = {
             "required_sip",
             "retirement_status",
             "insurance_check",
+            "emergency_fund",
         ),
     ),
     "simulator": Specialist(
@@ -82,6 +83,7 @@ SPECIALISTS: dict[str, Specialist] = {
             "net_worth_status",
             "add_net_worth_item",
             "portfolio_health",
+            "family_overview",
         ),
     ),
     "tax": Specialist(

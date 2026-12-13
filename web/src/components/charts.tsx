@@ -7,6 +7,8 @@ import { PortfolioCard } from "@/components/portfolio";
 import { CapitalGainsCard, TaxHarvestCard } from "@/components/tax";
 import { GoalPlanCard, SipCalcCard } from "@/components/goal-planner";
 import { NetWorthCard } from "@/components/net-worth";
+import { EmergencyCard } from "@/components/emergency";
+import { FamilyCard } from "@/components/family";
 import { InsuranceCard } from "@/components/insurance";
 import { RetirementCard } from "@/components/retirement";
 import { UpcomingCard } from "@/components/upcoming";
@@ -410,6 +412,12 @@ export function UiBlock({ ui }: { ui: Record<string, unknown> }) {
   }
   if (type === "insurance") {
     return <InsuranceCard ui={ui} />;
+  }
+  if (type === "emergency") {
+    return <EmergencyCard ui={ui} />;
+  }
+  if (type === "family") {
+    return <FamilyCard ui={ui} />;
   }
   if (type === "upcoming") {
     return <UpcomingCard ui={ui} />;

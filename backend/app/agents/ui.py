@@ -2,7 +2,7 @@
 
 The frontend renders ``ui`` payloads as components: bar_chart, line_chart, table, stat,
 what_if, portfolio, capital_gains, tax_harvest, tax_saver, net_worth, portfolio_health,
-goal_plan, sip_calc, retirement, upcoming, insurance, proposal_card. Shapes are
+goal_plan, sip_calc, retirement, upcoming, insurance, emergency, family, proposal_card. Shapes are
 deliberately small and chart-library agnostic.
 """
 
@@ -257,6 +257,22 @@ def ui_payload(tool: str, out: dict[str, Any]) -> dict[str, Any] | None:
             "headline": out.get("headline"),
             "life": out.get("life", {}),
             "health": out.get("health", {}),
+        }
+    if tool == "emergency_fund":
+        return {
+            "type": "emergency",
+            "title": "Emergency fund",
+            "headline": out.get("headline"),
+            "summary": out.get("summary", {}),
+            "tiers": out.get("tiers", []),
+        }
+    if tool == "family_overview":
+        return {
+            "type": "family",
+            "title": "Family",
+            "headline": out.get("headline"),
+            "combined": out.get("combined", {}),
+            "members": out.get("members", [])[:MAX_ROWS],
         }
     if tool == "upcoming_payments":
         return {

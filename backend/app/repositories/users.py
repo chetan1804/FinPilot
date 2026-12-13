@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import ApiToken, RefreshToken, User
+from app.db.models import ApiToken, FamilyShare, RefreshToken, User
 
 
 class UserRepository:
@@ -33,6 +33,20 @@ class UserRepository:
     async def data_version(self, user_id: uuid.UUID) -> int:
         value = await self.s.scalar(select(User.data_version).where(User.id == user_id))
         return int(value or 0)
+
+    async def cache_version(self, user_id: uuid.UUID) -> str:
+        """The answer-cache version: the user's own data version plus that of everyone who
+        shares a family summary with them (ADR-0026), so a cached answer is never served after
+        their data changes or the share is removed."""
+        own = await self.data_version(user_id)
+        stmt = (
+            select(User.id, User.data_version)
+            .join(FamilyShare, FamilyShare.owner_id == User.id)
+            .where(FamilyShare.viewer_id == user_id)
+            .order_by(User.id)
+        )
+        others = [f"{uid}={v}" for uid, v in await self.s.execute(stmt)]
+        return "|".join([str(own), *others])
 
 
 class TokenRepository:

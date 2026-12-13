@@ -131,6 +131,29 @@ class TaxableBucket(BaseModel):
     amount: Decimal = Field(description="Taxable after set-off and the LTCG exemption, rupees.")
 
 
+class Schedule112ARow(BaseModel):
+    """One line of ITR Schedule 112A: a fund's long-term equity sales in the year."""
+
+    isin: str
+    scheme_name: str
+    units: Decimal
+    sale_value: Decimal
+    actual_cost: Decimal
+    fmv_2018: Decimal | None = Field(description="Value on 31 Jan 2018, for units bought before.")
+    cost: Decimal = Field(description="Cost of acquisition after grandfathering.")
+    gain: Decimal
+
+
+class ItrPeriod(BaseModel):
+    """Gains by when they arose, as Schedule CG asks (net within each kind, before set-off)."""
+
+    label: str
+    stcg_equity: Decimal = Field(description="Section 111A.")
+    ltcg_equity: Decimal = Field(description="Section 112A.")
+    stcg_slab: Decimal
+    ltcg_other: Decimal = Field(description="Section 112.")
+
+
 class CapitalGainsReport(BaseModel):
     fy: str = Field(description="Financial year, e.g. 2025-26.")
     slab_rate_pct: Decimal
@@ -146,6 +169,8 @@ class CapitalGainsReport(BaseModel):
     taxable: list[TaxableBucket]
     estimated_tax: Decimal = Field(description="Before surcharge and cess.")
     realised: list[RealisedGainOut]
+    schedule_112a: list[Schedule112ARow] = Field(default_factory=list)
+    periods: list[ItrPeriod] = Field(default_factory=list)
     available_years: list[str]
     notes: list[str]
 

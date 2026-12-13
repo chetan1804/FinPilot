@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from app.tools.action_tools import ACTION_TOOLS
 from app.tools.base import ActionPreview, Tool, ToolContext, ToolError, ToolRegistry, ToolResult
+from app.tools.emergency_tools import EMERGENCY_TOOLS
+from app.tools.family_tools import FAMILY_TOOLS
 from app.tools.finance_tools import READ_TOOLS
 from app.tools.goal_tools import GOAL_TOOLS
 from app.tools.health_tools import HEALTH_TOOLS
@@ -35,6 +37,8 @@ def default_registry() -> ToolRegistry:
             *RETIREMENT_TOOLS,
             *UPCOMING_TOOLS,
             *INSURANCE_TOOLS,
+            *EMERGENCY_TOOLS,
+            *FAMILY_TOOLS,
             *ACTION_TOOLS,
         ]
     )

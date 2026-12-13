@@ -134,3 +134,12 @@ def test_insurance_check_becomes_a_card() -> None:
     out = {"headline": "I", "life": {"status": "short"}, "health": {"status": "none"}}
     ui = ui_payload("insurance_check", out)
     assert ui is not None and ui["type"] == "insurance" and ui["life"]["status"] == "short"
+
+
+def test_emergency_and_family_become_cards() -> None:
+    ui = ui_payload("emergency_fund", {"headline": "E", "summary": {"status": "low"}, "tiers": []})
+    assert ui is not None and ui["type"] == "emergency" and ui["summary"]["status"] == "low"
+    ui = ui_payload(
+        "family_overview", {"headline": "F", "combined": {}, "members": [{"name": "A"}]}
+    )
+    assert ui is not None and ui["type"] == "family" and ui["members"] == [{"name": "A"}]
