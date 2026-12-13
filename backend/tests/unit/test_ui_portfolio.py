@@ -128,3 +128,9 @@ def test_upcoming_payments_become_a_card() -> None:
     items = [{"date": "2026-12-10", "name": f"P{i}"} for i in range(12)]
     ui = ui_payload("upcoming_payments", {"headline": "U", "summary": {"days": 30}, "items": items})
     assert ui is not None and ui["type"] == "upcoming" and len(ui["items"]) == 8
+
+
+def test_insurance_check_becomes_a_card() -> None:
+    out = {"headline": "I", "life": {"status": "short"}, "health": {"status": "none"}}
+    ui = ui_payload("insurance_check", out)
+    assert ui is not None and ui["type"] == "insurance" and ui["life"]["status"] == "short"

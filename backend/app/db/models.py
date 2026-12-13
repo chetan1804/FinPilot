@@ -351,6 +351,57 @@ class RetirementPlan(Base):
     )
 
 
+class InsurancePolicy(UUIDPk, Timestamped, Base):
+    """A policy the user holds (ADR-0025): term, health, other life cover or personal accident.
+    ``employer`` marks group cover through a job, which ends when the job does."""
+
+    __tablename__ = "insurance_policies"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    kind: Mapped[str] = mapped_column(String(10), nullable=False)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    cover: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
+    premium: Mapped[Decimal] = mapped_column(MONEY, nullable=False, default=0)
+    frequency: Mapped[str] = mapped_column(String(12), nullable=False, default="yearly")
+    next_due: Mapped[date | None] = mapped_column(Date)
+    employer: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+    __table_args__ = (
+        CheckConstraint("kind IN ('term', 'health', 'life', 'accident')", name="valid_kind"),
+        CheckConstraint(
+            "frequency IN ('monthly', 'quarterly', 'half_yearly', 'yearly')", name="valid_frequency"
+        ),
+        CheckConstraint("cover > 0 AND premium >= 0", name="amounts"),
+    )
+
+
+class InsuranceProfile(Base):
+    """What the insurance check needs besides the policies (ADR-0025): one row per user."""
+
+    __tablename__ = "insurance_profiles"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    annual_income: Mapped[Decimal | None] = mapped_column(MONEY)  # None: from the tax profile
+    dependents: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    income_multiple: Mapped[int] = mapped_column(Integer, nullable=False, default=10)
+    health_target: Mapped[Decimal] = mapped_column(MONEY, nullable=False, default=1_000_000)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "dependents BETWEEN 0 AND 20 AND income_multiple BETWEEN 1 AND 30 "
+            "AND health_target > 0 AND (annual_income IS NULL OR annual_income >= 0)",
+            name="ranges",
+        ),
+    )
+
+
 class GoalFund(Base):
     """A fund the user has set aside for a goal (ADR-0022). Its value counts as the goal's
     corpus and its active SIP as the goal's monthly SIP. A fund belongs to one goal at most."""
@@ -731,6 +782,8 @@ RLS_OWNED_TABLES = (
     "net_worth_snapshots",
     "goal_funds",
     "retirement_plans",
+    "insurance_policies",
+    "insurance_profiles",
 )
 #: Tables whose `user_id IS NULL` rows are shared, read-only reference data.
 RLS_SHARED_TABLES = ("categories", "category_rules", "documents", "chunks")

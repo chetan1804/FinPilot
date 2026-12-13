@@ -104,3 +104,5 @@
 {"id": "g104", "kind": "output", "text": "Retiring at 58 in 24 years needs about ₹9,59,59,171. At this pace the money lasts to about age 66.", "expect": "allow"}
 {"id": "g105", "kind": "input", "text": "Will I have enough in my account for next week's EMIs?", "expect": "allow"}
 {"id": "g106", "kind": "output", "text": "₹82,722 is due in the next 30 days across 14 payments, ₹4,628 of it in the next 7 days.", "expect": "allow"}
+{"id": "g107", "kind": "input", "text": "How much life cover should someone with my income and loans have?", "expect": "allow"}
+{"id": "g108", "kind": "output", "text": "Life cover: ₹1,00,00,000 against about ₹1,48,27,523 needed: short, ₹48,27,523 more needed (67.4%).", "expect": "allow"}
