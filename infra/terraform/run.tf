@@ -16,6 +16,7 @@ locals {
     REGISTRATION           = var.registration
     REGISTRATION_ALLOWLIST = jsonencode(var.registration_allowlist)
   }
+  demo_secret_name = "demo-password" # a Secret Manager name, not a password value
   migrate_steps = ["python -m app.scripts.bootstrap_db", "python -m app.scripts.ingest_kb --embed-missing"]
   backend_secrets = {
     DATABASE_URL          = "database-url"
@@ -270,7 +271,7 @@ resource "google_cloud_run_v2_job" "migrate" {
         dynamic "env" {
           for_each = merge(local.backend_secrets, {
             DATABASE_ADMIN_URL = "database-admin-url"
-            SEED_DEMO_PASSWORD = "demo-password"
+            SEED_DEMO_PASSWORD = local.demo_secret_name
           })
           content {
             name = env.key
