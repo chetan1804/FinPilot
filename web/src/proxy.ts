@@ -26,5 +26,5 @@ export function proxy(req: NextRequest) {
 
 export const config = {
   // pages only: never run on API routes (Proxy buffers request bodies) or static assets
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:png|svg|ico|jpg)$).*)"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|manifest.webmanifest|.*\\.(?:png|svg|ico|jpg)$).*)"],
 };

@@ -10,6 +10,8 @@ from typing import Literal
 from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.core.brand import PRODUCT_NAME
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_JWT_SECRET = "change-me-in-production-please-32-bytes-min"  # noqa: S105 - local only
 
@@ -24,7 +26,7 @@ class Settings(BaseSettings):
     )
 
     env: Literal["local", "test", "ci", "prod"] = "local"
-    app_name: str = "FinPilot"
+    app_name: str = PRODUCT_NAME
     log_level: str = "INFO"
     log_json: bool = True
 

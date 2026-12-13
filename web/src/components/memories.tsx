@@ -6,6 +6,7 @@ import { Brain, Trash2 } from "lucide-react";
 
 import { Alert, Badge, Button, Card, EmptyState, PageHeader, Skeleton, inputClass } from "@/components/ui";
 import { ApiError, api, postJson } from "@/lib/api";
+import { BRAND } from "@/lib/brand";
 
 type Memory = { id: string; kind: string; content: string; created_at: string };
 const KINDS = ["fact", "preference", "goal", "merchant", "correction"];
@@ -38,7 +39,7 @@ export function Memories() {
   return (
     <div className="rise flex max-w-3xl flex-col gap-6">
       <PageHeader
-        title="What FinPilot remembers"
+        title={`What ${BRAND.name} remembers`}
         subtitle="Learned from your conversations: preferences, goals, what merchants mean to you. Delete anything you don't want kept; it is wiped immediately."
       />
       <form onSubmit={add} className="flex flex-col gap-2 sm:flex-row">
@@ -95,7 +96,7 @@ export function Memories() {
       ) : (
         <Card>
           <EmptyState icon={Brain} title="Nothing remembered yet">
-            FinPilot saves preferences and goals from your chats, or add one above.
+            {BRAND.name} saves preferences and goals from your chats, or add one above.
           </EmptyState>
         </Card>
       )}
@@ -103,7 +104,7 @@ export function Memories() {
         <button
           className="self-start text-xs text-muted underline hover:text-critical"
           onClick={async () => {
-            if (window.confirm("Forget everything FinPilot remembers about you?")) {
+            if (window.confirm(`Forget everything ${BRAND.name} remembers about you?`)) {
               await api("/memories", { method: "DELETE" });
               await load();
             }

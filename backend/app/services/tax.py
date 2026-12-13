@@ -242,7 +242,7 @@ class TaxService:
             "another 12 months to be long term",
             "exit loads, stamp duty and STT are not included; check the fund's exit load first",
             "ELSS units are locked in for 3 years from each purchase and are left out until then",
-            "only funds in FinPilot are counted; gains booked elsewhere this year use the same "
+            "only funds in NetFinMantra are counted; gains booked elsewhere this year use the same "
             "exemption",
             f"the exemption is per financial year; this one ends on {fy_end.isoformat()}",
         ]

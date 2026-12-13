@@ -9,12 +9,12 @@ The two insurance questions that matter most to a household are:
 - Would my family manage without my income?
 - Would a hospital stay wipe out our savings?
 
-Answering them needs income, loans and savings, and FinPilot already has all three:
+Answering them needs income, loans and savings, and NetFinMantra already has all three:
 - income from the Tax page (ADR-0019);
 - loans and savings from net worth and the portfolio (ADR-0020, ADR-0017).
 
 Premiums also show up in bank transactions; the tax saver already recognises LIC and health
-insurers. What FinPilot did not know is the cover itself.
+insurers. What NetFinMantra did not know is the cover itself.
 
 ## Decision
 
@@ -42,7 +42,7 @@ insurers. What FinPilot did not know is the cover itself.
    user has, the check says so: it ends with the job, often when new cover is hardest to buy.
 4. **Premiums found in the bank.** Debits from the last 13 months that match the tax saver's
    health or life insurer patterns, or the Insurance category, are listed when they match no
-   policy's premium (within 3%). One click opens the add form, prefilled. FinPilot can't see
+   policy's premium (within 3%). One click opens the add form, prefilled. NetFinMantra can't see
    the cover from a bank line, so the user enters it.
 5. **Premiums appear in upcoming payments** (ADR-0024) for policies with a due date, unless
    a recurring insurance debit with the same amount is already in the bank. A past due date

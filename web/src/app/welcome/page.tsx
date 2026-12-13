@@ -16,9 +16,10 @@ import Link from "next/link";
 
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Logo, buttonClass } from "@/components/ui";
+import { BRAND } from "@/lib/brand";
 
 export const metadata = {
-  title: "FinPilot · An agentic personal finance assistant",
+  title: { absolute: `${BRAND.name} · ${BRAND.tagline}` },
   description:
     "Ask questions about your own bank data and get grounded, cited answers. Runs locally on open models.",
 };
@@ -155,7 +156,7 @@ export default function Welcome() {
                 Ask your money <span className="text-brand">anything.</span>
               </h1>
               <p className="mt-5 max-w-lg text-lg text-muted">
-                FinPilot reads your HDFC, ICICI and SBI statements and answers questions like “was I charged twice?” with
+                {BRAND.name} reads your HDFC, ICICI and SBI statements and answers questions like “was I charged twice?” with
                 numbers it can prove. Every change waits for your approval.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">

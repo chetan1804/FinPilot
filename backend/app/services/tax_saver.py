@@ -84,7 +84,7 @@ class TaxSaverService:
         except ValueError as exc:
             raise ValidationFailedError(str(exc)) from exc
         if start.year < 2024:
-            raise ValidationFailedError("FinPilot models income tax from FY 2024-25 onwards")
+            raise ValidationFailedError("NetFinMantra models income tax from FY 2024-25 onwards")
         return fy
 
     async def status(self, fy: str | None = None) -> TaxSaverStatus:

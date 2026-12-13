@@ -5,7 +5,7 @@
 
 ## Context
 
-FinPilot already had savings goals: a name, a target, an amount saved and an optional date. It
+NetFinMantra already had savings goals: a name, a target, an amount saved and an optional date. It
 also had a what-if SIP projection (ADR-0016). What it lacked was the question people actually
 ask about a goal: **"how much do I need to invest every month, and am I on track?"** That needs
 four things:
@@ -68,7 +68,7 @@ four things:
 - Answers to "am I on track?" use the user's actual funds and SIPs, not a number they typed
   once.
 - Everything is an illustration: return, inflation and step-up are stated with every figure.
-  FinPilot never names a fund to invest in.
+  NetFinMantra never names a fund to invest in.
 - Goals without a date have no required SIP; the page asks for a date.
 - Funds can't be split across goals (for example 60% of a flexi cap fund for college). That
   would need weights on `goal_funds`, and can come later.
