@@ -84,7 +84,7 @@ class SemanticCache:
         self.enabled = enabled
 
     @staticmethod
-    def key(user_id: uuid.UUID, task: str, data_version: int) -> str:
+    def key(user_id: uuid.UUID, task: str, data_version: int | str) -> str:
         return f"fp:sc:{user_id}:{task}:{data_version}"
 
     async def _vector(self, question: str) -> np.ndarray:
@@ -92,7 +92,7 @@ class SemanticCache:
         return _unit(vec)
 
     async def lookup(
-        self, user_id: uuid.UUID, task: str, data_version: int, question: str
+        self, user_id: uuid.UUID, task: str, data_version: int | str, question: str
     ) -> CacheHit | None:
         if not self.enabled:
             return None
@@ -126,7 +126,7 @@ class SemanticCache:
         self,
         user_id: uuid.UUID,
         task: str,
-        data_version: int,
+        data_version: int | str,
         question: str,
         payload: dict[str, Any],
     ) -> bool:

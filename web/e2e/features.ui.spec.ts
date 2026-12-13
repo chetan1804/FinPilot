@@ -232,6 +232,13 @@ test("tax page shows harvesting room, capital gains by year and locked ELSS unit
       ? [{ scheme_name: "Demo Small Cap Fund - Direct Growth (synthetic)", tax_class: "equity", bought_on: "2024-05-07",
            sold_on: "2025-09-15", units: "120.5", cost: "3000", proceeds: "5085", gain: "2085", term: "short", rate: "20%" }]
       : [],
+    schedule_112a: fy === "2025-26"
+      ? [{ isin: "INF0DEMO0002", scheme_name: "Demo Flexi Cap Fund - Direct Growth (synthetic)", units: "10", sale_value: "1570",
+           actual_cost: "1500", fmv_2018: null, cost: "1500", gain: "70" }]
+      : [],
+    periods: ["Up to 15 Jun", "16 Jun to 15 Sep", "16 Sep to 15 Dec", "16 Dec to 15 Mar", "16 Mar to 31 Mar"].map((label, i) => ({
+      label, stcg_equity: fy === "2025-26" && i === 2 ? "2085" : "0", ltcg_equity: fy === "2025-26" && i === 2 ? "70" : "0", stcg_slab: "0", ltcg_other: "0",
+    })),
     available_years: ["2026-27", "2025-26"],
     notes: ["estimate before surcharge and 4% cess; slab-rate gains use the slab rate given"],
   });
@@ -264,6 +271,11 @@ test("tax page shows harvesting room, capital gains by year and locked ELSS unit
   await page.getByLabel("Financial year").selectOption("2025-26");
   await expect(page.getByText("₹417")).toBeVisible();
   await expect(page.getByRole("cell", { name: "20%" })).toBeVisible();
+
+  // ITR layout and the CSV download for the chosen year (ADR-0026)
+  await expect(page.getByRole("link", { name: "Download CSV" })).toHaveAttribute("href", "/api/backend/portfolio/capital-gains.csv?fy=2025-26");
+  await expect(page.getByRole("cell", { name: "16 Sep to 15 Dec" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "₹1,570" })).toBeVisible();
 });
 
 test("tax saver shows 80C room and the regimes, and edits deductions", async ({ page, backend }) => {
@@ -577,4 +589,73 @@ test("insurance check shows the cover gap and adds a premium found in the bank",
   const put = page.waitForRequest((r) => r.url().endsWith("/insurance/profile") && r.method() === "PUT");
   await details.getByRole("button", { name: "Save details" }).click();
   expect((await put).postDataJSON()).toEqual({ annual_income: null, dependents: 3, income_multiple: 10, health_target: 1000000 });
+});
+
+test("emergency fund shows months covered by tier and switches the target", async ({ page, backend }) => {
+  const check = (months: number) => ({
+    as_of: "2026-12-10", status: months <= 6 ? "enough" : "partial", monthly_expenses: "80000", monthly_emis: "14000", monthly_need: "94000",
+    target_months: months, target_source: months === 9 ? "dependents" : "chosen", target: String(94000 * months),
+    have: "735000", months_covered: "7.8", gap: months <= 6 ? "0" : String(94000 * months - 735000), surplus: months <= 6 ? String(735000 - 94000 * months) : "0",
+    tiers: [
+      { tier: "instant", label: "Bank balance (today)", value: "435000" },
+      { tier: "days", label: "Liquid and short-term debt funds (1 to 2 days)", value: "0" },
+      { tier: "fd", label: "Fixed deposits (break early, small penalty)", value: "300000" },
+    ],
+    sources: [{ tier: "instant", name: "HDFC Savings", value: "435000" }, { tier: "fd", name: "SBI fixed deposit", value: "300000" }],
+    not_counted: "2500000", notes: ["Breaking an FD early usually costs 0.5 to 1% of interest."],
+  });
+  backend.json.set("GET /emergency-fund", check(9));
+
+  await page.goto("/emergency-fund");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Emergency fund");
+  await expect(page.getByRole("link", { name: "Emergency fund" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByText("7.8", { exact: true })).toBeVisible();
+  await expect(page.getByText("Target: 9 months, because someone relies on your income")).toBeVisible();
+  await expect(page.getByText("Building", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "9 months" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("list", { name: "Counted accounts" }).getByText("SBI fixed deposit")).toBeVisible();
+
+  backend.json.set("GET /emergency-fund", check(6));
+  const req = page.waitForRequest((r) => r.url().includes("/emergency-fund?months=6"));
+  await page.getByRole("button", { name: "6 months" }).click();
+  await req;
+  await expect(page.getByText("Enough", { exact: true })).toBeVisible();
+  await expect(page.getByText("Above target")).toBeVisible();
+});
+
+test("family view adds up shared summaries and shares and stops sharing by email", async ({ page, backend }) => {
+  const member = (name: string, me: boolean, net: string) => ({
+    name, is_me: me, share_id: me ? null : "s1", net_worth: net, assets: net, liabilities: "0", funds_value: "500000",
+    funds_invested: "400000", funds_gain: "100000", xirr_pct: me ? "14.2" : null, monthly_emis: "0", emergency_months: me ? "7.8" : null, emergency_status: "partial",
+  });
+  const rohan = { id: "s1", name: "Rohan (demo)", email: "rohan@finpilot.dev", since: "2026-12-01" };
+  const base = {
+    as_of: "2026-12-10",
+    members: [member("Asha (demo)", true, "3000000"), member("Rohan (demo)", false, "900000")],
+    combined: { net_worth: "3900000", assets: "4400000", liabilities: "500000", funds_value: "1000000", monthly_emis: "14000" },
+    shared_with_me: [rohan], i_share_with: [], notes: ["Family members see totals only."],
+  };
+  backend.json.set("GET /family", base);
+
+  await page.goto("/family");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Family");
+  await expect(page.getByText("₹39.00 L", { exact: true })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Asha (demo) (you)" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "₹9,00,000" }).first()).toBeVisible();
+
+  const shared = { ...base, i_share_with: [{ ...rohan, id: "s2" }] };
+  backend.json.set("POST /family/shares", shared);
+  const form = page.getByRole("form", { name: "Share my summary" });
+  await form.getByLabel("Their email").fill(" rohan@finpilot.dev ");
+  const post = page.waitForRequest((r) => r.url().endsWith("/family/shares") && r.method() === "POST");
+  await form.getByRole("button", { name: "Share my summary" }).click();
+  expect((await post).postDataJSON()).toEqual({ email: "rohan@finpilot.dev" });
+  await expect(page.getByRole("list", { name: "You share with" }).getByText("Rohan (demo)")).toBeVisible();
+
+  backend.json.set("DELETE /family/shares/s1", { ...shared, members: [base.members[0]], shared_with_me: [] });
+  page.once("dialog", (d) => void d.accept());
+  const del = page.waitForRequest((r) => r.url().endsWith("/family/shares/s1") && r.method() === "DELETE");
+  await page.getByRole("button", { name: "Remove Rohan (demo)" }).click();
+  await del;
+  await expect(page.getByRole("cell", { name: "Rohan (demo)" })).toHaveCount(0);
 });

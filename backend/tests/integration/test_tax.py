@@ -76,6 +76,20 @@ async def test_capital_gains_report(client: httpx.AsyncClient, taxpayer: dict[st
     assert g["taxable"] == [
         {"term": "short", "group": "non_equity", "rate": "slab", "amount": "3000"}
     ]
+    # ITR layout: one Schedule 112A line, and the period table adds up to the totals
+    (line,) = g["schedule_112a"]
+    assert line["isin"] == "INF000TAXEQ1" and line["fmv_2018"] is None
+    assert _money(line, "gain", "cost") == [18000, Decimal(line["actual_cost"])]
+    assert len(g["periods"]) == 5
+    assert sum(Decimal(p["ltcg_equity"]) for p in g["periods"]) == 18000
+    assert sum(Decimal(p["stcg_slab"]) for p in g["periods"]) == 3000
+
+    r = await client.get("/portfolio/capital-gains.csv", headers=taxpayer)
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
+    assert 'filename="capital-gains-FY2026-27.csv"' in r.headers["content-disposition"]
+    assert "Schedule 112A" in r.text and r.text.count("INF000TAXEQ1") == 2
+    assert (await client.get("/portfolio/capital-gains.csv", params={"fy": "2025"},
+                             headers=taxpayer)).status_code == 422  # fmt: skip
 
     r = await client.get("/portfolio/capital-gains", headers=taxpayer, params={"slab_rate_pct": 20})
     assert Decimal(r.json()["estimated_tax"]) == 600

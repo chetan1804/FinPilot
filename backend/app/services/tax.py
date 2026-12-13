@@ -8,6 +8,8 @@ whether to sell a fund, only what a sale would cost or save in tax.
 
 from __future__ import annotations
 
+import csv
+import io
 import uuid
 from collections.abc import Sequence
 from datetime import date
@@ -20,6 +22,7 @@ from app.core.errors import ValidationFailedError
 from app.core.settings import get_settings
 from app.db.models import MfScheme, MfTransaction
 from app.portfolio.tax import (
+    GRANDFATHER_FMV_DAY,
     LotView,
     Realised,
     classify,
@@ -27,12 +30,16 @@ from app.portfolio.tax import (
     fifo,
     fy_bounds,
     fy_of,
+    grandfather,
     group_by_fund,
     harvest_plan,
     lock_in_months,
     lot_views,
     ltcg_exemption,
+    needs_grandfather,
+    quarterly,
     realised_equity_ltcg,
+    schedule_112a,
     tax_class,
 )
 from app.repositories.portfolio import PortfolioRepository
@@ -40,7 +47,9 @@ from app.schemas.portfolio import (
     CapitalGainsReport,
     HarvestPlan,
     HarvestStepOut,
+    ItrPeriod,
     RealisedGainOut,
+    Schedule112ARow,
     TaxableBucket,
     UnrealisedFund,
 )
@@ -52,6 +61,11 @@ UPCOMING_DAYS = 90
 
 def _rate(rate_pct: float | None) -> str:
     return "slab" if rate_pct is None else f"{rate_pct:g}%"
+
+
+def safe_cell(text: str) -> str:
+    """Text from an imported statement can't start a spreadsheet formula (CSV injection)."""
+    return f"'{text}" if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
 
 
 def _cls(scheme: MfScheme) -> str:
@@ -71,6 +85,10 @@ class TaxService:
         for isin, txns in by_isin.items():
             matches, _ = fifo(to_txn(t) for t in txns)
             rows.extend(classify(isin, _cls(schemes[isin]), matches))
+        old = {r.fund for r in rows if needs_grandfather(r)}
+        if old:
+            navs = await self.repo.navs_on(old, GRANDFATHER_FMV_DAY)
+            rows = [grandfather(r, float(navs[r.fund]) if r.fund in navs else None) for r in rows]
         return rows, by_isin, schemes
 
     async def capital_gains(
@@ -112,6 +130,29 @@ class TaxService:
             for b in result.taxable
         ]
         years = sorted({fy_of(r.sold) for r in rows} | {fy}, reverse=True)
+        s112a = [
+            Schedule112ARow(
+                isin=x.isin,
+                scheme_name=schemes[x.isin].name,
+                units=Decimal(str(round(x.units, 3))),
+                sale_value=r0(x.sale_value),
+                actual_cost=r0(x.actual_cost),
+                fmv_2018=r0(x.fmv_2018) if x.fmv_2018 is not None else None,
+                cost=r0(x.cost),
+                gain=r0(x.gain),
+            )
+            for x in schedule_112a(rows, fy)
+        ]
+        periods = [
+            ItrPeriod(
+                label=p.label,
+                stcg_equity=r0(p.stcg_equity),
+                ltcg_equity=r0(p.ltcg_equity),
+                stcg_slab=r0(p.stcg_slab),
+                ltcg_other=r0(p.ltcg_other),
+            )
+            for p in quarterly(rows, fy)
+        ]
         return CapitalGainsReport(
             fy=fy,
             slab_rate_pct=Decimal(str(slab)),
@@ -127,9 +168,43 @@ class TaxService:
             taxable=taxable,
             estimated_tax=r0(result.tax),
             realised=realised,
+            schedule_112a=s112a,
+            periods=periods,
             available_years=years,
             notes=result.notes,
         )
+
+    async def capital_gains_csv(self, fy: str | None = None) -> tuple[str, str]:
+        """The year's sales, Schedule 112A and the period table as one CSV: (filename, text)."""
+        r = await self.capital_gains(fy)
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow([f"Capital gains on mutual funds, FY {r.fy} (estimate; check before filing)"])
+        w.writerow([])
+        w.writerow(["Sales"])
+        w.writerow(["ISIN", "Fund", "Type", "Bought", "Sold", "Units", "Cost", "Sale value",
+                    "Gain", "Term", "Rate"])  # fmt: skip
+        for x in r.realised:
+            bought = x.bought_on or ""
+            w.writerow([x.isin, safe_cell(x.scheme_name), x.tax_class, bought, x.sold_on,
+                        x.units, x.cost, x.proceeds, x.gain, x.term, x.rate])  # fmt: skip
+        w.writerow([])
+        w.writerow(["Schedule 112A (long-term equity)"])
+        w.writerow(["ISIN", "Fund", "Units", "Sale value", "Actual cost", "Value on 31 Jan 2018",
+                    "Cost of acquisition", "Long-term gain"])  # fmt: skip
+        for y in r.schedule_112a:
+            w.writerow([y.isin, safe_cell(y.scheme_name), y.units, y.sale_value, y.actual_cost,
+                        "" if y.fmv_2018 is None else y.fmv_2018, y.cost, y.gain])  # fmt: skip
+        w.writerow([])
+        w.writerow(["Schedule CG by period (net within each kind, before set-off)"])
+        w.writerow(["Period", "STCG equity (111A)", "LTCG equity (112A)", "STCG at slab",
+                    "LTCG other (112)"])  # fmt: skip
+        for p in r.periods:
+            w.writerow([p.label, p.stcg_equity, p.ltcg_equity, p.stcg_slab, p.ltcg_other])
+        w.writerow([])
+        for note in r.notes:
+            w.writerow([f"Note: {note}"])
+        return f"capital-gains-FY{r.fy}.csv", buf.getvalue()
 
     async def harvest(self) -> HarvestPlan:
         rows, by_isin, schemes = await self._realised()

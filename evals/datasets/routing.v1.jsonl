@@ -71,3 +71,8 @@
 {"q": "Which bills and EMIs are due before the end of the month?", "route": ["insights"]}
 {"q": "Is my term insurance cover enough for my family?", "route": ["planner"]}
 {"q": "How much health insurance do I have compared to what I need?", "route": ["planner"]}
+{"q": "How many months would my emergency fund last if I lost my job?", "route": ["planner"]}
+{"q": "Is my emergency fund big enough?", "route": ["planner"]}
+{"q": "What is our family's combined net worth?", "route": ["portfolio"]}
+{"q": "How much do my husband and I own together?", "route": ["portfolio"]}
+{"q": "Show the Schedule 112A figures for my fund sales in 2025-26", "route": ["portfolio"]}

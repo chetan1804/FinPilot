@@ -17,8 +17,15 @@ Indian rules modelled (resident individual):
 - **Set-off**: short-term losses offset short- or long-term gains; long-term losses offset only
   long-term gains. Losses are applied to the highest-taxed gains first.
 
-Not modelled: surcharge and cess, grandfathering of equity bought before 1 Feb 2018, indexation,
-exit loads, STT, carry-forward of losses from earlier years. Callers surface these as notes.
+- **Grandfathering** (section 112A): equity bought before 1 Feb 2018 has a cost of the higher of
+  its actual cost and the lower of its value on 31 Jan 2018 and the sale value
+  (``grandfather``); callers supply that value from the NAV history when they have it.
+
+Not modelled: surcharge and cess, indexation, exit loads, STT, carry-forward of losses from
+earlier years. Callers surface these as notes.
+
+``schedule_112a`` and ``quarterly`` lay a year's sales out the way the ITR asks for them
+(ADR-0026).
 """
 
 from __future__ import annotations
@@ -27,7 +34,7 @@ import math
 import re
 from collections import defaultdict, deque
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 
 from app.portfolio.analytics import EPS_UNITS, INFLOW_TYPES, OUTFLOW_TYPES, Txn
@@ -36,6 +43,7 @@ BUDGET_2024 = date(2024, 7, 23)  # Finance (No. 2) Act 2024 rates apply to sales
 SPECIFIED_MF_FROM = date(2023, 4, 1)  # debt funds bought from here are always short term
 FOF_RELIEF_FROM = date(2025, 4, 1)  # non-debt FoFs sold from here can be long term again
 GRANDFATHER_BEFORE = date(2018, 2, 1)
+GRANDFATHER_FMV_DAY = date(2018, 1, 31)
 
 ELSS_LOCK_MONTHS = 36
 _ELSS = re.compile(r"\belss\b|tax saver", re.I)
@@ -194,10 +202,30 @@ class Realised:
     proceeds: float
     long_term: bool
     rate_pct: float | None  # None = slab
+    actual_cost: float | None = None  # set when the cost was grandfathered
+    fmv_2018: float | None = None  # value of these units on 31 Jan 2018, when grandfathered
 
     @property
     def gain(self) -> float:
         return self.proceeds - self.cost
+
+    @property
+    def grandfathered(self) -> bool:
+        return self.fmv_2018 is not None
+
+
+def needs_grandfather(r: Realised) -> bool:
+    return (
+        r.cls == "equity" and r.long_term and r.bought is not None and r.bought < GRANDFATHER_BEFORE
+    )
+
+
+def grandfather(r: Realised, nav_2018: float | None) -> Realised:
+    """Section 112A cost for equity bought before 1 Feb 2018: max(cost, min(FMV, sale value))."""
+    if nav_2018 is None or not needs_grandfather(r):
+        return r
+    fmv = r.units * nav_2018
+    return replace(r, cost=max(r.cost, min(fmv, r.proceeds)), actual_cost=r.cost, fmv_2018=fmv)
 
 
 def classify(fund: str, cls: str, matches: Iterable[Match]) -> list[Realised]:
@@ -295,9 +323,16 @@ def compute_gains(rows: Sequence[Realised], fy: str, slab_rate_pct: float) -> Ga
         "estimate before surcharge and 4% cess; slab-rate gains use the slab rate given",
         "losses carried forward from earlier years are not included",
     ]
-    if any(r.bought is not None and r.bought < GRANDFATHER_BEFORE and r.cls == "equity"
-           for r in year):  # fmt: skip
-        notes.append("equity bought before 1 Feb 2018 may have a higher grandfathered cost")
+    if any(r.grandfathered for r in year):
+        notes.append(
+            "equity bought before 1 Feb 2018 uses the grandfathered cost: the higher of the "
+            "actual cost and the lower of the 31 Jan 2018 value and the sale value"
+        )
+    if any(needs_grandfather(r) and not r.grandfathered for r in year):
+        notes.append(
+            "equity bought before 1 Feb 2018 may have a higher grandfathered cost; there is no "
+            "31 Jan 2018 NAV on record to work it out"
+        )
     if any(r.bought is None for r in year):
         notes.append("some units sold have no purchase on record; their gain is taken as zero")
     return GainsResult(
@@ -314,6 +349,91 @@ def compute_gains(rows: Sequence[Realised], fy: str, slab_rate_pct: float) -> Ga
         tax=tax,
         notes=notes,
     )
+
+
+# ------------------------------------------------------------------ ITR layout (ADR-0026)
+
+#: Schedule CG asks for each kind of gain by when it arose (for advance-tax interest, 234C).
+#: (label, last month, last day) of each period; the year starts on 1 April.
+ITR_PERIODS = (
+    ("Up to 15 Jun", 6, 15),
+    ("16 Jun to 15 Sep", 9, 15),
+    ("16 Sep to 15 Dec", 12, 15),
+    ("16 Dec to 15 Mar", 3, 15),
+    ("16 Mar to 31 Mar", 3, 31),
+)
+
+
+def period_index(d: date) -> int:
+    """Which ITR_PERIODS entry a sale date falls in."""
+    start = d.year if d.month >= 4 else d.year - 1
+    for i, (_, month, day) in enumerate(ITR_PERIODS):
+        if d <= date(start if month >= 4 else start + 1, month, day):
+            return i
+    return len(ITR_PERIODS) - 1  # pragma: no cover
+
+
+@dataclass
+class PeriodGains:
+    label: str
+    stcg_equity: float = 0.0  # 111A
+    ltcg_equity: float = 0.0  # 112A
+    stcg_slab: float = 0.0
+    ltcg_other: float = 0.0  # 112
+
+
+def quarterly(rows: Sequence[Realised], fy: str) -> list[PeriodGains]:
+    """Net gain (losses netted within the bucket) of each kind, by ITR period, before set-off."""
+    start, end = fy_bounds(fy)
+    out = [PeriodGains(label) for label, _, _ in ITR_PERIODS]
+    for r in rows:
+        if not start <= r.sold <= end:
+            continue
+        p = out[period_index(r.sold)]
+        if r.cls == "equity":
+            if r.long_term:
+                p.ltcg_equity += r.gain
+            else:
+                p.stcg_equity += r.gain
+        elif r.long_term:
+            p.ltcg_other += r.gain
+        else:
+            p.stcg_slab += r.gain
+    return out
+
+
+@dataclass
+class Row112A:
+    """One line of Schedule 112A: long-term equity sales of one fund in the year."""
+
+    isin: str
+    units: float = 0.0
+    sale_value: float = 0.0
+    actual_cost: float = 0.0
+    fmv_2018: float | None = None
+    cost: float = 0.0  # cost of acquisition after grandfathering
+    grandfathered: bool = False
+
+    @property
+    def gain(self) -> float:
+        return self.sale_value - self.cost
+
+
+def schedule_112a(rows: Sequence[Realised], fy: str) -> list[Row112A]:
+    start, end = fy_bounds(fy)
+    out: dict[str, Row112A] = {}
+    for r in rows:
+        if not (start <= r.sold <= end and r.cls == "equity" and r.long_term):
+            continue
+        row = out.setdefault(r.fund, Row112A(r.fund))
+        row.units += r.units
+        row.sale_value += r.proceeds
+        row.actual_cost += r.actual_cost if r.actual_cost is not None else r.cost
+        row.cost += r.cost
+        if r.fmv_2018 is not None:
+            row.fmv_2018 = (row.fmv_2018 or 0.0) + r.fmv_2018
+            row.grandfathered = True
+    return sorted(out.values(), key=lambda x: x.isin)
 
 
 # ------------------------------------------------------------------ unrealised & harvesting

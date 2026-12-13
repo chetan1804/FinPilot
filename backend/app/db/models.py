@@ -402,6 +402,28 @@ class InsuranceProfile(Base):
     )
 
 
+class FamilyShare(UUIDPk, Timestamped, Base):
+    """``owner_id`` lets ``viewer_id`` see a read-only summary of their money (ADR-0026).
+
+    Created by the owner only; either side can remove it. RLS shows a row to both sides and
+    nobody else. The summary itself is read in a session under the owner's own context, so the
+    policies on the data tables stay owner-only."""
+
+    __tablename__ = "family_shares"
+
+    owner_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    viewer_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    __table_args__ = (
+        UniqueConstraint("owner_id", "viewer_id", name="uq_family_shares_pair"),
+        CheckConstraint("owner_id <> viewer_id", name="not_self"),
+    )
+
+
 class GoalFund(Base):
     """A fund the user has set aside for a goal (ADR-0022). Its value counts as the goal's
     corpus and its active SIP as the goal's monthly SIP. A fund belongs to one goal at most."""
@@ -787,5 +809,7 @@ RLS_OWNED_TABLES = (
 )
 #: Tables whose `user_id IS NULL` rows are shared, read-only reference data.
 RLS_SHARED_TABLES = ("categories", "category_rules", "documents", "chunks")
+#: `family_shares`: visible to its owner and its viewer; only the owner creates it (ADR-0026).
+RLS_PAIR_TABLES = ("family_shares",)
 #: `llm_calls`: rows readable by their owner; admin reporting uses the admin connection.
 RLS_NULLABLE_OWNED = ("llm_calls",)
