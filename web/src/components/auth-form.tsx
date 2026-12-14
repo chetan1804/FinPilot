@@ -14,9 +14,9 @@ const DEMO_EMAIL = process.env.NEXT_PUBLIC_DEMO_EMAIL;
 const DEMO_PASSWORD = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
 
 const POINTS = [
-  { icon: Sparkles, text: "Ask in plain language and get answers computed from your own transactions." },
-  { icon: ShieldCheck, text: "Every number is verified against a tool result. Every change waits for you." },
-  { icon: Lock, text: "Runs fully local on open models. PAN, Aadhaar and account numbers are masked before any cloud call." },
+  { icon: Sparkles, text: "Ask in plain language and get answers calculated from your own transactions." },
+  { icon: ShieldCheck, text: "Every figure comes from your records, and nothing changes until you approve it." },
+  { icon: Lock, text: "PAN, Aadhaar, card and account numbers are masked before any text is sent to an AI model." },
 ];
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
@@ -48,7 +48,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           <Logo inverse />
         </Link>
         <div className="relative mt-auto max-w-md">
-          <h2 className="text-3xl font-semibold leading-tight tracking-tight">Your money, explained by an agent you can trust.</h2>
+          <h2 className="text-3xl font-semibold leading-tight tracking-tight">Your money, clearly explained.</h2>
           <ul className="mt-8 flex flex-col gap-4">
             {POINTS.map(({ icon: Icon, text }) => (
               <li key={text} className="flex gap-3 text-sm opacity-90">
@@ -60,7 +60,9 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             ))}
           </ul>
         </div>
-        <p className="relative mt-10 text-xs opacity-70">Not investment advice. Demo data is synthetic.</p>
+        <p className="relative mt-10 text-xs opacity-70">
+          Not investment advice. © {BRAND.since} {BRAND.name}. All rights reserved.
+        </p>
       </aside>
 
       <main className="relative flex flex-col justify-center px-6 py-16">
@@ -72,7 +74,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             </Link>
             <h1 className="text-2xl font-semibold tracking-tight">{mode === "login" ? "Welcome back" : "Create your account"}</h1>
             <p className="mt-1 text-sm text-muted">
-              {mode === "login" ? `Sign in to your ${BRAND.name} account` : "Start understanding your spending in minutes"}
+              {mode === "login" ? `Sign in to your ${BRAND.name} account` : "Bring your statements and start asking in minutes"}
             </p>
           </div>
           <form

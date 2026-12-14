@@ -43,9 +43,18 @@ def test_production_problems() -> None:
     assert "JWT_SECRET" in " ".join(S(**GOOD | {"jwt_secret": "short"}).production_problems())
 
 
+def test_open_signup_needs_a_daily_ai_cap() -> None:
+    uncapped = S(**GOOD | {"registration": "open"})
+    assert "AI_DAILY_BUDGET_USD" in " ".join(uncapped.production_problems())
+    capped = S(**GOOD | {"registration": "open", "ai_daily_budget_usd": "0.50"})
+    assert capped.production_problems() == []
+    assert str(capped.ai_daily_budget_usd) == "0.50"
+
+
 def test_prod_app_refuses_unsafe_settings_and_hides_docs() -> None:
     with pytest.raises(UnsafeProductionSettingsError, match="REGISTRATION is open"):
         create_app(S(**GOOD | {"registration": "open"}))
+    create_app(S(**GOOD | {"registration": "open", "ai_daily_budget_usd": "0.50"}))
     app = create_app(S(**GOOD))
     assert app.docs_url is None and app.redoc_url is None and app.openapi_url is None
     local = create_app(S(env="local"))  # local defaults still start, with docs

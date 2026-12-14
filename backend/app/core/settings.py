@@ -56,10 +56,13 @@ class Settings(BaseSettings):
     access_token_ttl_seconds: int = 15 * 60
     refresh_token_ttl_seconds: int = 14 * 24 * 3600
 
-    # Sign-up: "open" (local), "allowlist" (emails or "@domain" entries below) or "closed".
-    # Production refuses to start with "open" (see production_problems).
+    # Sign-up: "open", "allowlist" (emails or "@domain" entries below) or "closed".
+    # Production accepts "open" only with a daily AI cap per user (see production_problems).
     registration: Literal["open", "allowlist", "closed"] = "open"
     registration_allowlist: list[str] = []
+    # Most one user's AI calls (chat, receipts) may cost per UTC day; None means no cap. With
+    # open sign-up this bounds what any one account can spend of the operator's model budget.
+    ai_daily_budget_usd: Decimal | None = None
 
     # Demo seed: production needs its own password (the default one is published in the
     # README) and doesn't make a demo user an admin.
@@ -142,8 +145,11 @@ class Settings(BaseSettings):
         secret = self.jwt_secret.get_secret_value()
         if secret == DEFAULT_JWT_SECRET or len(secret) < 32:
             problems.append("JWT_SECRET is the default or shorter than 32 characters")
-        if self.registration == "open":
-            problems.append("REGISTRATION is open; use allowlist or closed")
+        if self.registration == "open" and self.ai_daily_budget_usd is None:
+            problems.append(
+                "REGISTRATION is open without AI_DAILY_BUDGET_USD; set a daily AI cap per user, "
+                "or use allowlist or closed"
+            )
         if self.metrics_token is None:
             problems.append("METRICS_TOKEN is not set, so /metrics would be public")
         return problems

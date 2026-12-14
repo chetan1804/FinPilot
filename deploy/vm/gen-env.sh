@@ -17,5 +17,4 @@ sed \
   -e "s/^SEED_DEMO_PASSWORD=.*/SEED_DEMO_PASSWORD=$(rand 8)/" \
   .env.example > .env
 chmod 600 .env
-echo "Created deploy/vm/.env. Now set DOMAIN, OPENAI_API_KEY and REGISTRATION_ALLOWLIST in it."
-echo "Demo users log in with SEED_DEMO_PASSWORD from that file."
+echo "Created deploy/vm/.env. Now set DOMAIN and OPENAI_API_KEY in it."

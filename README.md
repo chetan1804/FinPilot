@@ -244,6 +244,7 @@ Each significant choice has an ADR in [docs/adr](docs/adr):
 | [0027](docs/adr/0027-demo-production-hardening.md) | Hardening for a small demo on a public domain |
 | [0028](docs/adr/0028-netfinmantra-brand.md) | Renaming to NetFinMantra: logo, favicon and one source for the name |
 | [0029](docs/adr/0029-single-vm-small-models.md) | One small server and small OpenAI models for the tester demo |
+| [0030](docs/adr/0030-public-signup-daily-ai-cap.md) | Public sign-up with a daily AI cost cap per account |
 
 ## Repository layout
 
