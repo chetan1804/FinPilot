@@ -8,7 +8,7 @@ from typing import Annotated
 from fastapi import APIRouter, File, Request, Response, UploadFile
 from sqlalchemy import select
 
-from app.api.deps import SessionDep, UserIdDep, rate_limit
+from app.api.deps import SessionDep, UserIdDep, ai_budget, rate_limit
 from app.api.errors import ErrorResponse
 from app.core.errors import NotFoundError, ValidationFailedError
 from app.db.models import Document
@@ -84,7 +84,7 @@ async def upload_document(
     response_model=ReceiptOut,
     status_code=201,
     summary="Extract a transaction draft from a receipt/invoice image",
-    dependencies=[rate_limit("chat")],  # type: ignore[list-item]
+    dependencies=[rate_limit("chat"), ai_budget()],  # type: ignore[list-item]
 )
 async def upload_receipt(
     request: Request,

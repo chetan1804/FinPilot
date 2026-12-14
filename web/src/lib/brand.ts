@@ -4,6 +4,8 @@ export const BRAND = {
   /** Split for the wordmark: the second part is drawn in the brand colour. */
   parts: ["NetFin", "Mantra"] as const,
   tagline: "Know your money. Grow your net worth.",
+  /** First year of publication, for the copyright notice. */
+  since: 2026,
   description:
     "A personal finance assistant for your own bank and fund data: spending, investments, tax and goals, with answers you can check.",
   /** Mark colours: fixed in both themes, so the logo always looks the same. */

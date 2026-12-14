@@ -60,29 +60,35 @@ ssh deploy@SERVER_IP
 git clone https://github.com/chetan1804/FinPilot.git netfinmantra
 cd netfinmantra/deploy/vm
 ./gen-env.sh            # creates .env with random passwords and secrets
-nano .env               # set DOMAIN, OPENAI_API_KEY, REGISTRATION_ALLOWLIST
+nano .env               # set DOMAIN and OPENAI_API_KEY
 docker compose up -d --build
 ```
 
 The first start builds the images, which takes about 10–15 minutes. Watch it with `docker compose ps` and `docker compose logs -f migrate api`.
 
 Then open `https://netfinmantra.com`:
-- **Testers** sign up with an email on `REGISTRATION_ALLOWLIST`. Anyone else sees "sign-up is
-  invite-only". To add someone, edit the list in `.env` and run `docker compose up -d`.
-- **Demo users** (`asha@finpilot.dev`, `rohan@finpilot.dev`) log in with `SEED_DEMO_PASSWORD`
-  from `.env`. The password in the README works locally only.
-- **Make yourself admin** so you can use the Usage page (AI calls and cost):
+- **Anyone can sign up** (`REGISTRATION=open`). Each account's AI calls (chat and receipt
+  scans) may cost at most `AI_DAILY_BUDGET_USD` per UTC day, $0.50 by default, about 100
+  questions. Past that, AI requests get a "daily limit reached" message until midnight UTC;
+  the rest of the app keeps working. Also set a monthly budget limit in the OpenAI dashboard:
+  it caps the total across all accounts.
+- **Invite-only instead:** set `REGISTRATION=allowlist` and list the emails (or `@domain`
+  entries) in `REGISTRATION_ALLOWLIST`, then run `docker compose up -d`.
+- **Demo users:** none by default. With `SEED_DEMO=true`, an empty database gets two synthetic
+  users (`asha@finpilot.dev`, `rohan@finpilot.dev`) that log in with `SEED_DEMO_PASSWORD`.
+- **Make yourself admin** after signing up, so you can use the Usage page (AI calls and cost):
 
   ```bash
   docker compose exec api python -m app.scripts.make_admin you@example.com
   ```
 
 The API refuses to start in production with unsafe settings: the default JWT secret, open
-sign-up, or no metrics token. `gen-env.sh` sets all three correctly, so if the API won't start,
+sign-up without `AI_DAILY_BUDGET_USD`, or no metrics token. `gen-env.sh` sets all three correctly, so if the API won't start,
 read `docker compose logs api` first (ADR-0027).
 
 There are no automated backups. The data lives in the `pgdata` Docker volume, which survives
-restarts and updates but not losing the server. That's fine for synthetic demo data.
+restarts and updates but not losing the server. Add backups (for example Hetzner's server
+backups) before real users rely on it.
 
 ## Updating
 
