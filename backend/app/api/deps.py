@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import Depends, Request
@@ -11,12 +12,13 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.errors import AuthError, ForbiddenError
+from app.core.errors import AuthError, ForbiddenError, RateLimitedError
 from app.core.ratelimit import RateLimiter
 from app.core.security import decode_token
 from app.core.settings import Settings
 from app.db.models import User
 from app.db.session import Database
+from app.repositories.usage import UsageRepository
 from app.services.auth import API_TOKEN_PREFIX, AuthService
 
 _bearer = HTTPBearer(auto_error=False)
@@ -100,5 +102,25 @@ def rate_limit(bucket: str) -> object:
         limiter: RateLimiter = request.app.state.rate_limiter
         limit = settings.rate_limit_chat if bucket == "chat" else settings.rate_limit_default
         await limiter.hit(str(user_id), bucket, limit)
+
+    return Depends(_check)
+
+
+def ai_budget() -> object:
+    """Refuse a new AI request once the user's calls today have used the daily cap."""
+
+    async def _check(user_id: UserIdDep, settings: SettingsDep, db: DbDep) -> None:
+        cap = settings.ai_daily_budget_usd
+        if cap is None:
+            return
+        midnight = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+        async with db.session(user_id) as session:
+            spent = await UsageRepository(session).cost_since(user_id, midnight)
+        if spent >= cap:
+            raise RateLimitedError(
+                "You've reached today's AI usage limit. It resets at midnight UTC "
+                "(5:30 am IST); everything else in the app still works.",
+                code="daily_ai_limit",
+            )
 
     return Depends(_check)

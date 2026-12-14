@@ -1,16 +1,24 @@
 import {
   ArrowRight,
+  BadgeCheck,
   Bot,
-  Brain,
-  Database,
-  FileText,
-  Gauge,
+  CalendarClock,
+  ChartPie,
+  CircleCheck,
+  EyeOff,
+  FileSpreadsheet,
+  HandCoins,
+  Landmark,
   Lock,
+  MessageSquareText,
   Receipt,
-  Repeat,
   ShieldCheck,
   Sparkles,
-  TriangleAlert,
+  Target,
+  TrendingUp,
+  Umbrella,
+  Users,
+  Wallet,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -20,67 +28,125 @@ import { BRAND } from "@/lib/brand";
 
 export const metadata = {
   title: { absolute: `${BRAND.name} · ${BRAND.tagline}` },
-  description:
-    "Ask questions about your own bank data and get grounded, cited answers. Runs locally on open models.",
+  description: BRAND.description,
 };
+
+const STEPS = [
+  {
+    icon: FileSpreadsheet,
+    title: "Bring your data",
+    text: "Import bank statements (HDFC, ICICI, SBI or any CSV), your mutual fund CAS from CAMS or KFintech, and receipts. Transactions are sorted into categories for you.",
+  },
+  {
+    icon: MessageSquareText,
+    title: "Ask in plain language",
+    text: "“Why was October so expensive?” “How much of my 80C is left?” “Can I retire at 55?” Answers come with charts and the exact figures behind them.",
+  },
+  {
+    icon: CircleCheck,
+    title: "Decide with confidence",
+    text: "Set budgets, goals and plans from the conversation. Nothing in your account changes until you review it and approve.",
+  },
+];
 
 const FEATURES = [
   {
-    icon: Bot,
-    title: "Multi-agent reasoning",
-    text: "A supervisor routes each question to specialist agents (analyst, planner, categorizer, knowledge, documents), with a critic checking every answer.",
+    icon: ChartPie,
+    title: "Spending insights",
+    text: "See where your money goes by category and merchant, compare months, and understand what changed.",
   },
   {
-    icon: ShieldCheck,
-    title: "Numbers you can trust",
-    text: "Every figure in an answer is computed by a deterministic tool and cited. Numbers no tool produced are rejected before you see them.",
+    icon: Wallet,
+    title: "Budgets and forecasts",
+    text: "Monthly budgets per category, with a month-end forecast so you know early when you're heading over.",
   },
   {
-    icon: Database,
-    title: "Safe Text-to-SQL",
-    text: "Validated single-SELECT queries on allow-listed views, executed under Postgres row-level security by a read-only role.",
+    icon: TrendingUp,
+    title: "Mutual fund portfolio",
+    text: "Value, gains, XIRR, SIPs and asset allocation from your CAS, with NAVs updated daily. See expense ratios, overlap and regular-vs-direct costs.",
   },
   {
-    icon: Repeat,
-    title: "Subscriptions & anomalies",
-    text: "Detects recurring charges, price hikes, duplicates and unusual spending with classic ML: robust z-scores and IsolationForest.",
+    icon: Landmark,
+    title: "Tax planning",
+    text: "Track 80C, 80D and NPS from your own transactions, compare the old and new regimes, and see capital gains and tax-free harvesting room.",
+  },
+  {
+    icon: Target,
+    title: "Goals and retirement",
+    text: "The monthly SIP each goal needs, with inflation and yearly step-ups, and whether your retirement corpus is on track.",
+  },
+  {
+    icon: HandCoins,
+    title: "Net worth",
+    text: "Funds, bank balances, FDs, PPF, EPF, NPS, gold, property and loans in one total, kept up to date with a 12-month trend.",
+  },
+  {
+    icon: CalendarClock,
+    title: "Upcoming payments",
+    text: "SIPs, EMIs, bills, subscriptions and tax dates for the weeks ahead, with a warning before your balance runs low.",
+  },
+  {
+    icon: Umbrella,
+    title: "Insurance and emergency fund",
+    text: "Check whether your life and health cover is enough, and how many months your emergency savings would last.",
   },
   {
     icon: Receipt,
-    title: "Receipts to transactions",
-    text: "A vision model reads merchant, date, total and line items, with calibrated per-field confidence flagging what needs a second look.",
+    title: "Subscriptions and unusual charges",
+    text: "Spot recurring payments, price increases, duplicate charges and spending that's out of the ordinary.",
   },
   {
-    icon: Brain,
-    title: "Memory you control",
-    text: "Remembers preferences, goals and corrections from your chats. See everything it knows and delete it in one click.",
+    icon: Users,
+    title: "Family view",
+    text: "Combine totals with family members who choose to share a read-only summary. Transactions stay private.",
+  },
+];
+
+const TRUST = [
+  {
+    icon: BadgeCheck,
+    title: "Figures you can check",
+    text: "Every number in an answer is calculated from your own records, never estimated by the AI, and you can see where it came from.",
   },
   {
-    icon: FileText,
-    title: "Grounded knowledge",
-    text: "Hybrid retrieval (pgvector + full-text, fused with RRF, then reranked) over Indian personal-finance rules and your own documents.",
+    icon: ShieldCheck,
+    title: "You stay in control",
+    text: "Budgets, goals and category changes are only proposals until you approve them. You can see and delete anything the assistant remembers.",
+  },
+  {
+    icon: EyeOff,
+    title: "Sensitive details masked",
+    text: "PAN, Aadhaar, card and account numbers are masked before any text is sent to an AI model.",
   },
   {
     icon: Lock,
-    title: "Private by design",
-    text: "Runs fully local on Ollama. PAN, Aadhaar, UPI IDs and account numbers are masked before any cloud model call.",
+    title: "Your data is yours alone",
+    text: "Each account can only ever read its own records, enforced by the database itself. Every connection uses HTTPS.",
+  },
+];
+
+const FAQ = [
+  {
+    q: "Is this investment advice?",
+    a: `No. ${BRAND.name} explains your own numbers and shows trade-offs, such as prepaying a loan versus investing. It never recommends specific funds, stocks or insurance products. For advice, consult a SEBI-registered investment adviser.`,
   },
   {
-    icon: TriangleAlert,
-    title: "Guardrails",
-    text: "Prompt- and document-injection defence, refusal of personalised investment advice, and output checks on every turn.",
+    q: "Which banks and statements are supported?",
+    a: "Bank statement CSVs from HDFC, ICICI and SBI, plus a generic CSV format for other banks. Mutual funds are imported from the Consolidated Account Statement (CAS) PDF by CAMS or KFintech, or from a CSV. You can also add transactions by hand or from a receipt photo.",
+  },
+  {
+    q: "Do I need to share my bank login?",
+    a: `No. ${BRAND.name} never asks for bank or broker credentials. You upload statements you have downloaded yourself.`,
+  },
+  {
+    q: "How is my data used?",
+    a: "Only to answer your questions and run the calculations you ask for. Answers are written by an AI model; personal identifiers are masked before any text is sent to it. You can delete documents and remembered details at any time.",
+  },
+  {
+    q: "Is there a usage limit?",
+    a: "Each account has a fair-use daily limit on AI questions and receipt scans. Everything else (dashboards, budgets, portfolio, tax and planning pages) works without limits.",
   },
 ];
-
-/** From the latest local eval runs (evals/results/*-latest.json). */
-const METRICS = [
-  { value: "86.7%", label: "end-to-end QA accuracy" },
-  { value: "91.8%", label: "answers fully grounded" },
-  { value: "95%", label: "supervisor routing accuracy" },
-  { value: "100%", label: "PII masking recall" },
-];
-
-const STACK = ["Next.js 16", "FastAPI", "LangGraph", "LiteLLM", "Postgres + pgvector", "Redis", "Ollama", "OpenTelemetry", "Terraform"];
 
 function ProductPreview() {
   return (
@@ -114,10 +180,20 @@ function ProductPreview() {
             You spent <b>₹23,150 more</b> than in September. Most of it was a Goa trip (₹14,200 on flights and hotels).
           </p>
           <p className="flex items-center gap-1.5 text-[11px] text-muted">
-            <ShieldCheck className="h-3.5 w-3.5 text-good" /> insights · numbers verified · 2.4s
+            <ShieldCheck className="h-3.5 w-3.5 text-good" /> Figures calculated from your transactions
           </p>
         </div>
       </div>
+    </div>
+  );
+}
+
+function SectionHeading({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
+  return (
+    <div className="max-w-2xl">
+      <p className="text-sm font-medium text-brand">{eyebrow}</p>
+      <h2 className="mt-2 text-3xl font-semibold tracking-tight">{title}</h2>
+      <p className="mt-3 text-muted">{text}</p>
     </div>
   );
 }
@@ -126,13 +202,23 @@ export default function Welcome() {
   return (
     <div className="flex flex-1 flex-col">
       <header className="sticky top-0 z-20 border-b border-border/60 bg-background/80 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
           <Logo />
-          <nav className="flex items-center gap-2">
+          <nav className="flex items-center gap-1 whitespace-nowrap sm:gap-2" aria-label="Main">
+            <div className="hidden items-center gap-2 md:flex">
+              <a href="#features" className={buttonClass("ghost")}>
+                Features
+              </a>
+              <a href="#faq" className={buttonClass("ghost")}>
+                FAQ
+              </a>
+            </div>
             <ThemeToggle />
-            <Link href="/login" className={buttonClass("ghost")}>
-              Sign in
-            </Link>
+            <span className="hidden sm:contents">
+              <Link href="/login" className={buttonClass("ghost")}>
+                Sign in
+              </Link>
+            </span>
             <Link href="/register" className={buttonClass("primary")}>
               Get started
             </Link>
@@ -150,49 +236,63 @@ export default function Welcome() {
             <div className="rise">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted">
                 <Sparkles className="h-3.5 w-3.5 text-brand" aria-hidden />
-                Agentic AI for Indian bank data
+                Your AI money assistant, built for India
               </span>
               <h1 className="mt-5 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
                 Ask your money <span className="text-brand">anything.</span>
               </h1>
               <p className="mt-5 max-w-lg text-lg text-muted">
-                {BRAND.name} reads your HDFC, ICICI and SBI statements and answers questions like “was I charged twice?” with
-                numbers it can prove. Every change waits for your approval.
+                {BRAND.name} brings your bank accounts, mutual funds, tax and goals together, and answers your questions in plain
+                language, with the figures to back every answer.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href="/register" className={`${buttonClass("primary")} h-11 px-5`}>
-                  Get started <ArrowRight className="h-4 w-4" aria-hidden />
+                  Create your free account <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
                 <Link href="/login" className={`${buttonClass("secondary")} h-11 px-5`}>
                   Sign in
                 </Link>
               </div>
-              <p className="mt-4 text-xs text-muted">Runs locally on open models · no API keys needed · not investment advice</p>
+              <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
+                {["No bank login needed", "You approve every change", "Not investment advice"].map((t) => (
+                  <li key={t} className="flex items-center gap-1.5">
+                    <CircleCheck className="h-4 w-4 text-good" aria-hidden /> {t}
+                  </li>
+                ))}
+              </ul>
             </div>
             <ProductPreview />
           </div>
         </section>
 
-        <section className="border-y border-border bg-card">
-          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-6 py-10 md:grid-cols-4">
-            {METRICS.map((m) => (
-              <div key={m.label}>
-                <p className="text-3xl font-semibold tracking-tight text-brand tabular">{m.value}</p>
-                <p className="mt-1 text-sm text-muted">{m.label}</p>
-              </div>
-            ))}
+        <section id="how-it-works" className="scroll-mt-20 border-y border-border bg-card">
+          <div className="mx-auto max-w-6xl px-6 py-20">
+            <SectionHeading
+              eyebrow="How it works"
+              title="From statements to clear answers in minutes"
+              text="No spreadsheets and no formulas. Bring the statements you already have and start asking."
+            />
+            <ol className="mt-10 grid gap-6 md:grid-cols-3">
+              {STEPS.map(({ icon: Icon, title, text }, i) => (
+                <li key={title} className="relative rounded-2xl border border-border bg-background p-6">
+                  <span className="absolute right-5 top-5 text-sm font-semibold text-muted tabular">0{i + 1}</span>
+                  <span className="inline-flex rounded-lg bg-brand-soft p-2 text-brand">
+                    <Icon className="h-5 w-5" aria-hidden />
+                  </span>
+                  <h3 className="mt-4 font-semibold">{title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">{text}</p>
+                </li>
+              ))}
+            </ol>
           </div>
-          <p className="mx-auto max-w-6xl px-6 pb-6 text-xs text-muted">
-            <Gauge className="mr-1 inline h-3.5 w-3.5" aria-hidden />
-            Measured by the project&apos;s own evaluation suites on local models, gated in CI.
-          </p>
         </section>
 
-        <section className="mx-auto max-w-6xl px-6 py-20">
-          <h2 className="text-3xl font-semibold tracking-tight">Built like production software</h2>
-          <p className="mt-2 max-w-2xl text-muted">
-            Not a chatbot wrapper: agents, classic ML, retrieval and guardrails, each measured and documented.
-          </p>
+        <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20">
+          <SectionHeading
+            eyebrow="Features"
+            title="Everything about your money, in one place"
+            text="Day-to-day spending, long-term investing, tax and planning, all working from the same data."
+          />
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, text }) => (
               <div key={title} className="rounded-2xl border border-border bg-card p-5 shadow-card transition-transform hover:-translate-y-0.5">
@@ -206,29 +306,94 @@ export default function Welcome() {
           </div>
         </section>
 
+        <section id="trust" className="scroll-mt-20 border-y border-border bg-card">
+          <div className="mx-auto max-w-6xl px-6 py-20">
+            <SectionHeading
+              eyebrow="Privacy and trust"
+              title="Built to be trusted with your finances"
+              text="Clear answers are only useful if they're right, and your data is only safe if it stays yours."
+            />
+            <div className="mt-10 grid gap-6 sm:grid-cols-2">
+              {TRUST.map(({ icon: Icon, title, text }) => (
+                <div key={title} className="flex gap-4">
+                  <span className="h-fit shrink-0 rounded-lg bg-brand-soft p-2 text-brand">
+                    <Icon className="h-5 w-5" aria-hidden />
+                  </span>
+                  <div>
+                    <h3 className="font-semibold">{title}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-muted">{text}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-6 py-20">
+          <h2 className="text-center text-3xl font-semibold tracking-tight">Frequently asked questions</h2>
+          <div className="mt-10 divide-y divide-border rounded-2xl border border-border bg-card">
+            {FAQ.map(({ q, a }) => (
+              <details key={q} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
+                  {q}
+                  <span className="text-xl leading-none text-muted transition-transform group-open:rotate-45" aria-hidden>
+                    +
+                  </span>
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-muted">{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
         <section className="mx-auto max-w-6xl px-6 pb-20">
           <div className="flex flex-col items-start gap-6 rounded-3xl bg-brand p-10 text-brand-fg md:flex-row md:items-center md:justify-between">
             <div>
-              <h2 className="text-2xl font-semibold tracking-tight">See where your money really goes.</h2>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {STACK.map((s) => (
-                  <span key={s} className="rounded-full bg-white/15 px-3 py-1 text-xs">
-                    {s}
-                  </span>
-                ))}
-              </div>
+              <h2 className="text-2xl font-semibold tracking-tight">{BRAND.tagline}</h2>
+              <p className="mt-2 max-w-xl text-sm opacity-90">
+                Create your account, import a statement, and ask your first question in under five minutes.
+              </p>
             </div>
             <Link href="/register" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-white px-5 text-sm font-medium text-[#14161a]">
-              Create your account <ArrowRight className="h-4 w-4" aria-hidden />
+              Get started <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-6 py-6 text-xs text-muted">
-          <Logo className="text-sm" />
-          <span>Synthetic demo data · not investment advice</span>
+      <footer className="border-t border-border bg-card">
+        <div className="mx-auto max-w-6xl px-6 py-12">
+          <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
+            <div>
+              <Logo className="text-sm" />
+              <p className="mt-3 max-w-sm text-sm text-muted">{BRAND.description}</p>
+            </div>
+            <nav aria-label="Product">
+              <p className="text-sm font-semibold">Product</p>
+              <ul className="mt-3 space-y-2 text-sm text-muted">
+                <li><a href="#how-it-works" className="hover:text-foreground">How it works</a></li>
+                <li><a href="#features" className="hover:text-foreground">Features</a></li>
+                <li><a href="#trust" className="hover:text-foreground">Privacy and trust</a></li>
+                <li><a href="#faq" className="hover:text-foreground">FAQ</a></li>
+              </ul>
+            </nav>
+            <nav aria-label="Account">
+              <p className="text-sm font-semibold">Account</p>
+              <ul className="mt-3 space-y-2 text-sm text-muted">
+                <li><Link href="/register" className="hover:text-foreground">Create account</Link></li>
+                <li><Link href="/login" className="hover:text-foreground">Sign in</Link></li>
+              </ul>
+            </nav>
+          </div>
+          <div className="mt-10 border-t border-border pt-6 text-xs leading-relaxed text-muted">
+            <p>
+              {BRAND.name} provides information and calculations based on the data you provide, for your personal use. It is not a
+              SEBI-registered investment adviser and does not provide investment, tax or legal advice. Mutual fund investments are
+              subject to market risks; read all scheme-related documents carefully. Please verify important figures and consult a
+              qualified professional before making financial decisions.
+            </p>
+            <p className="mt-4">© {BRAND.since} {BRAND.name}. All rights reserved.</p>
+          </div>
         </div>
       </footer>
     </div>

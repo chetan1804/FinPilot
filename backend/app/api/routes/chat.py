@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 from app.agents.deps import AgentDeps, AgentLimits
 from app.agents.runner import AgentEvent, ChatRunner
-from app.api.deps import DbDep, SessionDep, UserIdDep, rate_limit, require_admin
+from app.api.deps import DbDep, SessionDep, UserIdDep, ai_budget, rate_limit, require_admin
 from app.api.errors import ErrorResponse
 from app.core.errors import ConflictError, NotFoundError
 from app.core.logging import get_logger
@@ -207,11 +207,12 @@ async def delete_thread(
     "/chat/{thread_id}/stream",
     summary="Send a message; streams agent events as Server-Sent Events",
     response_class=StreamingResponse,
-    dependencies=[rate_limit("chat")],  # type: ignore[list-item]
+    dependencies=[rate_limit("chat"), ai_budget()],  # type: ignore[list-item]
     responses={
         200: {"content": {"text/event-stream": {}}},
         404: {"model": ErrorResponse},
         409: {"model": ErrorResponse},
+        429: {"model": ErrorResponse},
     },
 )
 async def chat_stream(
